@@ -14807,10 +14807,11 @@ function tabla(){
       var mg={};
       base.forEach(function(r){
         var k=r.proveedor;
-        if(!mg[k]) mg[k]={proveedor:k,facturas:0,saldo:0,fecha:r.fecha,fecha_ultima:r.fecha_ultima,valor:null,ag:[0,0,0,0],centro:''};
+        if(!mg[k]) mg[k]={proveedor:k,facturas:0,saldo:0,fecha:r.fecha,fecha_ultima:r.fecha_ultima,ultimo_pago:r.ultimo_pago,valor:null,ag:[0,0,0,0],centro:''};
         var m=mg[k]; m.facturas+=num(r.facturas||1); m.saldo+=num(r.saldo);
         if(r.fecha&&(!m.fecha||r.fecha<m.fecha)) m.fecha=r.fecha;
         if(r.fecha_ultima&&(!m.fecha_ultima||r.fecha_ultima>m.fecha_ultima)) m.fecha_ultima=r.fecha_ultima;
+        if(r.ultimo_pago&&(!m.ultimo_pago||r.ultimo_pago>m.ultimo_pago)) m.ultimo_pago=r.ultimo_pago;
         (r.ag||[0,0,0,0]).forEach(function(v,i){ m.ag[i]+=num(v); });
       });
       base=Object.keys(mg).map(function(k){ return mg[k]; });
@@ -14820,17 +14821,18 @@ function tabla(){
     }).sort(function(a,b){ return num(b.saldo)-num(a.saldo); });
     var agrupado=rows.some(function(r){ return r.facturas>1; });
     head=['<th>'+(tab==='cxp'?'Proveedor':'Cliente')+'</th>','<th>'+(agrupado?'Facturas':'Documento')+'</th>','<th>'+(agrupado?'Emisión más antigua':'Emisión')+'</th>',
-      '<th>'+(agrupado?'Más reciente':'Vence')+'</th>','<th class="r">Valor</th>','<th class="r">Saldo</th>','<th>Antigüedad</th>'];
-    var sv=0, ss=0, nf=0;
+      '<th>'+(agrupado?'Más reciente':'Vence')+'</th>'].concat(tab==='cxp'?['<th>Último pago</th>']:[]).concat(['<th class="r">Valor</th>','<th class="r">Saldo</th>','<th>Antigüedad</th>']);
+    var sv=0, ss=0, nf=0, cpg=tab==='cxp';
     rows.forEach(function(r){
       sv+=num(r.valor); ss+=num(r.saldo); nf+=num(r.facturas||1);
       body+='<tr><td class="strong">'+escH(r[quien])+'</td><td>'+escH(r.facturas>1?r.facturas+' facturas':(r.documento||'—'))+
         (r.viaje!=null&&barco==='todos'?' <span class="cont-small">· V'+escH(r.viaje)+' '+escH(r.barco||'')+'</span>':(r.viaje!=null?' <span class="cont-small">· Viaje '+escH(r.viaje)+'</span>':''))+'</td>'+
         '<td>'+fmtFecha(r.fecha)+'</td><td>'+fmtFecha(r.facturas>1?r.fecha_ultima:r.vence)+'</td>'+
+        (cpg?'<td>'+(r.ultimo_pago?fmtFecha(r.ultimo_pago):(r.ultimo_pago===null?'<span class="cont-small">Sin pagos</span>':'—'))+'</td>':'')+
         '<td class="r">'+(r.valor!=null?fmtUSD(r.valor):'—')+'</td>'+
         '<td class="r strong">'+fmtUSD(r.saldo)+'</td><td>'+pill(estadoSaldo(r))+'</td></tr>';
     });
-    foot='<tr><td colspan="4" class="cont-sub-lbl">Total ('+nf+' facturas)</td><td class="r cont-sub-val">'+(sv?fmtUSD(sv):'—')+'</td><td class="r cont-sub-val">'+fmtUSD(ss)+'</td><td></td></tr>';
+    foot='<tr><td colspan="'+(cpg?5:4)+'" class="cont-sub-lbl">Total ('+nf+' facturas)</td><td class="r cont-sub-val">'+(sv?fmtUSD(sv):'—')+'</td><td class="r cont-sub-val">'+fmtUSD(ss)+'</td><td></td></tr>';
 
   } else if(tab==='fact'){
     rows=porBarco(lista('facturacion')).filter(function(r){ return delAnio(r) && coincide(r,['cliente','documento','centro']); })
