@@ -17,7 +17,7 @@ const PANTALLAS = {
   'screen-gestor':'Gestión de Equipo', 'screen-checklist-ops':'Checklist Operacional', 'screen-checklist-adm':'Checklist Administrativo',
   'screen-equipos':'Control de Equipos', 'screen-simulador':'Simulador de Viaje', 'screen-documentos':'Control Documental',
   'screen-boyas':'Control de Boyas', 'screen-proyectos':'Proyectos e Inversiones', 'screen-plano':'Plano de Red',
-  'screen-contable':'Dashboard Contable', 'screen-cuadro':'Cuadro de Salida', 'screen-conciliacion':'Conciliación Bancaria'
+  'screen-contable':'Dashboard Contable', 'screen-cuadro':'Cuadro de Salida', 'screen-conciliacion':'Conciliación Bancaria', 'screen-mantenimientos':'Mantenimientos'
 };
 const ROL_TXT = { master:'Gerencia / Master', admin:'Administración', operaciones:'Operaciones', operaciones_master:'Jefe de Operaciones', contabilidad:'Contabilidad' };
 

@@ -6376,6 +6376,113 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 <script src="js/conciliacion.js"></script>
 <!-- =============== FIN MÓDULO CONCILIACIÓN =============== -->
 </div>
+<div id="screen-mantenimientos" class="screen">
+<!-- ================= MÓDULO MANTENIMIENTOS (MANT) v1 ================= -->
+<style>
+#screen-mantenimientos.screen.active{display:block;padding:0;min-height:100vh;background:#f0f2f5;overflow-y:auto}
+#screen-mantenimientos{color:#1a1a18;font-family:Arial,sans-serif}
+#screen-mantenimientos input,#screen-mantenimientos select,#screen-mantenimientos button,#screen-mantenimientos textarea{font-family:inherit}
+.mant-wrap{max-width:1200px;margin:0 auto;padding:14px}
+.mant-header{background:#1F4E79;border-radius:12px;padding:14px 20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mant-header h2{font-size:15px;font-weight:600;color:#fff;margin-bottom:1px}
+.mant-header p{font-size:11px;color:#a8c4e0}
+.mant-hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mant-vtab{padding:6px 14px;border-radius:20px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.75);font-size:11px;font-weight:500;cursor:pointer}
+.mant-vtab.active{background:#fff;color:#1F4E79;border-color:#fff;font-weight:600}
+.mant-hbtn{font-size:11px;padding:5px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.9);cursor:pointer}
+.mant-hbtn:hover{background:rgba(255,255,255,.18)}
+.mant-hbtn.pri{background:#fff;color:#1F4E79;font-weight:700;border-color:#fff}
+.mant-sync{display:flex;align-items:center;gap:5px;font-size:11px;color:#a8c4e0}
+.mant-back{font-size:11px;padding:6px 14px;border-radius:20px;border:none;background:#fff;color:#1F4E79;font-weight:700;cursor:pointer}
+.mant-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.mant-kpi{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-left:4px solid #2E75B6}
+.mant-kpi .l{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.5px}
+.mant-kpi .v{font-size:20px;font-weight:700;color:#1F4E79;margin-top:4px}
+.mant-kpi .s{font-size:10px;color:#999;margin-top:2px}
+.mant-bar{background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.mant-df{display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px}
+.mant-df label{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px}
+.mant-df input,.mant-df select{border:none;background:transparent;font-size:13px;font-weight:500;color:#1a1a18;outline:none;border-bottom:1.5px solid #e0e0e0;padding:3px 0}
+.mant-chk{display:flex;align-items:center;gap:6px;font-size:12px;color:#1F4E79;white-space:nowrap;cursor:pointer}
+.mant-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.mant-tab{padding:6px 12px;border-radius:20px;border:1.5px solid #C8D6E5;background:#fff;color:#1F4E79;font-size:12px;cursor:pointer}
+.mant-tab.active{background:#1F4E79;color:#fff;border-color:#1F4E79;font-weight:600}
+.mant-card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:10px;overflow:hidden}
+.mant-card-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F4F7FB;border-bottom:1px solid #e3eaf2;cursor:pointer;gap:8px;flex-wrap:wrap}
+.mant-card-h h3{font-size:12px;color:#1F4E79;text-transform:uppercase;letter-spacing:.4px}
+.mant-card-h .meta{font-size:11px;color:#7A96B2}
+.mant-item{display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid #f3f5f8;align-items:flex-start}
+.mant-item:last-child{border-bottom:none}
+.mant-fecha{font-size:11px;color:#7A96B2;min-width:78px;padding-top:2px;white-space:nowrap}
+.mant-body{flex:1;min-width:0}
+.mant-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.mant-area{font-size:10px;font-weight:700;border-radius:8px;padding:2px 8px;background:#E3EEF9;color:#1F4E79;white-space:nowrap}
+.mant-pend{font-size:10px;font-weight:700;border-radius:8px;padding:2px 8px;background:#FFF3E0;color:#E65100}
+.mant-desc{font-size:13px;line-height:1.45;white-space:pre-line;color:#2a2a28}
+.mant-desc mark{background:#FFF59D;padding:0 1px}
+.mant-meta{font-size:11px;color:#7A96B2;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap}
+.mant-acts{display:flex;gap:4px}
+.mant-btn{font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid #C8D6E5;background:#fff;color:#1F4E79;cursor:pointer;white-space:nowrap}
+.mant-btn:hover{background:#F4F7FB}
+.mant-btn.pri{background:#1F4E79;color:#fff;border-color:#1F4E79}
+.mant-btn.pri:disabled{opacity:.5;cursor:default}
+.mant-btn.del{color:#C62828;border-color:#F3C7C7}
+.mant-empty{padding:24px;font-size:12px;color:#aaa;text-align:center}
+.mant-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:10px}
+.mant-barrow{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 14px}
+.mant-barrow .nm{width:120px;color:#1F4E79;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mant-barrow .tr{flex:1;height:8px;background:#eef2f7;border-radius:4px;overflow:hidden}
+.mant-barrow .tr i{display:block;height:100%;background:#2E75B6}
+.mant-barrow b{min-width:54px;text-align:right;color:#1F4E79;font-size:11px}
+.mant-ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center;padding:14px}
+.mant-ovl.show{display:flex}
+.mant-modal{background:#fff;border-radius:14px;padding:18px 20px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;color:#1a1a18}
+.mant-modal h4{font-size:15px;color:#1F4E79;margin-bottom:12px}
+.mant-note{font-size:12px;color:#5a6b7d;margin-bottom:10px;line-height:1.45}
+.mant-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.mant-row label{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.5px}
+.mant-row input,.mant-row select,.mant-row textarea{border:1px solid #C8D6E5;border-radius:8px;padding:8px 10px;font-size:14px;color:#1a1a18;background:#fff}
+.mant-row textarea{min-height:120px;resize:vertical}
+.mant-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mant-mf{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.mant-err{font-size:12px;color:#C62828;min-height:16px;margin-bottom:4px}
+.mant-toast{font-family:Arial,sans-serif;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.mant-toast.err{background:#8B2E0A}
+@media(max-width:600px){.mant-wrap{padding:8px}.mant-item{flex-direction:column;gap:4px}.mant-acts{align-self:flex-end}.mant-2{grid-template-columns:1fr}.mant-header{padding:12px 14px}.mant-kpi .v{font-size:16px}}
+</style>
+<div class="mant-wrap">
+  <div class="mant-header">
+    <div><h2>🔧 Mantenimientos</h2><p>Registro de trabajos por viaje · <span id="mant-sub"></span></p></div>
+    <div class="mant-hr">
+      <button class="mant-vtab" data-b="fatima" onclick="MANT.buque('fatima')">María Fátima</button>
+      <button class="mant-vtab" data-b="gracia" onclick="MANT.buque('gracia')">María de Gracia</button>
+      <button class="mant-hbtn" onclick="MANT.exportar()">⬇ Excel</button>
+      <button class="mant-hbtn" id="mant-imp" hidden onclick="MANT.importar()">📥 Importar Excel</button>
+      <button class="mant-hbtn pri" id="mant-nuevo" hidden onclick="MANT.nuevo()">+ Nuevo trabajo</button>
+      <span class="mant-sync"><span class="sync-dot" id="mant-syncDot"></span><span id="mant-syncLbl">—</span></span>
+      <button class="mant-back" onclick="goBackFromMantenimientos()">← Volver</button>
+    </div>
+  </div>
+  <div class="mant-kpis" id="mant-kpis"></div>
+  <div class="mant-bar">
+    <div class="mant-df" style="flex:2;min-width:180px"><label>Buscar</label><input id="mant-fq" placeholder="Ej.: inyectores, turbo, Ecuaturbo…" oninput="MANT.render()"></div>
+    <div class="mant-df"><label>Viaje</label><select id="mant-fv" onchange="MANT.render()"></select></div>
+    <div class="mant-df"><label>Área</label><select id="mant-fa" onchange="MANT.render()"></select></div>
+    <div class="mant-df"><label>Año</label><select id="mant-fy" onchange="MANT.render()"></select></div>
+    <label class="mant-chk"><input type="checkbox" id="mant-fp" onchange="MANT.render()"> Solo pendientes</label>
+    <button class="mant-btn" onclick="MANT.limpiar()">Limpiar</button>
+  </div>
+  <div class="mant-tabs">
+    <button class="mant-tab active" id="mant-v-viaje" onclick="MANT.vista('viaje')">Por viaje</button>
+    <button class="mant-tab" id="mant-v-area" onclick="MANT.vista('area')">Por área</button>
+    <button class="mant-tab" id="mant-v-res" onclick="MANT.vista('res')">Resumen</button>
+  </div>
+  <div id="mant-list"></div>
+</div>
+<div class="mant-ovl" id="mant-ovl"><div class="mant-modal" id="mant-modal"></div></div>
+<script src="js/mantenimientos.js"></script>
+<!-- =============== FIN MÓDULO MANTENIMIENTOS =============== -->
+</div>
 
 
 <!-- ═══════════════════════════════════════════════════════════════════

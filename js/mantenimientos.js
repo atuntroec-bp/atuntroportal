@@ -1,0 +1,347 @@
+/* ════════════════════════════════════════════
+   MANTENIMIENTOS — scoped module
+   Namespace: MANT | Firebase: mantenimientos_v1/trabajos/<id>
+   Registro de trabajos de mantenimiento por buque, viaje y área
+   (reemplaza el Excel REGISTROS_MANTENIMIENTOS de cada barco).
+   Acceso: solo Administración y Master (ver reglas de Firebase).
+   Importa el Excel de reportes (una hoja por área) sin duplicar.
+════════════════════════════════════════════ */
+var MANT = (function () {
+
+const FB = 'mantenimientos_v1';
+const P = { ver: r => ['admin','master'].includes(r), editar: r => ['admin','master'].includes(r) };
+const AREAS = ['Motor principal','Generador 1','Generador 2','Motor hidráulico','Hidráulica','Eléctrico','Electrónica','Refrigeración','Bombas','Panga','Cubierta','Red de pesca','Soldadura','Tornería','Trabajos extra'];
+/* Hojas del Excel de reportes → área */
+const HOJAS = { 'mot. pral':'Motor principal','gener. -1':'Generador 1','gener-2':'Generador 2','motor. hidr.':'Motor hidráulico','panga':'Panga','trabaj. hidr':'Hidráulica','cubierta':'Cubierta','trabaj. elec':'Eléctrico','red pesca':'Red de pesca','soldadura':'Soldadura','torneria':'Tornería','electronica':'Electrónica','trab. frio':'Refrigeración','bombas':'Bombas','trabajos extra':'Trabajos extra' };
+const NOMBRE = { fatima:'María Fátima', gracia:'María de Gracia' };
+
+let user = null, db = null, fbReady = false, inited = false, cargado = false, pendingRender = false;
+let DATA = {};           // id → trabajo
+let st = { buque:'gracia', vista:'viaje', abiertos:{}, edit:null, imp:null };
+
+/* ── helpers ── */
+const role = () => user ? user.role : '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g,'').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const usd = n => n ? '$' + n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const nid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function hoyISO(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function ahora(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return hoyISO()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+function fFecha(f){ if(!f) return 'Sin fecha'; const p=String(f).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
+function firma(){ return { u:user.name, k:user.key, f:ahora() }; }
+function lista(){ return Object.keys(DATA).map(id => Object.assign({ id:id }, DATA[id])); }
+function delBuque(){ return lista().filter(r => r.buque === st.buque); }
+function vv(r){ return (r.viaje === '' || r.viaje == null) ? '' : String(r.viaje); }
+function huella(r){ return [r.buque, r.area, r.fecha||'', String(r.desc||'').replace(/\s+/g,' ').trim().toLowerCase()].join('|'); }
+
+function setSync(cls, label){
+  const d=$('mant-syncDot'); if(d) d.className='sync-dot '+cls;
+  const l=$('mant-syncLbl'); if(l) l.textContent=label;
+}
+function toast(msg, err){
+  document.querySelectorAll('.mant-toast').forEach(x=>x.remove());
+  const t=document.createElement('div'); t.className='mant-toast'+(err?' err':''); t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), err?4000:2200);
+}
+function modalAbierto(){ const o=$('mant-ovl'); return !!o && o.classList.contains('show'); }
+function hasFocusInside(){
+  const a=document.activeElement; if(!a || ['INPUT','TEXTAREA','SELECT'].indexOf(a.tagName)<0) return false;
+  const box=$('screen-mantenimientos'); return !!(box && box.contains(a));
+}
+function fallo(e){
+  const permiso = e && /permission/i.test(String(e.code||e.message||''));
+  toast(permiso ? 'No se guardó: no tienes permiso para este cambio' : 'No se guardó: sin conexión', true);
+  setSync('local', permiso ? 'Sin permiso' : 'Sin conexión');
+}
+function escribir(upd){
+  if (!fbReady) { toast('Sin conexión con la base', true); return Promise.resolve(false); }
+  setSync('saving','Guardando…');
+  return db.ref(FB).update(upd).then(()=>{ setSync('ok','Sincronizado'); return true; }).catch(e=>{ fallo(e); return false; });
+}
+
+/* ── Firebase ── */
+function initFirebase(){
+  try {
+    db = firebase.database(); fbReady = true;
+    setSync('saving','Conectando…');
+    db.ref(FB + '/trabajos').on('value', function(snap){
+      DATA = snap.val() || {}; cargado = true;
+      setSync('ok','Sincronizado');
+      if (modalAbierto() || hasFocusInside()) pendingRender = true; else render();
+    }, function(){ cargado = true; setSync('local','Sin acceso'); render(); });
+  } catch(e){ fbReady = false; setSync('local','Sin conexión'); render(); }
+}
+
+/* ── filtros ── */
+function filtrados(){
+  const q = ($('mant-fq').value||'').trim().toLowerCase(), v = $('mant-fv').value, a = $('mant-fa').value, y = $('mant-fy').value, p = $('mant-fp').checked;
+  return delBuque().filter(r => {
+    if (v === 'sin' ? vv(r) !== '' : (v && vv(r) !== v)) return false;
+    if (a && r.area !== a) return false;
+    if (y && String(r.fecha||'').slice(0,4) !== y) return false;
+    if (p && !r.pend) return false;
+    if (q && ((r.desc||'') + ' ' + (r.tec||'') + ' ' + r.area).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  }).sort((x, z) => String(z.fecha||'').localeCompare(String(x.fecha||'')));
+}
+function llenarFiltros(){
+  const rs = delBuque(), keep = { v:$('mant-fv').value, a:$('mant-fa').value, y:$('mant-fy').value };
+  const vs = {}, as = {}, ys = {}; let sinV = 0;
+  rs.forEach(r => { if (vv(r) !== '') vs[vv(r)] = 1; else sinV++; as[r.area] = 1; if (r.fecha) ys[String(r.fecha).slice(0,4)] = 1; });
+  $('mant-fv').innerHTML = '<option value="">Todos</option>' + Object.keys(vs).sort((a,b)=>b-a).map(v=>'<option value="'+esc(v)+'">Viaje '+esc(v)+'</option>').join('') + (sinV ? '<option value="sin">Sin viaje ('+sinV+')</option>' : '');
+  $('mant-fa').innerHTML = '<option value="">Todas</option>' + AREAS.filter(a=>as[a]).concat(Object.keys(as).filter(a=>AREAS.indexOf(a)<0)).map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('');
+  $('mant-fy').innerHTML = '<option value="">Todos</option>' + Object.keys(ys).sort().reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  ['fv','fa','fy'].forEach((k,i) => { const el=$('mant-'+k); el.value = [keep.v,keep.a,keep.y][i]; if (el.selectedIndex < 0) el.value = ''; });
+}
+function resaltar(t){
+  const q = ($('mant-fq').value||'').trim(); const h = esc(t);
+  if (!q) return h;
+  return h.replace(new RegExp('(' + esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig'), '<mark>$1</mark>');
+}
+
+/* ── render ── */
+function item(r, conArea){
+  return '<div class="mant-item"><div class="mant-fecha">'+fFecha(r.fecha)+'</div><div class="mant-body">'+
+    '<div class="mant-tags">'+(conArea ? '<span class="mant-area">'+esc(r.area)+'</span>' : '<span class="mant-area">'+(vv(r)!=='' ? 'Viaje '+esc(vv(r)) : 'Sin viaje')+'</span>')+(r.pend?'<span class="mant-pend">Pendiente</span>':'')+'</div>'+
+    '<div class="mant-desc">'+resaltar(r.desc)+'</div>'+
+    ((r.tec||num(r.costo)) ? '<div class="mant-meta">'+(r.tec?'<span>👷 '+esc(r.tec)+'</span>':'')+(num(r.costo)?'<span>💲 '+usd(num(r.costo))+'</span>':'')+'</div>' : '')+
+    '</div>'+(P.editar(role()) ? '<div class="mant-acts"><button class="mant-btn" onclick="MANT.editar(\''+r.id+'\')">Editar</button><button class="mant-btn del" onclick="MANT.borrar(\''+r.id+'\')">Borrar</button></div>' : '')+'</div>';
+}
+function grupo(key, titulo, rs, conArea){
+  const costo = rs.reduce((s,r)=>s+num(r.costo),0), abierto = st.abiertos[key] !== false;
+  return '<div class="mant-card"><div class="mant-card-h" onclick="MANT.toggle(\''+esc(key)+'\')"><h3>'+(abierto?'▾ ':'▸ ')+esc(titulo)+'</h3><span class="meta">'+rs.length+' trabajo'+(rs.length===1?'':'s')+(costo?' · '+usd(costo):'')+'</span></div>'+
+    (abierto ? rs.map(r=>item(r, conArea)).join('') : '')+'</div>';
+}
+function barras(titulo, m){
+  const ks = Object.keys(m).sort((a,b)=>m[b].n-m[a].n), mx = Math.max.apply(null, ks.map(k=>m[k].n).concat([1]));
+  return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>'+titulo+'</h3></div><div style="padding:8px 0">'+
+    ks.map(k=>'<div class="mant-barrow"><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="tr"><i style="width:'+(m[k].n/mx*100)+'%"></i></span><b>'+m[k].n+(m[k].c?' · '+usd(m[k].c):'')+'</b></div>').join('')+'</div></div>';
+}
+function resumen(rs){
+  const pa={}, pv={}, pt={};
+  const sum = (m,k,r) => { (m[k]=m[k]||{n:0,c:0}).n++; m[k].c += num(r.costo); };
+  rs.forEach(r => { sum(pa, r.area, r); sum(pv, vv(r)!=='' ? 'Viaje '+vv(r) : 'Sin viaje', r); if (r.tec) sum(pt, r.tec, r); });
+  return '<div class="mant-res">'+barras('Trabajos por área', pa)+barras('Trabajos por viaje', pv)+'</div>'+
+    (Object.keys(pt).length ? barras('Por técnico o proveedor', pt) : '<div class="mant-card"><div class="mant-empty">Cuando registren técnico o proveedor, aquí verás cuántos trabajos y cuánto costo lleva cada uno.</div></div>');
+}
+function render(){
+  const root = $('screen-mantenimientos'); if (!root || !user) return;
+  document.querySelectorAll('.mant-vtab').forEach(b => b.classList.toggle('active', b.dataset.b === st.buque));
+  ['mant-nuevo','mant-imp'].forEach(id => { const b=$(id); if (b) b.hidden = !P.editar(role()); });
+  $('mant-sub').textContent = NOMBRE[st.buque];
+  ['viaje','area','res'].forEach(v => $('mant-v-'+v).classList.toggle('active', st.vista === v));
+  const L = $('mant-list');
+  if (!cargado) { $('mant-kpis').innerHTML=''; L.innerHTML = '<div class="mant-card"><div class="mant-empty">Cargando…</div></div>'; return; }
+  llenarFiltros();
+  const rs = filtrados(), todos = delBuque();
+  const costo = rs.reduce((s,r)=>s+num(r.costo),0);
+  const vs = todos.filter(r=>vv(r)!=='').map(r=>+r.viaje), ult = vs.length ? Math.max.apply(null, vs) : null;
+  const pend = todos.filter(r=>r.pend).length;
+  $('mant-kpis').innerHTML =
+    '<div class="mant-kpi"><div class="l">Trabajos</div><div class="v">'+rs.length+'</div><div class="s">de '+todos.length+' registrados</div></div>'+
+    '<div class="mant-kpi"><div class="l">Último viaje</div><div class="v">'+(ult||'—')+'</div><div class="s">'+(ult ? todos.filter(r=>+r.viaje===ult).length+' trabajos' : 'sin registros')+'</div></div>'+
+    '<div class="mant-kpi" style="border-left-color:#E65100;cursor:pointer" onclick="MANT.soloPend()"><div class="l">Pendientes</div><div class="v">'+pend+'</div><div class="s">para próximos viajes</div></div>'+
+    '<div class="mant-kpi" style="border-left-color:#2E7D32"><div class="l">Costo</div><div class="v">'+usd(costo)+'</div><div class="s">de lo filtrado</div></div>';
+  if (!todos.length) { L.innerHTML = '<div class="mant-card"><div class="mant-empty">Aún no hay trabajos registrados para '+NOMBRE[st.buque]+'. Usa “+ Nuevo trabajo” o “Importar Excel”.</div></div>'; return; }
+  if (!rs.length) { L.innerHTML = '<div class="mant-card"><div class="mant-empty">Ningún trabajo coincide con los filtros.</div></div>'; return; }
+  if (st.vista === 'res') { L.innerHTML = resumen(rs); return; }
+  const g = {}, orden = [];
+  rs.forEach(r => { const k = st.vista === 'viaje' ? (vv(r)!=='' ? 'v'+vv(r) : 'v-') : 'a'+r.area; if (!g[k]) { g[k]=[]; orden.push(k); } g[k].push(r); });
+  if (st.vista === 'viaje') orden.sort((a,b)=> a==='v-' ? 1 : b==='v-' ? -1 : b.slice(1)-a.slice(1));
+  else orden.sort((a,b)=>{ const i=AREAS.indexOf(a.slice(1)), j=AREAS.indexOf(b.slice(1)); return (i<0?99:i)-(j<0?99:j); });
+  L.innerHTML = orden.map(k => grupo(k, st.vista==='viaje' ? (k==='v-' ? 'Sin viaje asignado' : 'Viaje '+k.slice(1)) : k.slice(1), g[k], st.vista==='viaje')).join('');
+}
+
+/* ── modal ── */
+function openM(html){ $('mant-modal').innerHTML = html; $('mant-ovl').classList.add('show'); }
+function closeM(){ $('mant-ovl').classList.remove('show'); st.imp = null; if (pendingRender) { pendingRender = false; render(); } }
+function formTrabajo(r){
+  st.edit = r ? r.id : null;
+  const tecs = {}; lista().forEach(x => { if (x.tec) tecs[x.tec] = 1; });
+  const vs = delBuque().filter(x=>vv(x)!=='').map(x=>+x.viaje);
+  const area = r ? r.area : ($('mant-fa').value || AREAS[0]);
+  openM('<h4>'+(r?'Editar trabajo':'Nuevo trabajo')+'</h4>'+
+    '<div class="mant-2"><div class="mant-row"><label>Buque</label><select id="mm-buque"><option value="fatima">María Fátima</option><option value="gracia">María de Gracia</option></select></div>'+
+    '<div class="mant-row"><label>Área</label><select id="mm-area">'+AREAS.concat(AREAS.indexOf(area)<0?[area]:[]).map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</select></div></div>'+
+    '<div class="mant-2"><div class="mant-row"><label>Fecha</label><input id="mm-fecha" type="date"></div>'+
+    '<div class="mant-row"><label>Viaje</label><input id="mm-viaje" type="number" inputmode="numeric" placeholder="Ej.: 53"></div></div>'+
+    '<div class="mant-row"><label>Trabajo realizado</label><textarea id="mm-desc" placeholder="Qué se hizo, en qué equipo y con qué repuestos"></textarea></div>'+
+    '<div class="mant-2"><div class="mant-row"><label>Técnico o proveedor</label><input id="mm-tec" list="mm-tecs" placeholder="Ej.: Ecuaturbo"><datalist id="mm-tecs">'+Object.keys(tecs).sort().map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></div>'+
+    '<div class="mant-row"><label>Costo (US$)</label><input id="mm-costo" type="text" inputmode="decimal" placeholder="0,00"></div></div>'+
+    '<label class="mant-chk" style="margin-bottom:10px"><input type="checkbox" id="mm-pend"> Quedó pendiente para el próximo viaje</label>'+
+    '<div class="mant-err" id="mm-err"></div>'+
+    '<div class="mant-mf"><button class="mant-btn" onclick="MANT.cerrar()">Cancelar</button><button class="mant-btn pri" onclick="MANT.guardar()">Guardar</button></div>');
+  $('mm-buque').value = r ? r.buque : st.buque;
+  $('mm-area').value = area;
+  $('mm-fecha').value = r ? (r.fecha||'') : hoyISO();
+  $('mm-viaje').value = r ? vv(r) : (vs.length ? Math.max.apply(null, vs) : '');
+  $('mm-desc').value = r ? (r.desc||'') : ''; $('mm-tec').value = r ? (r.tec||'') : ''; $('mm-costo').value = r ? (r.costo||'') : '';
+  $('mm-pend').checked = r ? !!r.pend : false;
+  setTimeout(()=>{ const d=$('mm-desc'); if (d) d.focus(); }, 50);
+}
+function guardar(){
+  const d = $('mm-desc').value.trim(), c = $('mm-costo').value.trim();
+  if (!d) { $('mm-err').textContent = 'Escribe qué trabajo se hizo.'; return; }
+  if (!$('mm-fecha').value) { $('mm-err').textContent = 'Pon la fecha del trabajo.'; return; }
+  if (c && !/^\s*\d+([.,]\d+)?\s*$/.test(c)) { $('mm-err').textContent = 'El costo debe ser un número (ej.: 150,50).'; return; }
+  const rec = { buque:$('mm-buque').value, area:$('mm-area').value, fecha:$('mm-fecha').value, viaje:$('mm-viaje').value ? +$('mm-viaje').value : '',
+    desc:d, tec:$('mm-tec').value.trim(), costo:c, pend:$('mm-pend').checked };
+  const id = st.edit || nid(), prev = DATA[id] || {};
+  rec.cre = prev.cre || firma(); if (st.edit) rec.mod = firma();
+  const upd = {}; upd['trabajos/'+id] = rec;
+  st.buque = rec.buque;
+  escribir(upd).then(ok => { if (ok) { closeM(); toast(st.edit ? 'Trabajo actualizado' : 'Trabajo guardado'); } });
+}
+
+/* ── exportar ── */
+function exportar(){
+  if (typeof XLSX === 'undefined') { toast('No se pudo cargar la librería de Excel', true); return; }
+  const rs = filtrados();
+  const A = [['Buque','Fecha','Viaje','Área','Trabajo realizado','Técnico o proveedor','Costo','Pendiente']].concat(
+    rs.map(r => [NOMBRE[r.buque], r.fecha||'', vv(r), r.area, r.desc||'', r.tec||'', num(r.costo)||'', r.pend?'Sí':'']));
+  const ws = XLSX.utils.aoa_to_sheet(A); ws['!cols'] = [{wch:16},{wch:11},{wch:7},{wch:16},{wch:80},{wch:22},{wch:10},{wch:10}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Mantenimientos');
+  XLSX.writeFile(wb, 'Mantenimientos_'+NOMBRE[st.buque].replace(/ /g,'_')+'_'+hoyISO()+'.xlsx');
+}
+
+/* ── importar Excel de reportes (una hoja por área) ── */
+const RV = /^\s*VI?A?JE\s*#?\s*(\d+)\s*$/i;
+function limpiar(s){ return String(s).replace(/ /g,' ').replace(/^\s*[·•\-]\s*/,'').replace(/\s+/g,' ').trim(); }
+function isoDe(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+/* Formato tabla (el mismo que exporta este módulo): Buque, Fecha, Viaje, Área, Trabajo realizado, … */
+function leerTabla(rows, buque){
+  const h = (rows[0] || []).map(x => String(x||'').trim().toLowerCase());
+  const col = n => h.indexOf(n);
+  const cB = col('buque'), cF = col('fecha'), cV = col('viaje'), cA = col('área') >= 0 ? col('área') : col('area'),
+        cD = col('trabajo realizado'), cT = col('técnico o proveedor'), cC = col('costo'), cP = col('pendiente');
+  const out = [];
+  rows.slice(1).forEach(r => {
+    r = r || []; const d = r[cD] == null ? '' : String(r[cD]).replace(/\r/g,'').trim();
+    if (!d) return;
+    const nb = cB >= 0 ? String(r[cB]||'').toLowerCase() : '';
+    const f = r[cF] instanceof Date ? isoDe(r[cF]) : String(r[cF]||'').trim().slice(0,10);
+    const v = cV >= 0 && r[cV] !== null && String(r[cV]).trim() !== '' ? parseInt(r[cV], 10) : '';
+    out.push({ buque: /f[aá]tima/.test(nb) ? 'fatima' : /gracia/.test(nb) ? 'gracia' : buque,
+      area: String(r[cA]||'Trabajos extra').trim(), fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '', viaje: isNaN(v) ? '' : v,
+      desc: d, tec: cT >= 0 ? String(r[cT]||'').trim() : '', costo: cC >= 0 && r[cC] != null ? String(r[cC]).trim() : '',
+      pend: cP >= 0 && /^s[ií]/i.test(String(r[cP]||'')) });
+  });
+  return out;
+}
+function leerLibro(wb, buque){
+  const out = [];
+  const primera = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:null });
+  if ((primera[0] || []).some(x => String(x||'').trim().toLowerCase() === 'trabajo realizado')) return leerTabla(primera, buque);
+  wb.SheetNames.forEach(nombre => {
+    const ws = wb.Sheets[nombre];
+    const rows = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:null });
+    let start = -1, colV = 2, horas = false;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i] || [];
+      if (String(r[0]||'').trim().toUpperCase() === 'FECHA') {
+        start = i + 1;
+        r.forEach((x, j) => { if (j >= 1 && typeof x === 'string' && /VIAJE|MAREA|HORAS/i.test(x)) { colV = j; horas = /HORAS/i.test(x); } });
+        break;
+      }
+    }
+    const area = HOJAS[nombre.trim().toLowerCase()] || (start >= 0 ? nombre.trim() : null);
+    const blocks = []; let cur = null;
+    const nuevo = f => { cur = { area:area, fecha:f||'', viaje:'', lineas:[] }; blocks.push(cur); return cur; };
+    // hojas sin encabezado FECHA (p. ej. "Trabajos extra"): desde la primera fila
+    for (let i = (start >= 0 ? start : 0); i < rows.length; i++) {
+      const r = rows[i] || []; const a = r[0], b = r[1], v = r[colV];
+      if (a instanceof Date) nuevo(isoDe(a));
+      else if (typeof a === 'string' && a.trim()) { const m = a.match(RV); if (m) { nuevo(); cur.viaje = +m[1]; } else if (!cur) nuevo(); }
+      if (b != null && String(b).trim()) {
+        if (!cur) nuevo();
+        const t = limpiar(b), m = t.match(RV);
+        if (m) cur.viaje = +m[1];
+        else if (t) {
+          const L = cur.lineas, prev = L[L.length-1];
+          if (prev && !/[.:;)]$/.test(prev) && (/^[a-záéíóúñ]/.test(t) || /^[\d(]/.test(t))) L[L.length-1] = prev + ' ' + t; else L.push(t);
+        }
+      }
+      if (cur && v != null && String(v).trim() !== '' && !horas) { const n = parseInt(String(v).trim(), 10); if (!isNaN(n)) cur.viaje = n; }
+    }
+    if (!area) return;
+    blocks.forEach(x => { if (x.lineas.length) out.push({ buque:buque, area:x.area, fecha:x.fecha, viaje:x.viaje, desc:x.lineas.join('\n'), tec:'', costo:'', pend:false }); });
+  });
+  // misma fecha = mismo viaje: completa los que no lo traen
+  const mp = {};
+  out.forEach(r => { if (r.fecha && r.viaje !== '') (mp[r.fecha] = mp[r.fecha] || {})[r.viaje] = 1; });
+  out.forEach(r => { if (r.fecha && r.viaje === '' && mp[r.fecha] && Object.keys(mp[r.fecha]).length === 1) r.viaje = +Object.keys(mp[r.fecha])[0]; });
+  return out;
+}
+function importar(){
+  if (!P.editar(role())) return;
+  if (typeof XLSX === 'undefined') { toast('No se pudo cargar la librería de Excel', true); return; }
+  openM('<h4>Importar Excel de mantenimientos</h4>'+
+    '<p class="mant-note">Usa el formato del reporte del barco: una hoja por área, con columnas FECHA, descripción y VIAJE. Los trabajos que ya estén registrados no se duplican.</p>'+
+    '<div class="mant-row"><label>Buque del archivo</label><select id="mi-buque"><option value="gracia">María de Gracia</option><option value="fatima">María Fátima</option></select></div>'+
+    '<div class="mant-row"><label>Archivo Excel</label><input id="mi-file" type="file" accept=".xlsx,.xls" onchange="MANT.leerArchivo()"></div>'+
+    '<div id="mi-res" class="mant-note"></div><div class="mant-err" id="mi-err"></div>'+
+    '<div class="mant-mf"><button class="mant-btn" onclick="MANT.cerrar()">Cancelar</button><button class="mant-btn pri" id="mi-ok" disabled onclick="MANT.confirmarImport()">Importar</button></div>');
+  $('mi-buque').value = st.buque;
+  $('mi-buque').onchange = () => { if ($('mi-file').files[0]) leerArchivo(); };
+}
+function leerArchivo(){
+  const f = $('mi-file').files[0]; if (!f) return;
+  $('mi-err').textContent = ''; $('mi-res').textContent = 'Leyendo…'; $('mi-ok').disabled = true;
+  const rd = new FileReader();
+  rd.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type:'array', cellDates:true });
+      const buque = $('mi-buque').value, recs = leerLibro(wb, buque);
+      const ya = {}; lista().forEach(r => { ya[huella(r)] = 1; });
+      const nuevos = recs.filter(r => !ya[huella(r)]);
+      st.imp = nuevos;
+      const areas = {}; nuevos.forEach(r => { areas[r.area] = (areas[r.area]||0) + 1; });
+      $('mi-res').innerHTML = recs.length
+        ? '<b>'+nuevos.length+'</b> trabajos nuevos para '+NOMBRE[buque]+(recs.length-nuevos.length ? ' · '+(recs.length-nuevos.length)+' ya estaban registrados' : '')+
+          (nuevos.length ? '<br>'+Object.keys(areas).map(a=>esc(a)+': '+areas[a]).join(' · ') : '')
+        : 'No se encontraron trabajos en este archivo.';
+      $('mi-ok').disabled = !nuevos.length;
+    } catch(err) { console.error(err); $('mi-res').textContent = ''; $('mi-err').textContent = 'No se pudo leer el archivo. Revisa que sea el Excel de mantenimientos.'; }
+  };
+  rd.readAsArrayBuffer(f);
+}
+function confirmarImport(){
+  const L = st.imp || []; if (!L.length) return;
+  const upd = {}, f = firma();
+  L.forEach((r, i) => { upd['trabajos/'+nid()+i] = Object.assign({}, r, { cre:f, imp:true }); });
+  const buque = L[0].buque;
+  $('mi-ok').disabled = true;
+  escribir(upd).then(ok => { if (ok) { st.buque = buque; closeM(); toast(L.length+' trabajos importados'); render(); } else $('mi-ok').disabled = false; });
+}
+
+const api = {
+  init(u){
+    user = { name:u.name, key:u.key, role:u.role };
+    if (!inited) {
+      inited = true;
+      $('mant-ovl').addEventListener('click', e => { if (e.target.id === 'mant-ovl') closeM(); });
+      initFirebase();
+    }
+    render();
+  },
+  salir(){ closeM(); },
+  render: render,
+  buque(b){ st.buque = b; st.abiertos = {}; render(); },
+  vista(v){ st.vista = v; st.abiertos = {}; render(); },
+  toggle(k){ st.abiertos[k] = st.abiertos[k] === false; render(); },
+  limpiar(){ $('mant-fq').value=''; $('mant-fv').value=''; $('mant-fa').value=''; $('mant-fy').value=''; $('mant-fp').checked=false; render(); },
+  soloPend(){ $('mant-fp').checked = true; render(); },
+  nuevo(){ if (P.editar(role())) formTrabajo(null); },
+  editar(id){ if (P.editar(role()) && DATA[id]) formTrabajo(Object.assign({ id:id }, DATA[id])); },
+  borrar(id){
+    const r = DATA[id]; if (!r || !P.editar(role())) return;
+    if (!confirm('¿Borrar este trabajo de '+r.area+' ('+fFecha(r.fecha)+')? No se puede deshacer.')) return;
+    const upd = {}; upd['trabajos/'+id] = null; escribir(upd).then(ok => { if (ok) toast('Trabajo borrado'); });
+  },
+  guardar: guardar, cerrar: closeM, exportar: exportar,
+  importar: importar, leerArchivo: leerArchivo, confirmarImport: confirmarImport,
+  _leerLibro: leerLibro
+};
+return api;
+})();

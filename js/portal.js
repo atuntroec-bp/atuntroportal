@@ -107,6 +107,19 @@
         onclick: 'openPlano()',
         linkLabel: 'Abrir plano de red',
       },
+      {
+        id: 'mantenimientos',
+        title: 'Mantenimientos',
+        desc: 'Registro de trabajos de mantenimiento por buque, viaje y área: técnico o proveedor, costo y pendientes para el próximo viaje. Filtros, resumen y respaldo a Excel.',
+        icon: '\u{1F527}',
+        iconColor: 'orange',
+        color: 'color-orange',
+        status: 'active',
+        roles: ['admin','master'],
+        vessels: ['María Fátima','María de Gracia'],
+        onclick: 'openMantenimientos()',
+        linkLabel: 'Abrir mantenimientos',
+      },
     ],
     gestor_modules: [
       {
@@ -234,7 +247,7 @@
 
   // ── Navigation ──────────────────────────────────────────────────────────────
   function hideAllScreens() {
-    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion'].forEach(function(id){
+    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
@@ -384,6 +397,23 @@
     setTimeout(function(){
       if (typeof CONC !== 'undefined') { try { CONC.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
     }, 100);
+  }
+  function openMantenimientos() {
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (!sess) { logout(); return; }
+    var u = AUTH.users[sess.id];
+    if (!u || (u.role !== 'admin' && u.role !== 'master')) { enterDashboard(u ? u.role : ''); return; }
+    hideAllScreens();
+    document.getElementById('screen-mantenimientos').classList.add('active');
+    window.scrollTo(0,0);
+    setTimeout(function(){
+      if (typeof MANT !== 'undefined') { try { MANT.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
+    }, 100);
+  }
+  function goBackFromMantenimientos() {
+    if (typeof MANT !== 'undefined') { try { MANT.salir(); } catch(e){} }
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (sess && AUTH.users[sess.id]) { enterDashboard(AUTH.users[sess.id].role); } else { logout(); }
   }
   function goBackFromConciliacion() {
     if (typeof CONC !== 'undefined') { try { CONC.salir(); } catch(e){} }
