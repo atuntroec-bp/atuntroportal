@@ -1150,7 +1150,7 @@
       ['Si uno no sabe a qué puerto se dirige, ningún viento le es favorable.', 'Séneca'],
       ['Cualquiera puede llevar el timón cuando el mar está en calma.', 'Publilio Siro'],
       ['Un barco en el puerto está seguro, pero no es para eso que se construyen los barcos.', 'John A. Shedd'],
-      ['No es que tengamos poco tiempo, sino que perdemos mucho.', 'Séneca'],
+      ['El que lee mucho y anda mucho, ve mucho y sabe mucho.', 'Miguel de Cervantes'],
       ['La diligencia es madre de la buena ventura.', 'Miguel de Cervantes'],
       ['Bien hecho es mejor que bien dicho.', 'Benjamin Franklin'],
       ['Caminante, no hay camino, se hace camino al andar.', 'Antonio Machado'],
@@ -1174,7 +1174,7 @@
       ['No hay nada tan inútil como hacer con gran eficiencia algo que no debería hacerse.', 'Peter Drucker'],
       ['Lo esencial es invisible a los ojos.', 'Antoine de Saint-Exupéry'],
       ['Mala decisión es la que no puede cambiarse.', 'Publilio Siro'],
-      ['El que lee mucho y anda mucho, ve mucho y sabe mucho.', 'Miguel de Cervantes']
+      ['No es que tengamos poco tiempo, sino que perdemos mucho.', 'Séneca']
     ];
     var NAVIDAD = {
       24: ['Honraré la Navidad en mi corazón y procuraré conservarla todo el año.', 'Charles Dickens'],
