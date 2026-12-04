@@ -1141,6 +1141,32 @@
 
   document.addEventListener('DOMContentLoaded', authInit);
 
+  // ── Frase del día en el login (citas reales de autores conocidos) ───────────
+  // Una por día, la misma para todos; cambia sola con la fecha. Para agregar o cambiar, editar FRASES.
+  (function fraseDelDia() {
+    var FRASES = [
+      ['Si uno no sabe a qué puerto se dirige, ningún viento le es favorable.', 'Séneca'],
+      ['Cualquiera puede llevar el timón cuando el mar está en calma.', 'Publilio Siro'],
+      ['Un barco en el puerto está seguro, pero no es para eso que se construyen los barcos.', 'John A. Shedd'],
+      ['No es que tengamos poco tiempo, sino que perdemos mucho.', 'Séneca'],
+      ['La diligencia es madre de la buena ventura.', 'Miguel de Cervantes'],
+      ['Bien hecho es mejor que bien dicho.', 'Benjamin Franklin'],
+      ['Caminante, no hay camino, se hace camino al andar.', 'Antonio Machado'],
+      ['El genio es uno por ciento inspiración y noventa y nueve por ciento transpiración.', 'Thomas Edison'],
+      ['Saber no es suficiente; debemos aplicar. Desear no es suficiente; debemos hacer.', 'Goethe'],
+      ['Solos podemos hacer muy poco; juntos podemos hacer mucho.', 'Helen Keller'],
+      ['El talento gana partidos, pero el trabajo en equipo y la inteligencia ganan campeonatos.', 'Michael Jordan'],
+      ['La única manera de hacer un gran trabajo es amar lo que haces.', 'Steve Jobs']
+    ];
+    var txt = document.getElementById('login-frase-txt'), aut = document.getElementById('login-frase-autor');
+    if (!txt || !aut) return;
+    var d = new Date();
+    var dia = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 86400000);
+    var f = FRASES[((dia % FRASES.length) + FRASES.length) % FRASES.length];
+    txt.textContent = '“' + f[0] + '”';
+    aut.textContent = '— ' + f[1];
+  })();
+
   // ── Logo de temporada (Navidad: 1 dic – 6 ene) ──────────────────────────────
   // Solo cambia el logo del login y del encabezado; icons/logo.png y el ícono de la app no se tocan.
   (function logoTemporada() {
