@@ -6413,7 +6413,13 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 .mant-card-h .meta{font-size:11px;color:#7A96B2}
 .mant-item{display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid #f3f5f8;align-items:flex-start}
 .mant-item:last-child{border-bottom:none}
-.mant-fecha{font-size:11px;color:#7A96B2;min-width:78px;padding-top:2px;white-space:nowrap}
+.mant-fecha{font-size:11px;color:#7A96B2;min-width:78px;padding-top:2px;white-space:nowrap;display:flex;flex-direction:column;gap:6px}
+.mant-vin{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#E65100;text-transform:uppercase}
+.mant-vin input{width:62px;border:1.5px solid #F5C08A;border-radius:6px;padding:4px 6px;font-size:13px;color:#1a1a18;background:#FFF8F0}
+.mant-fh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#FAFBFD;border-bottom:1px solid #eef2f7}
+.mant-fh .t{font-size:12px;font-weight:700;color:#1F4E79}
+.mant-fha{display:flex;gap:6px;align-items:center}
+.mant-fha input{width:70px;border:1.5px solid #C8D6E5;border-radius:6px;padding:4px 6px;font-size:13px}
 .mant-body{flex:1;min-width:0}
 .mant-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
 .mant-area{font-size:10px;font-weight:700;border-radius:8px;padding:2px 8px;background:#E3EEF9;color:#1F4E79;white-space:nowrap}
@@ -6448,7 +6454,7 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 .mant-err{font-size:12px;color:#C62828;min-height:16px;margin-bottom:4px}
 .mant-toast{font-family:Arial,sans-serif;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .mant-toast.err{background:#8B2E0A}
-@media(max-width:600px){.mant-wrap{padding:8px}.mant-item{flex-direction:column;gap:4px}.mant-acts{align-self:flex-end}.mant-2{grid-template-columns:1fr}.mant-header{padding:12px 14px}.mant-kpi .v{font-size:16px}}
+@media(max-width:600px){.mant-wrap{padding:8px}.mant-item{flex-direction:column;gap:4px}.mant-fecha{flex-direction:row;align-items:center;gap:10px}.mant-acts{align-self:flex-end}.mant-2{grid-template-columns:1fr}.mant-header{padding:12px 14px}.mant-kpi .v{font-size:16px}}
 </style>
 <div class="mant-wrap">
   <div class="mant-header">

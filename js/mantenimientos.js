@@ -101,17 +101,40 @@ function resaltar(t){
 }
 
 /* ── render ── */
+function casillaViaje(r){
+  if (vv(r) !== '' || !P.editar(role())) return '';
+  return '<label class="mant-vin">Viaje <input type="number" inputmode="numeric" min="1" placeholder="N.°" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="MANT.setViaje(\''+r.id+'\',this.value)"></label>';
+}
 function item(r, conArea){
-  return '<div class="mant-item"><div class="mant-fecha">'+fFecha(r.fecha)+'</div><div class="mant-body">'+
+  return '<div class="mant-item"><div class="mant-fecha">'+fFecha(r.fecha)+casillaViaje(r)+'</div><div class="mant-body">'+
     '<div class="mant-tags">'+(conArea ? '<span class="mant-area">'+esc(r.area)+'</span>' : '<span class="mant-area">'+(vv(r)!=='' ? 'Viaje '+esc(vv(r)) : 'Sin viaje')+'</span>')+(r.pend?'<span class="mant-pend">Pendiente</span>':'')+'</div>'+
     '<div class="mant-desc">'+resaltar(r.desc)+'</div>'+
     ((r.tec||num(r.costo)) ? '<div class="mant-meta">'+(r.tec?'<span>👷 '+esc(r.tec)+'</span>':'')+(num(r.costo)?'<span>💲 '+usd(num(r.costo))+'</span>':'')+'</div>' : '')+
     '</div>'+(P.editar(role()) ? '<div class="mant-acts"><button class="mant-btn" onclick="MANT.editar(\''+r.id+'\')">Editar</button><button class="mant-btn del" onclick="MANT.borrar(\''+r.id+'\')">Borrar</button></div>' : '')+'</div>';
 }
+function porFecha(rs){
+  const g = {}, orden = [];
+  rs.forEach(r => { const f = r.fecha || ''; if (!g[f]) { g[f] = []; orden.push(f); } g[f].push(r); });
+  orden.sort((a,b)=> !a ? 1 : !b ? -1 : b.localeCompare(a));
+  return orden.map(f => {
+    const L = g[f], ed = P.editar(role());
+    return '<div class="mant-fh"><span class="t">📅 '+fFecha(f)+' · '+L.length+' trabajo'+(L.length===1?'':'s')+'</span>'+
+      (ed && L.length > 1 ? '<span class="mant-fha"><input type="number" inputmode="numeric" min="1" placeholder="Viaje" id="mant-vf-'+esc(f||'x')+'" onkeydown="if(event.key===\'Enter\')MANT.setViajeFecha(\''+esc(f)+'\')"><button class="mant-btn" onclick="MANT.setViajeFecha(\''+esc(f)+'\')">Asignar a los '+L.length+'</button></span>' : '')+
+      '</div>'+L.map(r=>item(r, true)).join('');
+  }).join('');
+}
 function grupo(key, titulo, rs, conArea){
   const costo = rs.reduce((s,r)=>s+num(r.costo),0), abierto = st.abiertos[key] !== false;
   return '<div class="mant-card"><div class="mant-card-h" onclick="MANT.toggle(\''+esc(key)+'\')"><h3>'+(abierto?'▾ ':'▸ ')+esc(titulo)+'</h3><span class="meta">'+rs.length+' trabajo'+(rs.length===1?'':'s')+(costo?' · '+usd(costo):'')+'</span></div>'+
-    (abierto ? rs.map(r=>item(r, conArea)).join('') : '')+'</div>';
+    (abierto ? (key === 'v-' ? porFecha(rs) : rs.map(r=>item(r, conArea)).join('')) : '')+'</div>';
+}
+function guardarViajes(ids, val){
+  const n = parseInt(String(val||'').trim(), 10);
+  if (!ids.length || !P.editar(role())) return;
+  if (isNaN(n) || n < 1) { toast('Escribe un número de viaje válido', true); return; }
+  const upd = {}, f = firma();
+  ids.forEach(id => { if (DATA[id]) { upd['trabajos/'+id+'/viaje'] = n; upd['trabajos/'+id+'/mod'] = f; } });
+  escribir(upd).then(ok => { if (ok) toast(ids.length === 1 ? 'Trabajo asignado al viaje '+n : ids.length+' trabajos asignados al viaje '+n); });
 }
 function barras(titulo, m){
   const ks = Object.keys(m).sort((a,b)=>m[b].n-m[a].n), mx = Math.max.apply(null, ks.map(k=>m[k].n).concat([1]));
@@ -321,6 +344,9 @@ const api = {
     if (!inited) {
       inited = true;
       $('mant-ovl').addEventListener('click', e => { if (e.target.id === 'mant-ovl') closeM(); });
+      $('screen-mantenimientos').addEventListener('focusout', () => setTimeout(() => {
+        if (pendingRender && !modalAbierto() && !hasFocusInside()) { pendingRender = false; render(); }
+      }, 0));
       initFirebase();
     }
     render();
@@ -332,6 +358,12 @@ const api = {
   toggle(k){ st.abiertos[k] = st.abiertos[k] === false; render(); },
   limpiar(){ $('mant-fq').value=''; $('mant-fv').value=''; $('mant-fa').value=''; $('mant-fy').value=''; $('mant-fp').checked=false; render(); },
   soloPend(){ $('mant-fp').checked = true; render(); },
+  setViaje(id, v){ guardarViajes([id], v); },
+  setViajeFecha(f){
+    const el = document.getElementById('mant-vf-'+(f||'x'));
+    const ids = delBuque().filter(r => vv(r) === '' && (r.fecha||'') === f).map(r => r.id);
+    guardarViajes(ids, el ? el.value : '');
+  },
   nuevo(){ if (P.editar(role())) formTrabajo(null); },
   editar(id){ if (P.editar(role()) && DATA[id]) formTrabajo(Object.assign({ id:id }, DATA[id])); },
   borrar(id){
