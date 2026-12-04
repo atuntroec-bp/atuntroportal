@@ -1142,7 +1142,9 @@
   document.addEventListener('DOMContentLoaded', authInit);
 
   // ── Frase del día en el login (citas reales de autores conocidos) ───────────
-  // Una por día, la misma para todos; cambia sola con la fecha. Para agregar o cambiar, editar FRASES.
+  // Una por día, la misma para todos; cambia sola con la fecha.
+  // Diciembre: 31 días sin repetir (las de NAVIDAD en su fecha fija, el resto de FRASES en orden).
+  // Otros meses: FRASES en rotación por día del año (28 días sin repetir).
   (function fraseDelDia() {
     var FRASES = [
       ['Si uno no sabe a qué puerto se dirige, ningún viento le es favorable.', 'Séneca'],
@@ -1156,13 +1158,43 @@
       ['Saber no es suficiente; debemos aplicar. Desear no es suficiente; debemos hacer.', 'Goethe'],
       ['Solos podemos hacer muy poco; juntos podemos hacer mucho.', 'Helen Keller'],
       ['El talento gana partidos, pero el trabajo en equipo y la inteligencia ganan campeonatos.', 'Michael Jordan'],
-      ['La única manera de hacer un gran trabajo es amar lo que haces.', 'Steve Jobs']
+      ['La única manera de hacer un gran trabajo es amar lo que haces.', 'Steve Jobs'],
+      ['Un hombre puede ser destruido, pero no derrotado.', 'Ernest Hemingway'],
+      ['Lo que no es útil para el enjambre, no es útil para la abeja.', 'Marco Aurelio'],
+      ['Una onza de prevención vale más que una libra de cura.', 'Benjamin Franklin'],
+      ['Un viaje de mil millas comienza con un solo paso.', 'Lao Tse'],
+      ['El compromiso individual con un esfuerzo de grupo es lo que hace funcionar a un equipo.', 'Vince Lombardi'],
+      ['No son las cosas las que nos perturban, sino la opinión que tenemos de ellas.', 'Epicteto'],
+      ['Cuanto mayor es la dificultad, mayor es la gloria.', 'Cicerón'],
+      ['Si he visto más lejos es porque estoy sentado sobre hombros de gigantes.', 'Isaac Newton'],
+      ['La vida es como andar en bicicleta: para mantener el equilibrio hay que seguir avanzando.', 'Albert Einstein'],
+      ['Mientras enseñamos, aprendemos.', 'Séneca'],
+      ['Todo obstáculo cede ante el rigor.', 'Leonardo da Vinci'],
+      ['El todo es mayor que la suma de sus partes.', 'Aristóteles'],
+      ['No hay nada tan inútil como hacer con gran eficiencia algo que no debería hacerse.', 'Peter Drucker'],
+      ['Lo esencial es invisible a los ojos.', 'Antoine de Saint-Exupéry'],
+      ['Mala decisión es la que no puede cambiarse.', 'Publilio Siro'],
+      ['El que lee mucho y anda mucho, ve mucho y sabe mucho.', 'Miguel de Cervantes']
     ];
+    var NAVIDAD = {
+      24: ['Honraré la Navidad en mi corazón y procuraré conservarla todo el año.', 'Charles Dickens'],
+      30: ['Que cada año nuevo te encuentre siendo un hombre mejor.', 'Benjamin Franklin'],
+      31: ['Despidan lo viejo, reciban lo nuevo.', 'Alfred Tennyson']
+    };
     var txt = document.getElementById('login-frase-txt'), aut = document.getElementById('login-frase-autor');
     if (!txt || !aut) return;
-    var d = new Date();
-    var dia = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 86400000);
-    var f = FRASES[((dia % FRASES.length) + FRASES.length) % FRASES.length];
+    var d = new Date(), m = d.getMonth() + 1, dia = d.getDate(), f;
+    if (m === 12) {
+      if (NAVIDAD[dia]) f = NAVIDAD[dia];
+      else {
+        var k = 0;   // posición de este día entre los días de diciembre sin frase fija
+        for (var i = 1; i < dia; i++) if (!NAVIDAD[i]) k++;
+        f = FRASES[k % FRASES.length];
+      }
+    } else {
+      var n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), dia) - Date.UTC(2026, 0, 1)) / 86400000);
+      f = FRASES[((n % FRASES.length) + FRASES.length) % FRASES.length];
+    }
     txt.textContent = '“' + f[0] + '”';
     aut.textContent = '— ' + f[1];
   })();
