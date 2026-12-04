@@ -115,7 +115,7 @@
         iconColor: 'orange',
         color: 'color-orange',
         status: 'active',
-        roles: ['admin','master'],
+        roles: ['operaciones','operaciones_master','admin','master'],
         vessels: ['María Fátima','María de Gracia'],
         onclick: 'openMantenimientos()',
         linkLabel: 'Abrir mantenimientos',
@@ -402,7 +402,7 @@
     var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
     if (!sess) { logout(); return; }
     var u = AUTH.users[sess.id];
-    if (!u || (u.role !== 'admin' && u.role !== 'master')) { enterDashboard(u ? u.role : ''); return; }
+    if (!u || ['operaciones','operaciones_master','admin','master'].indexOf(u.role) < 0) { enterDashboard(u ? u.role : ''); return; }
     hideAllScreens();
     document.getElementById('screen-mantenimientos').classList.add('active');
     window.scrollTo(0,0);

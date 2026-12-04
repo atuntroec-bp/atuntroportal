@@ -9,17 +9,21 @@
 var MANT = (function () {
 
 const FB = 'mantenimientos_v1';
-const P = { ver: r => ['admin','master'].includes(r), editar: r => ['admin','master'].includes(r) };
+const ROLES_EDIT = ['operaciones','operaciones_master','admin','master'];
+const P = { ver: r => ROLES_EDIT.includes(r), editar: r => ROLES_EDIT.includes(r), importar: r => ['admin','master'].includes(r), ingreso: r => r === 'master' };
 const AREAS = ['Motor principal','Generador 1','Generador 2','Motor hidráulico','Hidráulica','Eléctrico','Electrónica','Refrigeración','Gambuzas','Aire acondicionado','Bombas','Panga','Speed boats','Cubierta','Red de pesca','Soldadura','Tornería','Carpintería','Pintura','Gasfitería','Aislamientos','Baterías','Seguridad','Buceo','Alineación','Control de plagas','Trabajos extra'];
 /* Hojas del Excel de reportes → área */
 const HOJAS = { 'mot. pral':'Motor principal','gener. -1':'Generador 1','gener-2':'Generador 2','motor. hidr.':'Motor hidráulico','panga':'Panga','trabaj. hidr':'Hidráulica','cubierta':'Cubierta','trabaj. elec':'Eléctrico','red pesca':'Red de pesca','soldadura':'Soldadura','torneria':'Tornería','electronica':'Electrónica','trab. frio':'Refrigeración','bombas':'Bombas','trabajos extra':'Trabajos extra',
   /* libro acumulado de María Fátima */
-  'mot. ppal.':'Motor principal','gen-1 eb':'Generador 1','gen-2 bb':'Generador 2','mot. hidraulico':'Motor hidráulico','trab. hidraulicos':'Hidráulica',
+  'mot. ppal.':'Motor principal','gen-1 eb':'Generador 1 (estribor)','gen-2 bb':'Generador 2 (babor)','mot. hidraulico':'Motor hidráulico','trab. hidraulicos':'Hidráulica',
   'trab. de aislamientos':'Aislamientos','trab. soldadura':'Soldadura','sistema de ac':'Aire acondicionado','control de plagas':'Control de plagas',
   'sistema de seguridad':'Seguridad','buceo':'Buceo','trab. torneria':'Tornería','trab. sistema de frio':'Refrigeración','trab. electronicos':'Electrónica',
   'trab. gambuza':'Gambuzas','trab. electricos':'Eléctrico','baterias':'Baterías','speed boats':'Speed boats','trab. pintura':'Pintura','red pesca':'Red de pesca',
   'carpinteria':'Carpintería','gasfiteria':'Gasfitería' };
 const NOMBRE = { fatima:'María Fátima', gracia:'María de Gracia' };
+const GEN_MF = { 'Generador 1':'Generador 1 (estribor)', 'Generador 2':'Generador 2 (babor)' };
+function areasDe(buque){ return buque === 'fatima' ? AREAS.map(a => GEN_MF[a] || a) : AREAS; }
+function ordenArea(a){ const i = AREAS.indexOf(a); if (i >= 0) return i; for (const k in GEN_MF) if (GEN_MF[k] === a) return AREAS.indexOf(k); return 99; }
 
 let user = null, db = null, fbReady = false, inited = false, cargado = false, pendingRender = false;
 let DATA = {};           // id → trabajo
@@ -36,6 +40,15 @@ function hoyISO(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.
 function ahora(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return hoyISO()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
 function fFecha(f){ if(!f) return 'Sin fecha'; const p=String(f).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
 function firma(){ return { u:user.name, k:user.key, f:ahora() }; }
+function firmaIngreso(){ return { u:user.name, k:user.key, f:ahora(), ts:firebase.database.ServerValue.TIMESTAMP }; }
+/* Días entre la fecha del trabajo y su ingreso al portal (hora del servidor). */
+function demora(r){
+  if (!r.cre || typeof r.cre.ts !== 'number' || r.imp || !r.fecha) return null;
+  const f = new Date(r.fecha + 'T00:00:00'), i = new Date(r.cre.ts);
+  const di = new Date(i.getFullYear(), i.getMonth(), i.getDate());
+  return Math.round((di - f) / 864e5);
+}
+function fHora(ts){ const d=new Date(ts), z=n=>String(n).padStart(2,'0'); return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
 function lista(){ return Object.keys(DATA).map(id => Object.assign({ id:id }, DATA[id])); }
 function delBuque(){ return lista().filter(r => r.buque === st.buque); }
 function vv(r){ return (r.viaje === '' || r.viaje == null) ? '' : String(r.viaje); }
@@ -73,6 +86,11 @@ function initFirebase(){
     setSync('saving','Conectando…');
     db.ref(FB + '/trabajos').on('value', function(snap){
       DATA = snap.val() || {}; cargado = true;
+      if (P.importar(role())) {
+        const upd = {};
+        Object.keys(DATA).forEach(id => { const r = DATA[id]; if (r && r.buque === 'fatima' && GEN_MF[r.area]) upd['trabajos/'+id+'/area'] = GEN_MF[r.area]; });
+        if (Object.keys(upd).length) db.ref(FB).update(upd).catch(()=>{});
+      }
       setSync('ok','Sincronizado');
       if (modalAbierto() || hasFocusInside()) pendingRender = true; else render();
     }, function(){ cargado = true; setSync('local','Sin acceso'); render(); });
@@ -96,7 +114,7 @@ function llenarFiltros(){
   const vs = {}, as = {}, ys = {}; let sinV = 0;
   rs.forEach(r => { if (vv(r) !== '') vs[vv(r)] = 1; else sinV++; as[r.area] = 1; if (r.fecha) ys[String(r.fecha).slice(0,4)] = 1; });
   $('mant-fv').innerHTML = '<option value="">Todos</option>' + Object.keys(vs).sort((a,b)=>b-a).map(v=>'<option value="'+esc(v)+'">Viaje '+esc(v)+'</option>').join('') + (sinV ? '<option value="sin">Sin viaje ('+sinV+')</option>' : '');
-  $('mant-fa').innerHTML = '<option value="">Todas</option>' + AREAS.filter(a=>as[a]).concat(Object.keys(as).filter(a=>AREAS.indexOf(a)<0)).map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('');
+  $('mant-fa').innerHTML = '<option value="">Todas</option>' + areasDe(st.buque).filter(a=>as[a]).concat(Object.keys(as).filter(a=>areasDe(st.buque).indexOf(a)<0)).map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('');
   $('mant-fy').innerHTML = '<option value="">Todos</option>' + Object.keys(ys).sort().reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join('');
   ['fv','fa','fy'].forEach((k,i) => { const el=$('mant-'+k); el.value = [keep.v,keep.a,keep.y][i]; if (el.selectedIndex < 0) el.value = ''; });
 }
@@ -107,6 +125,14 @@ function resaltar(t){
 }
 
 /* ── render ── */
+function ingresoHTML(r){
+  if (!P.ingreso(role()) || !r.cre) return '';
+  if (r.imp) return '<div class="mant-ing">📥 Importado del Excel'+(r.cre.u ? ' por '+esc(r.cre.u) : '')+'</div>';
+  const d = demora(r), cls = d === null ? '' : d <= 1 ? 'ok' : d <= 3 ? 'med' : 'mal';
+  return '<div class="mant-ing '+cls+'">📝 Ingresado '+(typeof r.cre.ts === 'number' ? fHora(r.cre.ts) : esc(r.cre.f||''))+' por '+esc(r.cre.u||'—')+
+    (d === null ? '' : ' · <b>'+(d <= 0 ? 'el mismo día' : d === 1 ? '1 día después' : d+' días después')+'</b>')+
+    (r.mod ? ' · editado '+esc(r.mod.f)+' por '+esc(r.mod.u) : '')+'</div>';
+}
 function casillaViaje(r){
   if (vv(r) !== '' || !P.editar(role())) return '';
   return '<label class="mant-vin">Viaje <input type="number" inputmode="numeric" min="1" placeholder="N.°" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="MANT.setViaje(\''+r.id+'\',this.value)"></label>';
@@ -116,6 +142,7 @@ function item(r, conArea){
     '<div class="mant-tags">'+(conArea ? '<span class="mant-area">'+esc(r.area)+'</span>' : '<span class="mant-area">'+(vv(r)!=='' ? 'Viaje '+esc(vv(r)) : 'Sin viaje')+'</span>')+(r.pend?'<span class="mant-pend">Pendiente</span>':'')+'</div>'+
     '<div class="mant-desc">'+resaltar(r.desc)+'</div>'+
     ((r.tec||num(r.costo)) ? '<div class="mant-meta">'+(r.tec?'<span>👷 '+esc(r.tec)+'</span>':'')+(num(r.costo)?'<span>💲 '+usd(num(r.costo))+'</span>':'')+'</div>' : '')+
+    ingresoHTML(r)+
     '</div>'+(P.editar(role()) ? '<div class="mant-acts"><button class="mant-btn" onclick="MANT.editar(\''+r.id+'\')">Editar</button><button class="mant-btn del" onclick="MANT.borrar(\''+r.id+'\')">Borrar</button></div>' : '')+'</div>';
 }
 function porFecha(rs){
@@ -147,17 +174,31 @@ function barras(titulo, m){
   return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>'+titulo+'</h3></div><div style="padding:8px 0">'+
     ks.map(k=>'<div class="mant-barrow"><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="tr"><i style="width:'+(m[k].n/mx*100)+'%"></i></span><b>'+m[k].n+(m[k].c?' · '+usd(m[k].c):'')+'</b></div>').join('')+'</div></div>';
 }
+/* Puntualidad del registro por persona (solo Master). A tiempo = hasta 1 día después del trabajo. */
+function puntualidad(rs){
+  if (!P.ingreso(role())) return '';
+  const pp = {};
+  rs.forEach(r => { const d = demora(r); if (d === null) return; const k = (r.cre && r.cre.u) || '—';
+    const o = pp[k] = pp[k] || { n:0, ok:0, sum:0, max:0 }; o.n++; if (d <= 1) o.ok++; o.sum += Math.max(d,0); o.max = Math.max(o.max, d); });
+  const ks = Object.keys(pp).sort((a,b)=>pp[b].n-pp[a].n);
+  const body = ks.length
+    ? '<table class="mant-pt"><tr><th>Persona</th><th class="r">Registros</th><th class="r">A tiempo</th><th class="r">Promedio</th><th class="r">Máximo</th></tr>'+
+      ks.map(k => { const o=pp[k], pc=Math.round(o.ok/o.n*100); return '<tr><td>'+esc(k)+'</td><td class="r">'+o.n+'</td><td class="r"><span class="mant-pc '+(pc>=85?'ok':pc>=60?'med':'mal')+'">'+pc+' %</span></td><td class="r">'+(Math.round(o.sum/o.n*10)/10).toLocaleString('es-EC')+' d</td><td class="r">'+o.max+' d</td></tr>'; }).join('')+'</table>'
+    : '<div class="mant-empty">Todavía no hay trabajos registrados desde el portal en lo filtrado. Los importados del Excel no cuentan.</div>';
+  return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>🔒 Puntualidad del registro</h3><span class="meta">Solo Master · a tiempo = hasta 1 día después del trabajo</span></div>'+body+'</div>';
+}
 function resumen(rs){
   const pa={}, pv={}, pt={};
   const sum = (m,k,r) => { (m[k]=m[k]||{n:0,c:0}).n++; m[k].c += num(r.costo); };
   rs.forEach(r => { sum(pa, r.area, r); sum(pv, vv(r)!=='' ? 'Viaje '+vv(r) : 'Sin viaje', r); if (r.tec) sum(pt, r.tec, r); });
-  return '<div class="mant-res">'+barras('Trabajos por área', pa)+barras('Trabajos por viaje', pv)+'</div>'+
+  return puntualidad(rs)+'<div class="mant-res">'+barras('Trabajos por área', pa)+barras('Trabajos por viaje', pv)+'</div>'+
     (Object.keys(pt).length ? barras('Por técnico o proveedor', pt) : '<div class="mant-card"><div class="mant-empty">Cuando registren técnico o proveedor, aquí verás cuántos trabajos y cuánto costo lleva cada uno.</div></div>');
 }
 function render(){
   const root = $('screen-mantenimientos'); if (!root || !user) return;
   document.querySelectorAll('.mant-vtab').forEach(b => b.classList.toggle('active', b.dataset.b === st.buque));
-  ['mant-nuevo','mant-imp'].forEach(id => { const b=$(id); if (b) b.hidden = !P.editar(role()); });
+  { const b=$('mant-nuevo'); if (b) b.hidden = !P.editar(role()); }
+  { const b=$('mant-imp'); if (b) b.hidden = !P.importar(role()); }
   $('mant-sub').textContent = NOMBRE[st.buque];
   ['viaje','area','res'].forEach(v => $('mant-v-'+v).classList.toggle('active', st.vista === v));
   const L = $('mant-list');
@@ -178,7 +219,7 @@ function render(){
   const g = {}, orden = [];
   rs.forEach(r => { const k = st.vista === 'viaje' ? (vv(r)!=='' ? 'v'+vv(r) : 'v-') : 'a'+r.area; if (!g[k]) { g[k]=[]; orden.push(k); } g[k].push(r); });
   if (st.vista === 'viaje') orden.sort((a,b)=> a==='v-' ? 1 : b==='v-' ? -1 : b.slice(1)-a.slice(1));
-  else orden.sort((a,b)=>{ const i=AREAS.indexOf(a.slice(1)), j=AREAS.indexOf(b.slice(1)); return (i<0?99:i)-(j<0?99:j); });
+  else orden.sort((a,b)=> ordenArea(a.slice(1)) - ordenArea(b.slice(1)));
   L.innerHTML = orden.map(k => grupo(k, st.vista==='viaje' ? (k==='v-' ? 'Sin viaje asignado' : 'Viaje '+k.slice(1)) : k.slice(1), g[k], st.vista==='viaje')).join('');
 }
 
@@ -189,10 +230,10 @@ function formTrabajo(r){
   st.edit = r ? r.id : null;
   const tecs = {}; lista().forEach(x => { if (x.tec) tecs[x.tec] = 1; });
   const vs = delBuque().filter(x=>vv(x)!=='').map(x=>+x.viaje);
-  const area = r ? r.area : ($('mant-fa').value || AREAS[0]);
+  const area = r ? r.area : ($('mant-fa').value || areasDe(st.buque)[0]);
   openM('<h4>'+(r?'Editar trabajo':'Nuevo trabajo')+'</h4>'+
     '<div class="mant-2"><div class="mant-row"><label>Buque</label><select id="mm-buque"><option value="fatima">María Fátima</option><option value="gracia">María de Gracia</option></select></div>'+
-    '<div class="mant-row"><label>Área</label><select id="mm-area">'+AREAS.concat(AREAS.indexOf(area)<0?[area]:[]).map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</select></div></div>'+
+    '<div class="mant-row"><label>Área</label><select id="mm-area"></select></div></div>'+
     '<div class="mant-2"><div class="mant-row"><label>Fecha</label><input id="mm-fecha" type="date"></div>'+
     '<div class="mant-row"><label>Viaje</label><input id="mm-viaje" type="number" inputmode="numeric" placeholder="Ej.: 53"></div></div>'+
     '<div class="mant-row"><label>Trabajo realizado</label><textarea id="mm-desc" placeholder="Qué se hizo, en qué equipo y con qué repuestos"></textarea></div>'+
@@ -202,7 +243,13 @@ function formTrabajo(r){
     '<div class="mant-err" id="mm-err"></div>'+
     '<div class="mant-mf"><button class="mant-btn" onclick="MANT.cerrar()">Cancelar</button><button class="mant-btn pri" onclick="MANT.guardar()">Guardar</button></div>');
   $('mm-buque').value = r ? r.buque : st.buque;
-  $('mm-area').value = area;
+  const llenarAreas = sel => {
+    const L = areasDe($('mm-buque').value), a = GEN_MF[sel] && $('mm-buque').value === 'fatima' ? GEN_MF[sel] : sel;
+    $('mm-area').innerHTML = L.concat(L.indexOf(a) < 0 && a ? [a] : []).map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+    $('mm-area').value = a;
+  };
+  llenarAreas(area);
+  $('mm-buque').onchange = () => { const cur = $('mm-area').value; let base = cur; for (const k in GEN_MF) if (GEN_MF[k] === cur) base = k; llenarAreas($('mm-buque').value === 'fatima' ? base : base); };
   $('mm-fecha').value = r ? (r.fecha||'') : hoyISO();
   $('mm-viaje').value = r ? vv(r) : (vs.length ? Math.max.apply(null, vs) : '');
   $('mm-desc').value = r ? (r.desc||'') : ''; $('mm-tec').value = r ? (r.tec||'') : ''; $('mm-costo').value = r ? (r.costo||'') : '';
@@ -217,7 +264,7 @@ function guardar(){
   const rec = { buque:$('mm-buque').value, area:$('mm-area').value, fecha:$('mm-fecha').value, viaje:$('mm-viaje').value ? +$('mm-viaje').value : '',
     desc:d, tec:$('mm-tec').value.trim(), costo:c, pend:$('mm-pend').checked };
   const id = st.edit || nid(), prev = DATA[id] || {};
-  rec.cre = prev.cre || firma(); if (st.edit) rec.mod = firma();
+  rec.cre = prev.cre || firmaIngreso(); if (st.edit) rec.mod = firma(); if (prev.imp) rec.imp = true;
   const upd = {}; upd['trabajos/'+id] = rec;
   st.buque = rec.buque;
   escribir(upd).then(ok => { if (ok) { closeM(); toast(st.edit ? 'Trabajo actualizado' : 'Trabajo guardado'); } });
@@ -303,7 +350,7 @@ function leerLibro(wb, buque){
   return out;
 }
 function importar(){
-  if (!P.editar(role())) return;
+  if (!P.importar(role())) return;
   if (typeof XLSX === 'undefined') { toast('No se pudo cargar la librería de Excel', true); return; }
   openM('<h4>Importar Excel de mantenimientos</h4>'+
     '<p class="mant-note">Usa el formato del reporte del barco: una hoja por área, con columnas FECHA, descripción y VIAJE. Los trabajos que ya estén registrados no se duplican.</p>'+
@@ -327,7 +374,7 @@ function leerArchivo(){
       st.imp = nuevos;
       const areas = {}; nuevos.forEach(r => { areas[r.area] = (areas[r.area]||0) + 1; });
       $('mi-res').innerHTML = recs.length
-        ? '<b>'+nuevos.length+'</b> trabajos nuevos para '+NOMBRE[buque]+(recs.length-nuevos.length ? ' · '+(recs.length-nuevos.length)+' ya estaban registrados' : '')+
+        ? '<b>'+nuevos.length+'</b> trabajos nuevos para '+Object.keys(recs.reduce((m,r)=>(m[NOMBRE[r.buque]]=1,m),{})).join(' y ')+(recs.length-nuevos.length ? ' · '+(recs.length-nuevos.length)+' ya estaban registrados' : '')+
           (nuevos.length ? '<br>'+Object.keys(areas).map(a=>esc(a)+': '+areas[a]).join(' · ') : '')
         : 'No se encontraron trabajos en este archivo.';
       $('mi-ok').disabled = !nuevos.length;
@@ -338,7 +385,7 @@ function leerArchivo(){
 function confirmarImport(){
   const L = st.imp || []; if (!L.length) return;
   const upd = {}, f = firma();
-  L.forEach((r, i) => { upd['trabajos/'+nid()+i] = Object.assign({}, r, { cre:f, imp:true }); });
+  L.forEach((r, i) => { upd['trabajos/'+nid()+i] = Object.assign({}, r, { cre:Object.assign({}, f, { ts:firebase.database.ServerValue.TIMESTAMP }), imp:true }); });
   const buque = L[0].buque;
   $('mi-ok').disabled = true;
   escribir(upd).then(ok => { if (ok) { st.buque = buque; closeM(); toast(L.length+' trabajos importados'); render(); } else $('mi-ok').disabled = false; });
