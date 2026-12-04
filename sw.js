@@ -2,15 +2,20 @@
  * Lo genera build.py a partir de pwa/sw.template.js — no editar sw.js a mano.
  *
  * Comportamiento:
- *  - El portal SIEMPRE se carga de internet (nunca una versión vieja en caché).
+ *  - El portal (index.html) se abre AL INSTANTE desde la copia guardada en el
+ *    teléfono (evita varios segundos de pantalla blanca en iPhone). Esa copia es
+ *    la de esta misma VERSION: cuando se publica algo nuevo, el teléfono baja el
+ *    sw.js nuevo, guarda el index.html nuevo y la app se recarga sola (js/pwa.js).
  *  - Si no hay conexión al abrirlo, muestra offline.html.
  *  - Firebase y todo lo demás pasa directo, sin tocar.
  *  - Cada build cambia VERSION (hash de index.html); eso hace que los teléfonos
  *    detecten la versión nueva y la app se recargue sola (ver js/pwa.js).
  */
-var VERSION = '58b77fb7c91e';
+var VERSION = '74eb3d70de31';
 var CACHE = 'atuntro-shell-' + VERSION;
+var PORTAL = './';            // index.html del portal (la raíz del sitio)
 var PRECACHE = [
+  PORTAL,
   'offline.html',
   'icons/icon-192.png',
   'icons/icon-512.png'
@@ -84,7 +89,29 @@ self.addEventListener('fetch', function (event) {
     return; // lo demás (Firebase, etc.) pasa directo
   }
 
-  event.respondWith(
+  // Portal (raíz o index.html): copia guardada de esta versión → abre al instante.
+  var p = new URL(req.url);
+  var esPortal = p.origin === self.location.origin &&
+    (p.pathname === new URL(PORTAL, self.registration.scope).pathname ||
+     p.pathname === new URL('index.html', self.registration.scope).pathname);
+  if (esPortal) {
+    event.respondWith(
+      (self.navigator && self.navigator.onLine === false
+        ? Promise.resolve(null)          // sin internet: solo el aviso (decisión del portal)
+        : caches.match(PORTAL, { cacheName: CACHE })
+      ).then(function (r) {
+        return r || red(req);
+      })
+    );
+    return;
+  }
+
+  event.respondWith(red(req));
+});
+
+// Navegación por internet (otras páginas, o si aún no hay copia guardada)
+function red(req) {
+  return (
     // cache:'no-cache' revalida con GitHub Pages: siempre la última versión publicada
     fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
       .then(function (res) {
@@ -98,4 +125,4 @@ self.addEventListener('fetch', function (event) {
         return caches.match('offline.html', { cacheName: CACHE });
       })
   );
-});
+}
