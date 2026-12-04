@@ -20094,9 +20094,15 @@ var MANT = (function () {
 
 const FB = 'mantenimientos_v1';
 const P = { ver: r => ['admin','master'].includes(r), editar: r => ['admin','master'].includes(r) };
-const AREAS = ['Motor principal','Generador 1','Generador 2','Motor hidráulico','Hidráulica','Eléctrico','Electrónica','Refrigeración','Bombas','Panga','Cubierta','Red de pesca','Soldadura','Tornería','Trabajos extra'];
+const AREAS = ['Motor principal','Generador 1','Generador 2','Motor hidráulico','Hidráulica','Eléctrico','Electrónica','Refrigeración','Gambuzas','Aire acondicionado','Bombas','Panga','Speed boats','Cubierta','Red de pesca','Soldadura','Tornería','Carpintería','Pintura','Gasfitería','Aislamientos','Baterías','Seguridad','Buceo','Alineación','Control de plagas','Trabajos extra'];
 /* Hojas del Excel de reportes → área */
-const HOJAS = { 'mot. pral':'Motor principal','gener. -1':'Generador 1','gener-2':'Generador 2','motor. hidr.':'Motor hidráulico','panga':'Panga','trabaj. hidr':'Hidráulica','cubierta':'Cubierta','trabaj. elec':'Eléctrico','red pesca':'Red de pesca','soldadura':'Soldadura','torneria':'Tornería','electronica':'Electrónica','trab. frio':'Refrigeración','bombas':'Bombas','trabajos extra':'Trabajos extra' };
+const HOJAS = { 'mot. pral':'Motor principal','gener. -1':'Generador 1','gener-2':'Generador 2','motor. hidr.':'Motor hidráulico','panga':'Panga','trabaj. hidr':'Hidráulica','cubierta':'Cubierta','trabaj. elec':'Eléctrico','red pesca':'Red de pesca','soldadura':'Soldadura','torneria':'Tornería','electronica':'Electrónica','trab. frio':'Refrigeración','bombas':'Bombas','trabajos extra':'Trabajos extra',
+  /* libro acumulado de María Fátima */
+  'mot. ppal.':'Motor principal','gen-1 eb':'Generador 1','gen-2 bb':'Generador 2','mot. hidraulico':'Motor hidráulico','trab. hidraulicos':'Hidráulica',
+  'trab. de aislamientos':'Aislamientos','trab. soldadura':'Soldadura','sistema de ac':'Aire acondicionado','control de plagas':'Control de plagas',
+  'sistema de seguridad':'Seguridad','buceo':'Buceo','trab. torneria':'Tornería','trab. sistema de frio':'Refrigeración','trab. electronicos':'Electrónica',
+  'trab. gambuza':'Gambuzas','trab. electricos':'Eléctrico','baterias':'Baterías','speed boats':'Speed boats','trab. pintura':'Pintura','red pesca':'Red de pesca',
+  'carpinteria':'Carpintería','gasfiteria':'Gasfitería' };
 const NOMBRE = { fatima:'María Fátima', gracia:'María de Gracia' };
 
 let user = null, db = null, fbReady = false, inited = false, cargado = false, pendingRender = false;
