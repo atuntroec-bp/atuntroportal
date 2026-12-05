@@ -136,6 +136,19 @@
         linkLabel: 'Abrir Gestión de Equipo',
         onclick: "openGestor()",
       },
+      {
+        id: 'indicadores',
+        title: 'Panel de Indicadores',
+        desc: 'Cumplimiento del equipo en un solo lugar: registro de mantenimientos a tiempo, con plazo y meta configurables, detalle por persona y registros fuera de plazo.',
+        icon: '\u{1F4CA}',
+        iconColor: 'blue',
+        color: 'color-blue',
+        status: 'active',
+        roles: ['master'],
+        vessels: ['María Fátima','María de Gracia'],
+        onclick: 'openIndicadores()',
+        linkLabel: 'Abrir indicadores',
+      },
     ],
     fin: [
       {
@@ -247,7 +260,7 @@
 
   // ── Navigation ──────────────────────────────────────────────────────────────
   function hideAllScreens() {
-    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos'].forEach(function(id){
+    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos','screen-indicadores'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
@@ -409,6 +422,23 @@
     setTimeout(function(){
       if (typeof MANT !== 'undefined') { try { MANT.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
     }, 100);
+  }
+  function openIndicadores() {
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (!sess) { logout(); return; }
+    var u = AUTH.users[sess.id];
+    if (!u || u.role !== 'master') { enterDashboard(u ? u.role : ''); return; }
+    hideAllScreens();
+    document.getElementById('screen-indicadores').classList.add('active');
+    window.scrollTo(0,0);
+    setTimeout(function(){
+      if (typeof IND !== 'undefined') { try { IND.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
+    }, 100);
+  }
+  function goBackFromIndicadores() {
+    if (typeof IND !== 'undefined') { try { IND.salir(); } catch(e){} }
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (sess && AUTH.users[sess.id]) { enterDashboard(AUTH.users[sess.id].role); } else { logout(); }
   }
   function goBackFromMantenimientos() {
     if (typeof MANT !== 'undefined') { try { MANT.salir(); } catch(e){} }

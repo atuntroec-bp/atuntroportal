@@ -26,6 +26,7 @@ function areasDe(buque){ return buque === 'fatima' ? AREAS.map(a => GEN_MF[a] ||
 function ordenArea(a){ const i = AREAS.indexOf(a); if (i >= 0) return i; for (const k in GEN_MF) if (GEN_MF[k] === a) return AREAS.indexOf(k); return 99; }
 
 let user = null, db = null, fbReady = false, inited = false, cargado = false, pendingRender = false;
+let PLAZO = 1;   // días para registrar a tiempo; lo fija el Master en el Panel de Indicadores (indicadores_cfg/mantenimientos/plazo)
 let DATA = {};           // id → trabajo
 let st = { buque:'gracia', vista:'viaje', abiertos:{}, edit:null, imp:null };
 
@@ -91,6 +92,7 @@ function initFirebase(){
   try {
     db = firebase.database(); fbReady = true;
     setSync('saving','Conectando…');
+    if (P.ingreso(role())) db.ref('indicadores_cfg/mantenimientos/plazo').on('value', s => { const v = s.val(); PLAZO = typeof v === 'number' ? v : 1; if (cargado && !modalAbierto() && !hasFocusInside()) render(); }, () => {});
     db.ref(FB + '/trabajos').on('value', function(snap){
       DATA = snap.val() || {}; cargado = true;
       if (P.importar(role())) {
@@ -135,7 +137,7 @@ function resaltar(t){
 function ingresoHTML(r){
   if (!P.ingreso(role()) || !r.cre) return '';
   if (r.imp) return '<div class="mant-ing">📥 Importado del Excel'+(r.cre.u ? ' por '+esc(r.cre.u) : '')+'</div>';
-  const d = demora(r), cls = d === null ? '' : d <= 1 ? 'ok' : d <= 3 ? 'med' : 'mal';
+  const d = demora(r), cls = d === null ? '' : d <= PLAZO ? 'ok' : d <= PLAZO + 2 ? 'med' : 'mal';
   return '<div class="mant-ing '+cls+'">📝 Ingresado '+(typeof r.cre.ts === 'number' ? fHora(r.cre.ts) : esc(r.cre.f||''))+' por '+esc(r.cre.u||'—')+
     (d === null ? '' : ' · <b>'+(d <= 0 ? 'el mismo día' : d === 1 ? '1 día después' : d+' días después')+'</b>')+
     (r.mod ? ' · editado '+esc(r.mod.f)+' por '+esc(r.mod.u) : '')+'</div>';
@@ -181,18 +183,18 @@ function barras(titulo, m){
   return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>'+titulo+'</h3></div><div style="padding:8px 0">'+
     ks.map(k=>'<div class="mant-barrow"><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="tr"><i style="width:'+(m[k].n/mx*100)+'%"></i></span><b>'+m[k].n+(m[k].c?' · '+usd(m[k].c):'')+'</b></div>').join('')+'</div></div>';
 }
-/* Puntualidad del registro por persona (solo Master). A tiempo = hasta 1 día después del trabajo. */
+/* Puntualidad del registro por persona (solo Master). A tiempo = hasta PLAZO días después del trabajo. */
 function puntualidad(rs){
   if (!P.ingreso(role())) return '';
   const pp = {};
   rs.forEach(r => { const d = demora(r); if (d === null) return; const k = (r.cre && r.cre.u) || '—';
-    const o = pp[k] = pp[k] || { n:0, ok:0, sum:0, max:0 }; o.n++; if (d <= 1) o.ok++; o.sum += Math.max(d,0); o.max = Math.max(o.max, d); });
+    const o = pp[k] = pp[k] || { n:0, ok:0, sum:0, max:0 }; o.n++; if (d <= PLAZO) o.ok++; o.sum += Math.max(d,0); o.max = Math.max(o.max, d); });
   const ks = Object.keys(pp).sort((a,b)=>pp[b].n-pp[a].n);
   const body = ks.length
     ? '<table class="mant-pt"><tr><th>Persona</th><th class="r">Registros</th><th class="r">A tiempo</th><th class="r">Promedio</th><th class="r">Máximo</th></tr>'+
       ks.map(k => { const o=pp[k], pc=Math.round(o.ok/o.n*100); return '<tr><td>'+esc(k)+'</td><td class="r">'+o.n+'</td><td class="r"><span class="mant-pc '+(pc>=85?'ok':pc>=60?'med':'mal')+'">'+pc+' %</span></td><td class="r">'+(Math.round(o.sum/o.n*10)/10).toLocaleString('es-EC')+' d</td><td class="r">'+o.max+' d</td></tr>'; }).join('')+'</table>'
     : '<div class="mant-empty">Todavía no hay trabajos registrados desde el portal en lo filtrado. Los importados del Excel no cuentan.</div>';
-  return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>🔒 Puntualidad del registro</h3><span class="meta">Solo Master · a tiempo = hasta 1 día después del trabajo</span></div>'+body+'</div>';
+  return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>🔒 Puntualidad del registro</h3><span class="meta">Solo Master · a tiempo = hasta '+PLAZO+' día'+(PLAZO===1?'':'s')+' después del trabajo (se cambia en el Panel de Indicadores)</span></div>'+body+'</div>';
 }
 function resumen(rs){
   const pa={}, pv={}, pt={};

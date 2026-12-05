@@ -4167,6 +4167,19 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
         linkLabel: 'Abrir Gestión de Equipo',
         onclick: "openGestor()",
       },
+      {
+        id: 'indicadores',
+        title: 'Panel de Indicadores',
+        desc: 'Cumplimiento del equipo en un solo lugar: registro de mantenimientos a tiempo, con plazo y meta configurables, detalle por persona y registros fuera de plazo.',
+        icon: '\u{1F4CA}',
+        iconColor: 'blue',
+        color: 'color-blue',
+        status: 'active',
+        roles: ['master'],
+        vessels: ['María Fátima','María de Gracia'],
+        onclick: 'openIndicadores()',
+        linkLabel: 'Abrir indicadores',
+      },
     ],
     fin: [
       {
@@ -4278,7 +4291,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
 
   // ── Navigation ──────────────────────────────────────────────────────────────
   function hideAllScreens() {
-    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos'].forEach(function(id){
+    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos','screen-indicadores'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
@@ -4440,6 +4453,23 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
     setTimeout(function(){
       if (typeof MANT !== 'undefined') { try { MANT.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
     }, 100);
+  }
+  function openIndicadores() {
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (!sess) { logout(); return; }
+    var u = AUTH.users[sess.id];
+    if (!u || u.role !== 'master') { enterDashboard(u ? u.role : ''); return; }
+    hideAllScreens();
+    document.getElementById('screen-indicadores').classList.add('active');
+    window.scrollTo(0,0);
+    setTimeout(function(){
+      if (typeof IND !== 'undefined') { try { IND.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
+    }, 100);
+  }
+  function goBackFromIndicadores() {
+    if (typeof IND !== 'undefined') { try { IND.salir(); } catch(e){} }
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (sess && AUTH.users[sess.id]) { enterDashboard(AUTH.users[sess.id].role); } else { logout(); }
   }
   function goBackFromMantenimientos() {
     if (typeof MANT !== 'undefined') { try { MANT.salir(); } catch(e){} }
@@ -5295,7 +5325,7 @@ const ROLES = [
   ['master','Gerencia / Master']
 ];
 /* Módulos con datos protegidos: solo Administración y Master, aunque se intenten agregar a otro rol. */
-const PROT = { contable:1, conciliacion:1 };
+const PROT = { contable:1, conciliacion:1, indicadores:1 };
 const PROT_ROLES = ['admin','master'];
 let ORDEN = {}, iniciado = false, rolActual = '', draft = null, rolEdit = 'admin';
 
@@ -5494,7 +5524,7 @@ const PANTALLAS = {
   'screen-gestor':'Gestión de Equipo', 'screen-checklist-ops':'Checklist Operacional', 'screen-checklist-adm':'Checklist Administrativo',
   'screen-equipos':'Control de Equipos', 'screen-simulador':'Simulador de Viaje', 'screen-documentos':'Control Documental',
   'screen-boyas':'Control de Boyas', 'screen-proyectos':'Proyectos e Inversiones', 'screen-plano':'Plano de Red',
-  'screen-contable':'Dashboard Contable', 'screen-cuadro':'Cuadro de Salida', 'screen-conciliacion':'Conciliación Bancaria', 'screen-mantenimientos':'Mantenimientos'
+  'screen-contable':'Dashboard Contable', 'screen-cuadro':'Cuadro de Salida', 'screen-conciliacion':'Conciliación Bancaria', 'screen-mantenimientos':'Mantenimientos', 'screen-indicadores':'Panel de Indicadores'
 };
 const ROL_TXT = { master:'Gerencia / Master', admin:'Administración', operaciones:'Operaciones', operaciones_master:'Jefe de Operaciones', contabilidad:'Contabilidad' };
 
@@ -20118,6 +20148,7 @@ function areasDe(buque){ return buque === 'fatima' ? AREAS.map(a => GEN_MF[a] ||
 function ordenArea(a){ const i = AREAS.indexOf(a); if (i >= 0) return i; for (const k in GEN_MF) if (GEN_MF[k] === a) return AREAS.indexOf(k); return 99; }
 
 let user = null, db = null, fbReady = false, inited = false, cargado = false, pendingRender = false;
+let PLAZO = 1;   // días para registrar a tiempo; lo fija el Master en el Panel de Indicadores (indicadores_cfg/mantenimientos/plazo)
 let DATA = {};           // id → trabajo
 let st = { buque:'gracia', vista:'viaje', abiertos:{}, edit:null, imp:null };
 
@@ -20183,6 +20214,7 @@ function initFirebase(){
   try {
     db = firebase.database(); fbReady = true;
     setSync('saving','Conectando…');
+    if (P.ingreso(role())) db.ref('indicadores_cfg/mantenimientos/plazo').on('value', s => { const v = s.val(); PLAZO = typeof v === 'number' ? v : 1; if (cargado && !modalAbierto() && !hasFocusInside()) render(); }, () => {});
     db.ref(FB + '/trabajos').on('value', function(snap){
       DATA = snap.val() || {}; cargado = true;
       if (P.importar(role())) {
@@ -20227,7 +20259,7 @@ function resaltar(t){
 function ingresoHTML(r){
   if (!P.ingreso(role()) || !r.cre) return '';
   if (r.imp) return '<div class="mant-ing">📥 Importado del Excel'+(r.cre.u ? ' por '+esc(r.cre.u) : '')+'</div>';
-  const d = demora(r), cls = d === null ? '' : d <= 1 ? 'ok' : d <= 3 ? 'med' : 'mal';
+  const d = demora(r), cls = d === null ? '' : d <= PLAZO ? 'ok' : d <= PLAZO + 2 ? 'med' : 'mal';
   return '<div class="mant-ing '+cls+'">📝 Ingresado '+(typeof r.cre.ts === 'number' ? fHora(r.cre.ts) : esc(r.cre.f||''))+' por '+esc(r.cre.u||'—')+
     (d === null ? '' : ' · <b>'+(d <= 0 ? 'el mismo día' : d === 1 ? '1 día después' : d+' días después')+'</b>')+
     (r.mod ? ' · editado '+esc(r.mod.f)+' por '+esc(r.mod.u) : '')+'</div>';
@@ -20273,18 +20305,18 @@ function barras(titulo, m){
   return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>'+titulo+'</h3></div><div style="padding:8px 0">'+
     ks.map(k=>'<div class="mant-barrow"><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="tr"><i style="width:'+(m[k].n/mx*100)+'%"></i></span><b>'+m[k].n+(m[k].c?' · '+usd(m[k].c):'')+'</b></div>').join('')+'</div></div>';
 }
-/* Puntualidad del registro por persona (solo Master). A tiempo = hasta 1 día después del trabajo. */
+/* Puntualidad del registro por persona (solo Master). A tiempo = hasta PLAZO días después del trabajo. */
 function puntualidad(rs){
   if (!P.ingreso(role())) return '';
   const pp = {};
   rs.forEach(r => { const d = demora(r); if (d === null) return; const k = (r.cre && r.cre.u) || '—';
-    const o = pp[k] = pp[k] || { n:0, ok:0, sum:0, max:0 }; o.n++; if (d <= 1) o.ok++; o.sum += Math.max(d,0); o.max = Math.max(o.max, d); });
+    const o = pp[k] = pp[k] || { n:0, ok:0, sum:0, max:0 }; o.n++; if (d <= PLAZO) o.ok++; o.sum += Math.max(d,0); o.max = Math.max(o.max, d); });
   const ks = Object.keys(pp).sort((a,b)=>pp[b].n-pp[a].n);
   const body = ks.length
     ? '<table class="mant-pt"><tr><th>Persona</th><th class="r">Registros</th><th class="r">A tiempo</th><th class="r">Promedio</th><th class="r">Máximo</th></tr>'+
       ks.map(k => { const o=pp[k], pc=Math.round(o.ok/o.n*100); return '<tr><td>'+esc(k)+'</td><td class="r">'+o.n+'</td><td class="r"><span class="mant-pc '+(pc>=85?'ok':pc>=60?'med':'mal')+'">'+pc+' %</span></td><td class="r">'+(Math.round(o.sum/o.n*10)/10).toLocaleString('es-EC')+' d</td><td class="r">'+o.max+' d</td></tr>'; }).join('')+'</table>'
     : '<div class="mant-empty">Todavía no hay trabajos registrados desde el portal en lo filtrado. Los importados del Excel no cuentan.</div>';
-  return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>🔒 Puntualidad del registro</h3><span class="meta">Solo Master · a tiempo = hasta 1 día después del trabajo</span></div>'+body+'</div>';
+  return '<div class="mant-card"><div class="mant-card-h" style="cursor:default"><h3>🔒 Puntualidad del registro</h3><span class="meta">Solo Master · a tiempo = hasta '+PLAZO+' día'+(PLAZO===1?'':'s')+' después del trabajo (se cambia en el Panel de Indicadores)</span></div>'+body+'</div>';
 }
 function resumen(rs){
   const pa={}, pv={}, pt={};
@@ -20532,6 +20564,235 @@ return api;
 })();
 </script>
 <!-- =============== FIN MÓDULO MANTENIMIENTOS =============== -->
+</div>
+<div id="screen-indicadores" class="screen">
+<!-- ================= PANEL DE INDICADORES (IND) v1 — solo Master ================= -->
+<style>
+#screen-indicadores.screen.active{display:block;padding:0;min-height:100vh;background:#f0f2f5;overflow-y:auto}
+#screen-indicadores{color:#1a1a18;font-family:Arial,sans-serif}
+#screen-indicadores input,#screen-indicadores select,#screen-indicadores button{font-family:inherit}
+.ind-wrap{max-width:1100px;margin:0 auto;padding:14px}
+.ind-header{background:#1F4E79;border-radius:12px;padding:14px 20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ind-header h2{font-size:15px;font-weight:600;color:#fff;margin-bottom:1px}
+.ind-header p{font-size:11px;color:#a8c4e0}
+.ind-back{font-size:11px;padding:6px 14px;border-radius:20px;border:none;background:#fff;color:#1F4E79;font-weight:700;cursor:pointer}
+.ind-bar{background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ind-df{display:flex;flex-direction:column;gap:3px;min-width:130px}
+.ind-df label{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px}
+.ind-df input,.ind-df select{border:none;background:transparent;font-size:13px;font-weight:500;color:#1a1a18;outline:none;border-bottom:1.5px solid #e0e0e0;padding:3px 0}
+.ind-pers{display:flex;gap:6px;flex-wrap:wrap}
+.ind-btn{font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid #C8D6E5;background:#fff;color:#1F4E79;cursor:pointer;white-space:nowrap}
+.ind-btn:hover{background:#F4F7FB}
+.ind-btn.pri{background:#1F4E79;color:#fff;border-color:#1F4E79}
+.ind-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px;padding:14px 18px}
+.ind-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ind-h h3{font-size:14px;color:#1F4E79}
+.ind-def{font-size:12px;color:#5a6b7d;line-height:1.45;margin-bottom:10px}
+.ind-big{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 0 6px}
+.ind-pc{font-size:44px;font-weight:800;line-height:1;min-width:120px}
+.ind-pc.ok{color:#2E7D32}.ind-pc.med{color:#B26A00}.ind-pc.mal{color:#C62828}
+.ind-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 16px;flex:1;min-width:240px}
+.ind-kv div{display:flex;flex-direction:column}
+.ind-kv span{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px}
+.ind-kv b{font-size:16px;color:#1F4E79}
+.ind-meta{font-size:12px;font-weight:700;border-radius:8px;padding:6px 10px}
+.ind-meta.ok{background:#E8F5E9;color:#2E7D32}.ind-meta.med{background:#FFF3E0;color:#B26A00}.ind-meta.mal{background:#FDECEA;color:#C62828}
+.ind-sub{font-size:11px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+.ind-tog{cursor:pointer;color:#1F4E79}
+.ind-t{width:100%;border-collapse:collapse;font-size:12px}
+.ind-t th{text-align:left;font-size:10px;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid #eef2f7}
+.ind-t td{padding:6px 8px;border-bottom:1px solid #f3f5f8;color:#1F4E79;vertical-align:top}
+.ind-t .r{text-align:right}
+.ind-t small{color:#7A96B2}
+.ind-chip{font-weight:700;border-radius:8px;padding:2px 8px;font-size:11px}
+.ind-chip.ok{background:#E8F5E9;color:#2E7D32}.ind-chip.med{background:#FFF3E0;color:#B26A00}.ind-chip.mal{background:#FDECEA;color:#C62828}
+.ind-empty{padding:18px;font-size:12px;color:#aaa;text-align:center}
+.ind-prox{opacity:.75}
+.ind-ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center;padding:14px}
+.ind-ovl.show{display:flex}
+.ind-modal{background:#fff;border-radius:14px;padding:18px 20px;width:100%;max-width:440px;color:#1a1a18}
+.ind-modal h4{font-size:15px;color:#1F4E79;margin-bottom:12px}
+.ind-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ind-row label{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.5px}
+.ind-row input{border:1px solid #C8D6E5;border-radius:8px;padding:8px 10px;font-size:14px}
+.ind-row small{font-size:11px;color:#7A96B2}
+.ind-mf{display:flex;justify-content:flex-end;gap:8px}
+.ind-err{font-size:12px;color:#C62828;min-height:16px;margin-bottom:4px}
+.ind-toast{font-family:Arial,sans-serif;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;z-index:9999}
+.ind-toast.err{background:#8B2E0A}
+@media(max-width:600px){.ind-wrap{padding:8px}.ind-pc{font-size:36px}.ind-header{padding:12px 14px}}
+</style>
+<div class="ind-wrap">
+  <div class="ind-header">
+    <div><h2>📊 Panel de Indicadores</h2><p>Cumplimiento del equipo · solo Master</p></div>
+    <button class="ind-back" onclick="goBackFromIndicadores()">← Volver</button>
+  </div>
+  <div class="ind-bar">
+    <div class="ind-df"><label>Buque</label><select id="ind-buque" onchange="IND.filtros()"><option value="">Ambos</option><option value="fatima">María Fátima</option><option value="gracia">María de Gracia</option></select></div>
+    <div class="ind-df"><label>Desde</label><input id="ind-desde" type="date" onchange="IND.filtros()"></div>
+    <div class="ind-df"><label>Hasta</label><input id="ind-hasta" type="date" onchange="IND.filtros()"></div>
+    <div class="ind-pers">
+      <button class="ind-btn" onclick="IND.periodo('mes')">Este mes</button>
+      <button class="ind-btn" onclick="IND.periodo('30')">Últimos 30 días</button>
+      <button class="ind-btn" onclick="IND.periodo('anio')">Este año</button>
+      <button class="ind-btn" onclick="IND.periodo('todo')">Todo</button>
+    </div>
+  </div>
+  <div id="ind-list"></div>
+</div>
+<div class="ind-ovl" id="ind-ovl"><div class="ind-modal" id="ind-modal"></div></div>
+<script>
+/* ════════════════════════════════════════════
+   PANEL DE INDICADORES — scoped module (solo Master)
+   Namespace: IND | Firebase: indicadores_cfg/<indicador> (plazo, meta)
+   Reúne los indicadores de cumplimiento de los módulos del portal.
+   1) Mantenimientos: % de trabajos registrados a tiempo (equipo completo).
+════════════════════════════════════════════ */
+var IND = (function () {
+
+const CFG = 'indicadores_cfg';
+const DEF = { mantenimientos: { plazo: 1, meta: 85 } };
+const NOMBRE = { fatima:'María Fátima', gracia:'María de Gracia' };
+
+let user = null, db = null, inited = false;
+let cfg = JSON.parse(JSON.stringify(DEF)), mant = {}, cargMant = false, cargCfg = false, errMant = false;
+let st = { buque:'', desde:'', hasta:'', verTarde:false };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+function fFecha(f){ if(!f) return '—'; const p=String(f).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
+function fHora(ts){ const d=new Date(ts); return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+function toast(msg, err){
+  document.querySelectorAll('.ind-toast').forEach(x=>x.remove());
+  const t=document.createElement('div'); t.className='ind-toast'+(err?' err':''); t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), err?4000:2200);
+}
+
+/* Días entre la fecha del trabajo y su ingreso (hora del servidor). Igual que en MANT. */
+function demora(r){
+  if (!r || !r.cre || typeof r.cre.ts !== 'number' || r.imp || !r.fecha) return null;
+  const f = new Date(r.fecha + 'T00:00:00'), i = new Date(r.cre.ts);
+  return Math.round((new Date(i.getFullYear(), i.getMonth(), i.getDate()) - f) / 864e5);
+}
+function semaforo(pc, meta){ return pc === null ? '' : pc >= meta ? 'ok' : pc >= meta - 15 ? 'med' : 'mal'; }
+
+function initFirebase(){
+  try {
+    db = firebase.database();
+    db.ref(CFG).on('value', s => {
+      const v = s.val() || {};
+      cfg = { mantenimientos: Object.assign({}, DEF.mantenimientos, v.mantenimientos || {}) };
+      cargCfg = true; render();
+    }, () => { cargCfg = true; render(); });
+    db.ref('mantenimientos_v1/trabajos').on('value', s => { mant = s.val() || {}; cargMant = true; errMant = false; render(); },
+      () => { cargMant = true; errMant = true; render(); });
+  } catch(e){ errMant = true; cargMant = cargCfg = true; render(); }
+}
+
+/* ── indicador: mantenimientos ── */
+function calcMant(){
+  const c = cfg.mantenimientos, out = { n:0, ok:0, sum:0, max:0, pp:{}, tarde:[], sinTs:0 };
+  Object.keys(mant).forEach(id => {
+    const r = mant[id]; if (!r) return;
+    if (st.buque && r.buque !== st.buque) return;
+    if (st.desde && (r.fecha||'') < st.desde) return;
+    if (st.hasta && (r.fecha||'') > st.hasta) return;
+    const d = demora(r); if (d === null) return;
+    const aTiempo = d <= c.plazo, k = (r.cre && r.cre.u) || '—';
+    out.n++; if (aTiempo) out.ok++; out.sum += Math.max(d,0); out.max = Math.max(out.max, d);
+    const p = out.pp[k] = out.pp[k] || { n:0, ok:0, sum:0 }; p.n++; if (aTiempo) p.ok++; p.sum += Math.max(d,0);
+    if (!aTiempo) out.tarde.push(Object.assign({ id:id, d:d }, r));
+  });
+  out.pc = out.n ? Math.round(out.ok / out.n * 100) : null;
+  out.tarde.sort((a,b) => b.d - a.d);
+  return out;
+}
+function tarjetaMant(){
+  const c = cfg.mantenimientos;
+  if (errMant) return '<div class="ind-card"><div class="ind-h"><h3>🔧 Registro de mantenimientos a tiempo</h3></div><div class="ind-empty">No se pudo leer Mantenimientos (sin permiso o sin conexión).</div></div>';
+  const m = calcMant(), cls = semaforo(m.pc, c.meta);
+  const personas = Object.keys(m.pp).sort((a,b)=>m.pp[b].n-m.pp[a].n);
+  return '<div class="ind-card"><div class="ind-h"><h3>🔧 Registro de mantenimientos a tiempo</h3>'+
+      '<button class="ind-btn" onclick="IND.config(\'mantenimientos\')">⚙️ Plazo y meta</button></div>'+
+    '<div class="ind-def">Trabajos registrados en el portal hasta <b>'+c.plazo+' día'+(c.plazo===1?'':'s')+'</b> después de la fecha del trabajo · meta <b>'+c.meta+' %</b> · equipo completo. Los importados del Excel no cuentan.</div>'+
+    (m.n ? '<div class="ind-big">'+
+        '<div class="ind-pc '+cls+'">'+m.pc+' %</div>'+
+        '<div class="ind-kv"><div><span>Registros</span><b>'+m.n+'</b></div><div><span>A tiempo</span><b>'+m.ok+'</b></div><div><span>Fuera de plazo</span><b>'+(m.n-m.ok)+'</b></div>'+
+        '<div><span>Demora promedio</span><b>'+(Math.round(m.sum/m.n*10)/10).toLocaleString('es-EC')+' d</b></div><div><span>Demora máxima</span><b>'+m.max+' d</b></div></div>'+
+        '<div class="ind-meta '+cls+'">'+(m.pc >= c.meta ? '✓ Cumple la meta' : '✕ No cumple la meta ('+(c.meta - m.pc)+' puntos abajo)')+'</div>'+
+      '</div>'+
+      '<div class="ind-sub">Detalle por persona</div>'+
+      '<table class="ind-t"><tr><th>Persona</th><th class="r">Registros</th><th class="r">A tiempo</th><th class="r">Promedio</th></tr>'+
+        personas.map(k => { const p=m.pp[k], pc=Math.round(p.ok/p.n*100); return '<tr><td>'+esc(k)+'</td><td class="r">'+p.n+'</td><td class="r"><span class="ind-chip '+semaforo(pc,c.meta)+'">'+pc+' %</span></td><td class="r">'+(Math.round(p.sum/p.n*10)/10).toLocaleString('es-EC')+' d</td></tr>'; }).join('')+
+      '</table>'+
+      (m.tarde.length ? '<div class="ind-sub ind-tog" onclick="IND.toggleTarde()">'+(st.verTarde?'▾':'▸')+' Registros fuera de plazo ('+m.tarde.length+')</div>'+
+        (st.verTarde ? '<table class="ind-t"><tr><th>Trabajo</th><th>Buque · área</th><th>Registró</th><th class="r">Demora</th></tr>'+
+          m.tarde.map(r => '<tr><td>'+fFecha(r.fecha)+' · '+esc(String(r.desc||'').split('\n')[0].slice(0,70))+'</td><td>'+esc(NOMBRE[r.buque]||'')+' · '+esc(r.area)+'</td><td>'+esc(r.cre.u)+'<br><small>'+fHora(r.cre.ts)+'</small></td><td class="r"><b>'+r.d+' d</b></td></tr>').join('')+'</table>' : '') : '')
+    : '<div class="ind-empty">Todavía no hay trabajos registrados desde el portal en este período.</div>')+
+  '</div>';
+}
+
+function render(){
+  const root = $('screen-indicadores'); if (!root || !user) return;
+  if (user.role !== 'master') { $('ind-list').innerHTML = '<div class="ind-card"><div class="ind-empty">Solo el Master ve este panel.</div></div>'; return; }
+  if (!cargMant || !cargCfg) { $('ind-list').innerHTML = '<div class="ind-card"><div class="ind-empty">Cargando…</div></div>'; return; }
+  $('ind-list').innerHTML = tarjetaMant() +
+    '<div class="ind-card ind-prox"><div class="ind-h"><h3>Próximos indicadores</h3></div><div class="ind-def">Aquí se irán sumando los indicadores de los demás módulos (Gestor de Tareas, Checklist Operativo, Cuadro de Salida, Accesos), con el mismo período y filtros.</div></div>';
+}
+
+/* ── configuración (plazo y meta) ── */
+function config(k){
+  const c = cfg[k];
+  $('ind-modal').innerHTML = '<h4>⚙️ Plazo y meta</h4>'+
+    '<div class="ind-row"><label>Plazo para registrar (días después de la fecha del trabajo)</label><input id="ic-plazo" type="number" inputmode="numeric" min="0" max="60" value="'+c.plazo+'"><small>0 = el mismo día · 1 = hasta el día siguiente</small></div>'+
+    '<div class="ind-row"><label>Meta del equipo (%)</label><input id="ic-meta" type="number" inputmode="numeric" min="1" max="100" value="'+c.meta+'"></div>'+
+    '<div class="ind-err" id="ic-err"></div>'+
+    '<div class="ind-mf"><button class="ind-btn" onclick="IND.cerrar()">Cancelar</button><button class="ind-btn pri" onclick="IND.guardarCfg(\''+k+'\')">Guardar</button></div>';
+  $('ind-ovl').classList.add('show');
+}
+function guardarCfg(k){
+  const p = parseInt($('ic-plazo').value, 10), m = parseInt($('ic-meta').value, 10);
+  if (isNaN(p) || p < 0 || p > 60) { $('ic-err').textContent = 'El plazo debe estar entre 0 y 60 días.'; return; }
+  if (isNaN(m) || m < 1 || m > 100) { $('ic-err').textContent = 'La meta debe estar entre 1 y 100 %.'; return; }
+  db.ref(CFG + '/' + k).update({ plazo:p, meta:m, u:user.name, f:iso(new Date()) })
+    .then(() => { cerrar(); toast('Plazo y meta guardados'); })
+    .catch(() => toast('No se guardó: sin permiso o sin conexión', true));
+}
+function cerrar(){ $('ind-ovl').classList.remove('show'); }
+
+function leerFiltros(){ st.buque = $('ind-buque').value; st.desde = $('ind-desde').value; st.hasta = $('ind-hasta').value; render(); }
+function periodo(t){
+  const h = new Date();
+  if (t === 'mes') { $('ind-desde').value = iso(new Date(h.getFullYear(), h.getMonth(), 1)); $('ind-hasta').value = iso(h); }
+  else if (t === '30') { $('ind-desde').value = iso(new Date(h.getTime() - 29*864e5)); $('ind-hasta').value = iso(h); }
+  else if (t === 'anio') { $('ind-desde').value = h.getFullYear()+'-01-01'; $('ind-hasta').value = iso(h); }
+  else { $('ind-desde').value = ''; $('ind-hasta').value = ''; }
+  leerFiltros();
+}
+
+return {
+  init(u){
+    user = { name:u.name, key:u.key, role:u.role };
+    if (!inited) {
+      inited = true;
+      $('ind-ovl').addEventListener('click', e => { if (e.target.id === 'ind-ovl') cerrar(); });
+      if (!$('ind-desde').value) { const h = new Date(); $('ind-desde').value = iso(new Date(h.getFullYear(), h.getMonth(), 1)); $('ind-hasta').value = iso(h); }
+      st.desde = $('ind-desde').value; st.hasta = $('ind-hasta').value;
+      initFirebase();
+    }
+    render();
+  },
+  salir(){ cerrar(); },
+  filtros: leerFiltros, periodo: periodo, config: config, guardarCfg: guardarCfg, cerrar: cerrar,
+  toggleTarde(){ st.verTarde = !st.verTarde; render(); },
+  /* Plazo vigente (lo usa MANT para sus colores y su tabla) */
+  plazoMant(){ return cfg.mantenimientos.plazo; }
+};
+})();
+</script>
+<!-- =============== FIN PANEL DE INDICADORES =============== -->
 </div>
 
 

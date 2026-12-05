@@ -6497,6 +6497,85 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 <script src="js/mantenimientos.js"></script>
 <!-- =============== FIN MÓDULO MANTENIMIENTOS =============== -->
 </div>
+<div id="screen-indicadores" class="screen">
+<!-- ================= PANEL DE INDICADORES (IND) v1 — solo Master ================= -->
+<style>
+#screen-indicadores.screen.active{display:block;padding:0;min-height:100vh;background:#f0f2f5;overflow-y:auto}
+#screen-indicadores{color:#1a1a18;font-family:Arial,sans-serif}
+#screen-indicadores input,#screen-indicadores select,#screen-indicadores button{font-family:inherit}
+.ind-wrap{max-width:1100px;margin:0 auto;padding:14px}
+.ind-header{background:#1F4E79;border-radius:12px;padding:14px 20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ind-header h2{font-size:15px;font-weight:600;color:#fff;margin-bottom:1px}
+.ind-header p{font-size:11px;color:#a8c4e0}
+.ind-back{font-size:11px;padding:6px 14px;border-radius:20px;border:none;background:#fff;color:#1F4E79;font-weight:700;cursor:pointer}
+.ind-bar{background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ind-df{display:flex;flex-direction:column;gap:3px;min-width:130px}
+.ind-df label{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px}
+.ind-df input,.ind-df select{border:none;background:transparent;font-size:13px;font-weight:500;color:#1a1a18;outline:none;border-bottom:1.5px solid #e0e0e0;padding:3px 0}
+.ind-pers{display:flex;gap:6px;flex-wrap:wrap}
+.ind-btn{font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid #C8D6E5;background:#fff;color:#1F4E79;cursor:pointer;white-space:nowrap}
+.ind-btn:hover{background:#F4F7FB}
+.ind-btn.pri{background:#1F4E79;color:#fff;border-color:#1F4E79}
+.ind-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px;padding:14px 18px}
+.ind-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ind-h h3{font-size:14px;color:#1F4E79}
+.ind-def{font-size:12px;color:#5a6b7d;line-height:1.45;margin-bottom:10px}
+.ind-big{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:10px 0 6px}
+.ind-pc{font-size:44px;font-weight:800;line-height:1;min-width:120px}
+.ind-pc.ok{color:#2E7D32}.ind-pc.med{color:#B26A00}.ind-pc.mal{color:#C62828}
+.ind-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 16px;flex:1;min-width:240px}
+.ind-kv div{display:flex;flex-direction:column}
+.ind-kv span{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px}
+.ind-kv b{font-size:16px;color:#1F4E79}
+.ind-meta{font-size:12px;font-weight:700;border-radius:8px;padding:6px 10px}
+.ind-meta.ok{background:#E8F5E9;color:#2E7D32}.ind-meta.med{background:#FFF3E0;color:#B26A00}.ind-meta.mal{background:#FDECEA;color:#C62828}
+.ind-sub{font-size:11px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+.ind-tog{cursor:pointer;color:#1F4E79}
+.ind-t{width:100%;border-collapse:collapse;font-size:12px}
+.ind-t th{text-align:left;font-size:10px;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid #eef2f7}
+.ind-t td{padding:6px 8px;border-bottom:1px solid #f3f5f8;color:#1F4E79;vertical-align:top}
+.ind-t .r{text-align:right}
+.ind-t small{color:#7A96B2}
+.ind-chip{font-weight:700;border-radius:8px;padding:2px 8px;font-size:11px}
+.ind-chip.ok{background:#E8F5E9;color:#2E7D32}.ind-chip.med{background:#FFF3E0;color:#B26A00}.ind-chip.mal{background:#FDECEA;color:#C62828}
+.ind-empty{padding:18px;font-size:12px;color:#aaa;text-align:center}
+.ind-prox{opacity:.75}
+.ind-ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center;padding:14px}
+.ind-ovl.show{display:flex}
+.ind-modal{background:#fff;border-radius:14px;padding:18px 20px;width:100%;max-width:440px;color:#1a1a18}
+.ind-modal h4{font-size:15px;color:#1F4E79;margin-bottom:12px}
+.ind-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ind-row label{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.5px}
+.ind-row input{border:1px solid #C8D6E5;border-radius:8px;padding:8px 10px;font-size:14px}
+.ind-row small{font-size:11px;color:#7A96B2}
+.ind-mf{display:flex;justify-content:flex-end;gap:8px}
+.ind-err{font-size:12px;color:#C62828;min-height:16px;margin-bottom:4px}
+.ind-toast{font-family:Arial,sans-serif;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;z-index:9999}
+.ind-toast.err{background:#8B2E0A}
+@media(max-width:600px){.ind-wrap{padding:8px}.ind-pc{font-size:36px}.ind-header{padding:12px 14px}}
+</style>
+<div class="ind-wrap">
+  <div class="ind-header">
+    <div><h2>📊 Panel de Indicadores</h2><p>Cumplimiento del equipo · solo Master</p></div>
+    <button class="ind-back" onclick="goBackFromIndicadores()">← Volver</button>
+  </div>
+  <div class="ind-bar">
+    <div class="ind-df"><label>Buque</label><select id="ind-buque" onchange="IND.filtros()"><option value="">Ambos</option><option value="fatima">María Fátima</option><option value="gracia">María de Gracia</option></select></div>
+    <div class="ind-df"><label>Desde</label><input id="ind-desde" type="date" onchange="IND.filtros()"></div>
+    <div class="ind-df"><label>Hasta</label><input id="ind-hasta" type="date" onchange="IND.filtros()"></div>
+    <div class="ind-pers">
+      <button class="ind-btn" onclick="IND.periodo('mes')">Este mes</button>
+      <button class="ind-btn" onclick="IND.periodo('30')">Últimos 30 días</button>
+      <button class="ind-btn" onclick="IND.periodo('anio')">Este año</button>
+      <button class="ind-btn" onclick="IND.periodo('todo')">Todo</button>
+    </div>
+  </div>
+  <div id="ind-list"></div>
+</div>
+<div class="ind-ovl" id="ind-ovl"><div class="ind-modal" id="ind-modal"></div></div>
+<script src="js/indicadores.js"></script>
+<!-- =============== FIN PANEL DE INDICADORES =============== -->
+</div>
 
 
 <!-- ═══════════════════════════════════════════════════════════════════
