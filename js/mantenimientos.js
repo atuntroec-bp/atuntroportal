@@ -42,6 +42,13 @@ function fFecha(f){ if(!f) return 'Sin fecha'; const p=String(f).split('-'); ret
 function firma(){ return { u:user.name, k:user.key, f:ahora() }; }
 function firmaIngreso(){ return { u:user.name, k:user.key, f:ahora(), ts:firebase.database.ServerValue.TIMESTAMP }; }
 /* Días entre la fecha del trabajo y su ingreso al portal (hora del servidor). */
+/* Borrar: dentro de 24 h desde el ingreso, quien puede editar; después, solo Admin y Master (igual que la regla de Firebase). */
+const VENTANA_BORRAR = 24 * 3600 * 1000;
+function puedeBorrar(r){
+  if (P.importar(role())) return true;
+  if (!P.editar(role()) || !r.cre || typeof r.cre.ts !== 'number') return false;
+  return Date.now() - r.cre.ts < VENTANA_BORRAR;
+}
 function demora(r){
   if (!r.cre || typeof r.cre.ts !== 'number' || r.imp || !r.fecha) return null;
   const f = new Date(r.fecha + 'T00:00:00'), i = new Date(r.cre.ts);
@@ -143,7 +150,7 @@ function item(r, conArea){
     '<div class="mant-desc">'+resaltar(r.desc)+'</div>'+
     ((r.tec||num(r.costo)) ? '<div class="mant-meta">'+(r.tec?'<span>👷 '+esc(r.tec)+'</span>':'')+(num(r.costo)?'<span>💲 '+usd(num(r.costo))+'</span>':'')+'</div>' : '')+
     ingresoHTML(r)+
-    '</div>'+(P.editar(role()) ? '<div class="mant-acts"><button class="mant-btn" onclick="MANT.editar(\''+r.id+'\')">Editar</button><button class="mant-btn del" onclick="MANT.borrar(\''+r.id+'\')">Borrar</button></div>' : '')+'</div>';
+    '</div>'+(P.editar(role()) ? '<div class="mant-acts"><button class="mant-btn" onclick="MANT.editar(\''+r.id+'\')">Editar</button>'+(puedeBorrar(r) ? '<button class="mant-btn del" onclick="MANT.borrar(\''+r.id+'\')">Borrar</button>' : '')+'</div>' : '')+'</div>';
 }
 function porFecha(rs){
   const g = {}, orden = [];
@@ -421,6 +428,7 @@ const api = {
   editar(id){ if (P.editar(role()) && DATA[id]) formTrabajo(Object.assign({ id:id }, DATA[id])); },
   borrar(id){
     const r = DATA[id]; if (!r || !P.editar(role())) return;
+    if (!puedeBorrar(r)) { toast('Pasadas 24 horas del registro, solo Admin o Master pueden borrarlo', true); return; }
     if (!confirm('¿Borrar este trabajo de '+r.area+' ('+fFecha(r.fecha)+')? No se puede deshacer.')) return;
     const upd = {}; upd['trabajos/'+id] = null; escribir(upd).then(ok => { if (ok) toast('Trabajo borrado'); });
   },
