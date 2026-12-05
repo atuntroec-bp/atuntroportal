@@ -20256,7 +20256,7 @@ function porFecha(rs){
   }).join('');
 }
 function grupo(key, titulo, rs, conArea){
-  const costo = rs.reduce((s,r)=>s+num(r.costo),0), abierto = st.abiertos[key] !== false;
+  const costo = rs.reduce((s,r)=>s+num(r.costo),0), abierto = st.abiertos[key] === true;   // cerrados por defecto: se abren tocando el encabezado
   return '<div class="mant-card"><div class="mant-card-h" onclick="MANT.toggle(\''+esc(key)+'\')"><h3>'+(abierto?'▾ ':'▸ ')+esc(titulo)+'</h3><span class="meta">'+rs.length+' trabajo'+(rs.length===1?'':'s')+(costo?' · '+usd(costo):'')+'</span></div>'+
     (abierto ? (key === 'v-' ? porFecha(rs) : rs.map(r=>item(r, conArea)).join('')) : '')+'</div>';
 }
@@ -20507,7 +20507,7 @@ const api = {
   render: render,
   buque(b){ st.buque = b; st.abiertos = {}; render(); },
   vista(v){ st.vista = v; st.abiertos = {}; render(); },
-  toggle(k){ st.abiertos[k] = st.abiertos[k] === false; render(); },
+  toggle(k){ st.abiertos[k] = !st.abiertos[k]; render(); },
   limpiar(){ $('mant-fq').value=''; $('mant-fv').value=''; $('mant-fa').value=''; $('mant-fy').value=''; $('mant-fp').checked=false; render(); },
   soloPend(){ $('mant-fp').checked = true; render(); },
   setViaje(id, v){ guardarViajes([id], v); },
