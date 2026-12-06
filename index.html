@@ -5007,7 +5007,18 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
       var abierto = !!(p && p.classList.contains('open'));
       w.classList.toggle('panel-open', abierto);
       if (!p) return;
-      if (!movil || !abierto || !btn) { p.style.top = ''; p.style.maxHeight = ''; return; }
+      if (!movil) {
+        // En computador el panel cuelga a la derecha del botón; si la fila de botones
+        // se acomoda (cuenta master con más botones) puede salirse por la izquierda o la derecha.
+        p.style.top = ''; p.style.maxHeight = ''; p.style.right = '';
+        if (!abierto) return;
+        var r = p.getBoundingClientRect(), m = 12, vw = document.documentElement.clientWidth;
+        if (r.left < m) p.style.right = Math.round(r.left - m) + 'px';
+        else if (r.right > vw - m) p.style.right = Math.round(r.right - (vw - m)) + 'px';
+        return;
+      }
+      p.style.right = '';
+      if (!abierto || !btn) { p.style.top = ''; p.style.maxHeight = ''; return; }
       var t = Math.max(10, Math.round(btn.getBoundingClientRect().bottom + 10));
       p.style.top = t + 'px';
       // si un contenedor con animación desplaza el panel, se compensa
