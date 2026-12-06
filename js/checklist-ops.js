@@ -865,9 +865,10 @@ function render(){
 /* ══════════════════════════════════════════
    VIAJE
    ══════════════════════════════════════════ */
+function viajeFijo(){ return (window.VIAJES&&VIAJES.actual(currentVessel))||''; }   // N.º de viaje: lo pone el Master en el Panel de Indicadores
 function saveTripInfo(){
   vesselState()._trip={
-    id:document.getElementById('ckops-tripId').value,
+    id:viajeFijo()||(vesselState()._trip||{}).id||'',
     arribo:document.getElementById('ckops-dateArribo').value,
     descarga:document.getElementById('ckops-dateDescarga').value,
     zarpe:document.getElementById('ckops-dateZarpe').value,
@@ -876,7 +877,9 @@ function saveTripInfo(){
 }
 function loadTripInfo(){
   const t=vesselState()._trip||{};
-  document.getElementById('ckops-tripId').value=t.id||'';
+  const ti=document.getElementById('ckops-tripId');
+  ti.value=corteVista?(t.id||''):(viajeFijo()||t.id||'');
+  ti.readOnly=true; ti.title='El N.º de viaje lo define el Master en el Panel de Indicadores';
   document.getElementById('ckops-dateArribo').value=t.arribo||'';
   document.getElementById('ckops-dateDescarga').value=t.descarga||'';
   document.getElementById('ckops-dateZarpe').value=t.zarpe||'';
@@ -1233,7 +1236,10 @@ thresholds=loadThr();
   return { init: init, switchVessel: switchVessel, resetVessel: resetVessel, moveStep: moveStep,
            abrirCortes: abrirCortes, cerrarCortes: cerrarCortes, verCorte: verCorte, salirCorte: salirCorte, borrarCorte: borrarCorte,
            toggleStep: toggleStep, updateNote: updateNote,
-           updateStepText: updateStepText, saveTripInfo: saveTripInfo };
+           updateStepText: updateStepText, saveTripInfo: saveTripInfo,
+           areas: function(){ return AREAS; } };   // estructura de etapas y puntos (la usa el Panel de Indicadores)
 
+/* Cuando el Master cambia el viaje actual en el Panel de Indicadores */
+if (window.VIAJES) VIAJES.alCambiar(function(){ try { if (!corteVista && state && state[currentVessel]) loadTripInfo(); } catch(e){} });
 })();
 

@@ -139,7 +139,7 @@
       {
         id: 'indicadores',
         title: 'Panel de Indicadores',
-        desc: 'Cumplimiento del equipo en un solo lugar: registro de mantenimientos a tiempo, con plazo y meta configurables, detalle por persona y registros fuera de plazo.',
+        desc: 'Indicadores del comunicado al equipo por barco y viaje: pedido, cuadro de salida, puerto, reporte, desempeño, tareas y checklist, con el descuento resultante.',
         icon: '\u{1F4CA}',
         iconColor: 'blue',
         color: 'color-blue',
@@ -241,6 +241,7 @@
     const opsModules    = hayOrden ? PORD.modulos('ops', role)    : MODULES.ops.filter(function(m){ return m.roles.includes(role); });
     const finModules    = hayOrden ? PORD.modulos('fin', role)    : MODULES.fin.filter(function(m){ return m.roles.includes(role); });
     const gestorModules = hayOrden ? PORD.modulos('equipo', role) : MODULES.gestor_modules.filter(function(m){ return m.roles.includes(role); });
+    if (role !== 'master' && esEvaluador5()) gestorModules.push(CARD_EV5);
 
     document.getElementById('role-badge-text').textContent = ROLE_LABELS[role] || role;
     document.getElementById('grid-ops').innerHTML = opsModules.map(renderCard).join('');
@@ -256,6 +257,40 @@
       finLabel.textContent = role === 'contabilidad' ? 'Herramientas' : 'Finanzas y Rentabilidad';
     }
     if (hayOrden) { try { PORD.aplicarSecciones(role); } catch(e){} }
+  }
+
+  // ── Viaje actual de cada barco: lo define solo el Master en el Panel de Indicadores ──
+  // viajes_v1/<fatima|gracia> = {actual, u, f, ts, hist:{<n>:{u,f,ts}}}. Lo usan Checklist
+  // Operativo y Administrativo, Cuadro de Salida y Mantenimientos (campo bloqueado para los demás).
+  window.VIAJES = (function(){
+    var d = {}, fns = [], on = false;
+    return {
+      actual: function(b){ return (d[b] && d[b].actual) ? String(d[b].actual) : ''; },
+      datos: function(){ return d; },
+      alCambiar: function(fn){ fns.push(fn); },
+      iniciar: function(){
+        if (on) return; on = true;
+        try { firebase.database().ref('viajes_v1').on('value', function(s){ d = s.val() || {}; fns.forEach(function(f){ try { f(); } catch(e){} }); }, function(){}); } catch(e) {}
+      }
+    };
+  })();
+
+  // ── Evaluador del indicador 5 (lo designa el Master en el Panel de Indicadores) ──
+  var IND_EV5 = '';
+  var CARD_EV5 = { id:'evaluacion5', title:'Evaluación de desempeño', desc:'Marca si el equipo operativo cumplió el indicador 5 (desempeño personal) en cada viaje de cada barco.',
+    icon:'\u2B50', iconColor:'blue', color:'color-blue', status:'active', roles:[], vessels:['María Fátima','María de Gracia'], onclick:'openIndicadores()', linkLabel:'Evaluar' };
+  function esEvaluador5() {
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    return !!(sess && IND_EV5 && sess.id === IND_EV5);
+  }
+  function escucharEvaluador5() {
+    try {
+      firebase.database().ref('indicadores_ev/i5').on('value', function(s) {
+        var antes = IND_EV5; IND_EV5 = s.val() || '';
+        var d = document.getElementById('screen-dashboard'), sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+        if (antes !== IND_EV5 && d && d.classList.contains('active') && sess && AUTH.users[sess.id]) renderDashboard(AUTH.users[sess.id].role);
+      }, function(){});
+    } catch(e) {}
   }
 
   // ── Navigation ──────────────────────────────────────────────────────────────
@@ -427,7 +462,7 @@
     var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
     if (!sess) { logout(); return; }
     var u = AUTH.users[sess.id];
-    if (!u || u.role !== 'master') { enterDashboard(u ? u.role : ''); return; }
+    if (!u || (u.role !== 'master' && sess.id !== IND_EV5)) { enterDashboard(u ? u.role : ''); return; }
     hideAllScreens();
     document.getElementById('screen-indicadores').classList.add('active');
     window.scrollTo(0,0);
@@ -590,6 +625,8 @@
       startPendingLiveSync();
       try { if (window.ACC) ACC.iniciar(AUTH.realId); } catch(e) {}
       try { if (window.NOTIF) NOTIF.iniciar(); } catch(e) {}
+      escucharEvaluador5();
+      VIAJES.iniciar();
       db.ref(AUTH_PATH + '/users').on('value', function(s){ if (s.val()) AUTH.users = s.val(); });
     }).catch(function(e) {
       firebase.auth().signOut();

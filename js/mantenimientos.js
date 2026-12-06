@@ -142,8 +142,9 @@ function ingresoHTML(r){
     (d === null ? '' : ' · <b>'+(d <= 0 ? 'el mismo día' : d === 1 ? '1 día después' : d+' días después')+'</b>')+
     (r.mod ? ' · editado '+esc(r.mod.f)+' por '+esc(r.mod.u) : '')+'</div>';
 }
+const fijo = b => (window.VIAJES && VIAJES.actual(b)) || '';   // viaje actual del barco: lo define el Master en el Panel de Indicadores
 function casillaViaje(r){
-  if (vv(r) !== '' || !P.editar(role())) return '';
+  if (vv(r) !== '' || role() !== 'master') return '';
   return '<label class="mant-vin">Viaje <input type="number" inputmode="numeric" min="1" placeholder="N.°" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="MANT.setViaje(\''+r.id+'\',this.value)"></label>';
 }
 function item(r, conArea){
@@ -161,7 +162,7 @@ function porFecha(rs){
   return orden.map(f => {
     const L = g[f], ed = P.editar(role());
     return '<div class="mant-fh"><span class="t">📅 '+fFecha(f)+' · '+L.length+' trabajo'+(L.length===1?'':'s')+'</span>'+
-      (ed && L.length > 1 ? '<span class="mant-fha"><input type="number" inputmode="numeric" min="1" placeholder="Viaje" id="mant-vf-'+esc(f||'x')+'" onkeydown="if(event.key===\'Enter\')MANT.setViajeFecha(\''+esc(f)+'\')"><button class="mant-btn" onclick="MANT.setViajeFecha(\''+esc(f)+'\')">Asignar a los '+L.length+'</button></span>' : '')+
+      (ed && role() === 'master' && L.length > 1 ? '<span class="mant-fha"><input type="number" inputmode="numeric" min="1" placeholder="Viaje" id="mant-vf-'+esc(f||'x')+'" onkeydown="if(event.key===\'Enter\')MANT.setViajeFecha(\''+esc(f)+'\')"><button class="mant-btn" onclick="MANT.setViajeFecha(\''+esc(f)+'\')">Asignar a los '+L.length+'</button></span>' : '')+
       '</div>'+L.map(r=>item(r, true)).join('');
   }).join('');
 }
@@ -260,7 +261,11 @@ function formTrabajo(r){
   llenarAreas(area);
   $('mm-buque').onchange = () => { const cur = $('mm-area').value; let base = cur; for (const k in GEN_MF) if (GEN_MF[k] === cur) base = k; llenarAreas($('mm-buque').value === 'fatima' ? base : base); };
   $('mm-fecha').value = r ? (r.fecha||'') : hoyISO();
-  $('mm-viaje').value = r ? vv(r) : (vs.length ? Math.max.apply(null, vs) : '');
+  const esM = role() === 'master';
+  const ponViaje = () => { if (!r) $('mm-viaje').value = fijo($('mm-buque').value) || (esM && vs.length ? Math.max.apply(null, vs) : ''); };
+  $('mm-viaje').value = r ? vv(r) : ''; ponViaje();
+  if (!esM) { $('mm-viaje').readOnly = true; $('mm-viaje').title = 'Lo define el Master en el Panel de Indicadores'; $('mm-viaje').placeholder = 'Sin definir'; }
+  const bo = $('mm-buque').onchange; $('mm-buque').onchange = () => { bo(); ponViaje(); };
   $('mm-desc').value = r ? (r.desc||'') : ''; $('mm-tec').value = r ? (r.tec||'') : ''; $('mm-costo').value = r ? (r.costo||'') : '';
   $('mm-pend').checked = r ? !!r.pend : false;
   setTimeout(()=>{ const d=$('mm-desc'); if (d) d.focus(); }, 50);
@@ -273,6 +278,7 @@ function guardar(){
   const rec = { buque:$('mm-buque').value, area:$('mm-area').value, fecha:$('mm-fecha').value, viaje:$('mm-viaje').value ? +$('mm-viaje').value : '',
     desc:d, tec:$('mm-tec').value.trim(), costo:c, pend:$('mm-pend').checked };
   const id = st.edit || nid(), prev = DATA[id] || {};
+  if (role() !== 'master') rec.viaje = st.edit ? (prev.viaje == null ? '' : prev.viaje) : (fijo(rec.buque) ? +fijo(rec.buque) : '');
   rec.cre = prev.cre || firmaIngreso(); if (st.edit) rec.mod = firma(); if (prev.imp) rec.imp = true;
   const upd = {}; upd['trabajos/'+id] = rec;
   st.buque = rec.buque;
@@ -420,8 +426,9 @@ const api = {
   toggle(k){ st.abiertos[k] = !st.abiertos[k]; render(); },
   limpiar(){ $('mant-fq').value=''; $('mant-fv').value=''; $('mant-fa').value=''; $('mant-fy').value=''; $('mant-fp').checked=false; render(); },
   soloPend(){ $('mant-fp').checked = true; render(); },
-  setViaje(id, v){ guardarViajes([id], v); },
+  setViaje(id, v){ if (role() === 'master') guardarViajes([id], v); },
   setViajeFecha(f){
+    if (role() !== 'master') return;
     const el = document.getElementById('mant-vf-'+(f||'x'));
     const ids = delBuque().filter(r => vv(r) === '' && (r.fecha||'') === f).map(r => r.id);
     guardarViajes(ids, el ? el.value : '');

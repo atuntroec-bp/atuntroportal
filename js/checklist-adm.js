@@ -525,7 +525,7 @@ function saveTripInfo(debounce){
   if(!isAdmin()) return;
   state[currentVessel]._trip={
     vessel:document.getElementById('ckadm-tripVessel').value,
-    id:document.getElementById('ckadm-tripId').value,
+    id:(window.VIAJES&&VIAJES.actual(currentVessel))||(state[currentVessel]._trip||{}).id||'',
     eta:document.getElementById('ckadm-tripEta').value,
     zarpe:document.getElementById('ckadm-tripZarpe').value,
     tm:document.getElementById('ckadm-tripTm').value,
@@ -537,7 +537,7 @@ function onDateChange(){ saveTripInfo(false); reRenderAll(); }
 function loadTripInfo(){
   const t=state[currentVessel]._trip||{};
   document.getElementById('ckadm-tripVessel').value=t.vessel||'';
-  document.getElementById('ckadm-tripId').value=t.id||'';
+  document.getElementById('ckadm-tripId').value=(window.VIAJES&&VIAJES.actual(currentVessel))||t.id||'';   // lo define el Master en el Panel de Indicadores
   document.getElementById('ckadm-tripEta').value=t.eta||'';
   document.getElementById('ckadm-tripZarpe').value=t.zarpe||'';
   document.getElementById('ckadm-tripTm').value=t.tm||'';
@@ -816,5 +816,7 @@ state.gracia=loadSt('gracia');
            toggleStep: toggleStep, updateNote: updateNote,
            updateStepText: updateStepText, saveTripInfo: saveTripInfo };
 
+/* Cuando el Master cambia el viaje actual en el Panel de Indicadores */
+if (window.VIAJES) VIAJES.alCambiar(function(){ try { if (state && state[currentVessel]) loadTripInfo(); } catch(e){} });
 })();
 

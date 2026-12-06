@@ -21,7 +21,9 @@ const P = {
   catalogo:   r => ['admin','master'].includes(r),
   crearViaje: r => ['operaciones','operaciones_master','admin','master'].includes(r),
   estado:     r => r === 'master',
-  contrato:   r => ['admin','master'].includes(r)
+  contrato:   r => ['admin','master'].includes(r),
+  enviar:     r => ['operaciones','operaciones_master','master'].includes(r),
+  devolver:   r => ['admin','master'].includes(r)
 };
 const CT_ROOT = 'atuntro_contratos';
 const CT_PAGE = 'contratos.html';
@@ -209,6 +211,7 @@ function vBar(c){
     <div class="csal-df"><label>Responsable</label>
       ${canResp?`<select onchange="CSAL.setResp(this.value)">${c.resp&&!us[c.resp.id]?`<option selected>${esc(quienTxt(c.resp))}</option>`:''}${respOpts}</select>`:`<div class="csal-val">${quien(c.resp)}</div>`}
       <span class="csal-hist">Creado por ${quien(c.creado)}${c.creado?' · '+esc(c.creado.f):''}</span></div>
+    <div class="csal-df"><label>Envío del cuadro</label>${envioHtml(c)}</div>
     <div class="csal-df" style="flex:2"><label>Llenado por</label><div class="csal-chips">${partHtml}</div></div>`;
 }
 
@@ -288,9 +291,9 @@ function tablaGrupo(titulo, L, b, key, ix){
     const histTxt = (i.hist||[]).map(x=>x.a+' · '+quienTxt(x)+' · '+x.f).join('\n');
     const cts = b==='trab' ? contratosDe(i.id) : [];
     const ctHtml = cts.map(x=>`<a class="csal-ct ct-${x.e.k}" href="#" onclick="CSAL.ctVer('${x.tk}');return false" title="Abrir contrato">📄 ${esc(x.numero)} · ${esc(x.e.l)}</a>`).join('');
-    h+=`<tr${b==='mat'&&!(Number(i.sub)>0)&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${$(r.sub)}</td><td class="r">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r"><b>${$(r.total)}</b></td><td class="r csal-hide-m">${$(r.pagar)}</td>
+    h+=`<tr${b==='mat'&&!(Number(i.sub)>0)&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${(()=>{ const nd=correcciones(cur()).filter(x=>x.item===i.id).length; return nd?`<div class="csal-hist" style="color:#B03A1E">↩ devuelta ${nd} ${nd>1?'veces':'vez'} para corregir</div>`:''; })()}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${$(r.sub)}</td><td class="r">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r"><b>${$(r.total)}</b></td><td class="r csal-hide-m">${$(r.pagar)}</td>
       <td><span class="csal-st st-${esc(i.estado)}" title="${esc(histTxt)}">${ESTADOS[i.estado]||esc(i.estado)}</span></td><td class="csal-hide-m" style="font-size:11px;color:#777">${esc(i.obs)}</td>
-      <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
+      <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${cur().envio&&P.devolver(role())&&i.estado!=='rechazado'?`<button class="csal-btn warn" title="Devolver la línea para que la corrijan (cuenta para el indicador 2)" onclick="CSAL.devolver('${i.id}')">↩ Corregir</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
   return h + `</table></div></div>`;
 }
 
@@ -433,6 +436,28 @@ function llenado(c){ // % de rubros habituales del barco que ya tienen valor en 
   const total = lista.length;
   return { total:total, llenos:llenos, pct: total ? Math.round(llenos/total*100) : 0, pend:pend };
 }
+/* Envío del cuadro (indicador 2 del comunicado): se habilita solo con el cuadro completo */
+function viajeFijo(){ return (window.VIAJES && VIAJES.actual(st.barco==='MF'?'fatima':'gracia')) || ''; }   // viaje actual del barco (Panel de Indicadores)
+function completo(c){
+  const L = its(c).filter(i=>i.estado!=='rechazado');
+  if (!L.length) return { ok:false, falta:'El cuadro no tiene líneas' };
+  if (!c.fecha) return { ok:false, falta:'Falta la fecha de salida' };
+  const sinValor = L.filter(i=>!(Number(i.sub)>0) && i.bloque!=='mat').length;
+  if (sinValor) return { ok:false, falta:sinValor+' línea'+(sinValor>1?'s':'')+' de trabajos o repuestos sin valor' };
+  const ll = llenado(c);
+  if (ll.total && ll.pct < 100) return { ok:false, falta:'Faltan '+(ll.total-ll.llenos)+' rubros habituales por llenar ('+ll.pct+'%)' };
+  return { ok:true };
+}
+const correcciones = c => c && c.correcciones ? Object.keys(c.correcciones).map(k=>c.correcciones[k]) : [];
+function envioHtml(c){
+  const n = correcciones(c).length;
+  if (c.envio) return `<div class="csal-val"><span class="csal-st st-aprobado">📤 Enviado</span></div>
+      <span class="csal-hist">${quien(c.envio)} · ${esc(c.envio.f||'')}${n?` · <b>${n} corrección${n>1?'es':''}</b>`:''}${role()==='master'?` · <a href="#" onclick="CSAL.anularEnvio();return false">anular envío</a>`:''}</span>`;
+  if (!P.enviar(role())) return `<div class="csal-val"><span class="csal-note">Aún no se envía</span></div>`;
+  const k = completo(c);
+  return `<div><button class="csal-btn pri" ${k.ok?'':'disabled'} onclick="CSAL.enviar()">📤 Enviar cuadro</button></div>
+      <span class="csal-hist">${k.ok?'Listo para enviar a Administración':esc(k.falta)}</span>`;
+}
 function colorLleno(p){ return p>=100 ? '#2E7D32' : p>=50 ? '#2E75B6' : '#F0A500'; }
 function nuevasDesdeHabituales(){
   const c = cur(); const ya = new Set(its(c).filter(i=>i.bloque==='mat').map(i=>norm(i.detalle)));
@@ -472,23 +497,52 @@ const api = {
     const hist = (c.estadoHist||[]).concat([f]);
     wMeta({estado:v, estadoPor:f, estadoHist:hist});
   },
+  enviar(){
+    const c=cur(); if(!c || !P.enviar(role())) return;
+    if (c.envio) { toast('Este cuadro ya fue enviado', true); return; }
+    const k=completo(c); if(!k.ok){ toast(k.falta, true); return; }
+    if (!confirm('¿Enviar el cuadro de salida del viaje '+st.viaje+' a Administración?\n\nQueda registrada la fecha y hora de envío (cuenta para el indicador 2).')) return;
+    const e = { u:user.name, k:user.key, f:ahora(), ts:firebase.database.ServerValue.TIMESTAMP };
+    escribir(db.ref(vpath()+'/envio').set(e).then(()=>toast('Cuadro enviado')));
+  },
+  anularEnvio(){
+    const c=cur(); if(!c || role()!=='master' || !c.envio) return;
+    if (!confirm('¿Anular el envío del cuadro? Se borran la fecha de envío y las correcciones registradas, y deberán enviarlo de nuevo.')) return;
+    const h = (c.envioHist||[]).concat([Object.assign({}, c.envio, {a:'Envío anulado', anuladoPor:user.name, fa:ahora(), n:correcciones(c).length})]);
+    escribir(db.ref(vpath()).update({envio:null, correcciones:null, envioHist:h}));
+  },
+  devolver(id){
+    const c=cur(); if(!c || !c.envio || !P.devolver(role())) return;
+    const it=(c.items||{})[id]; if(!it) return;
+    const n=correcciones(c).length;
+    pedirMotivo('Devolver para corregir', 'La línea “'+it.detalle+'” cuenta como corrección del cuadro ('+(n+1)+' en total). Los cambios de precio del proveedor no deben devolverse.', function(motivo){
+      const key=db.ref(vpath()+'/correcciones').push().key;
+      const corr={ item:id, detalle:it.detalle||'', motivo:motivo||'', u:user.name, k:user.key, f:ahora(), ts:firebase.database.ServerValue.TIMESTAMP };
+      const upd={}; upd['correcciones/'+key]=corr;
+      upd['items/'+id+'/hist']=(it.hist||[]).concat([firma('Devuelto para corregir'+(motivo?' · '+motivo:''))]);
+      escribir(db.ref(vpath()).update(upd));
+    });
+  },
   setResp(id){
     const us = (typeof AUTH!=='undefined'&&AUTH.users)?AUTH.users:{}; if(!us[id]) return;
     const c=cur(); const f=firma('Responsable: '+us[id].name);
     wMeta({resp:{id:id, name:us[id].name}, respHist:(c.respHist||[]).concat([f])});
   },
   nuevoViaje(){
-    const vs = viajesOrdenados(st.barco); const n = vs.length ? String(Number(vs[0])+1) : '';
+    const vs = viajesOrdenados(st.barco), fijo = viajeFijo(), esM = role()==='master';
+    if (!fijo && !esM) { alert('El Master todavía no define el viaje actual de '+BARCOS[st.barco]+' en el Panel de Indicadores.'); return; }
+    const n = fijo || (vs.length ? String(Number(vs[0])+1) : '');
     openM(`<h4>Nuevo cuadro de salida · ${BARCOS[st.barco]}</h4>
-      <div class="csal-grid"><div class="csal-row"><label>N.º de viaje</label><input id="csm-v" type="number" min="1" value="${n}"></div><div class="csal-row"><label>Fecha de salida</label><input id="csm-f" type="date"></div></div>
+      <div class="csal-grid"><div class="csal-row"><label>N.º de viaje</label><input id="csm-v" type="number" min="1" value="${n}" ${esM?'':'readonly title="Lo define el Master en el Panel de Indicadores"'}></div><div class="csal-row"><label>Fecha de salida</label><input id="csm-f" type="date"></div></div>
       <div class="csal-row"><label>Responsable</label><div class="csal-val">${esc(user.name)} <span class="csal-user">(${esc(user.key)})</span></div></div>
       ${(DATA.habituales[st.barco]||[]).length?`<div class="csal-row"><label><input type="checkbox" id="csm-r" checked> Cargar los ${(DATA.habituales[st.barco]||[]).length} rubros habituales de materiales y servicios (valor en 0)</label></div>`:''}
       <div class="csal-mact"><button class="csal-btn" onclick="CSAL.close()">Cancelar</button><button class="csal-btn pri" onclick="CSAL.crearViaje()">Crear</button></div>`);
-    document.getElementById('csm-v').focus();
+    document.getElementById(esM?'csm-v':'csm-f').focus();
   },
   crearViaje(){
     const v = document.getElementById('csm-v').value.trim();
     if (!/^\d+$/.test(v)) { alert('Escribe el número de viaje'); return; }
+    if (role()!=='master' && v !== viajeFijo()) { alert('Solo se puede crear el cuadro del viaje actual ('+(viajeFijo()||'sin definir')+').'); return; }
     if (viajesDe(st.barco)[v]) { alert('Ya existe el cuadro del viaje '+v); return; }
     const conRub = !!(document.getElementById('csm-r') && document.getElementById('csm-r').checked);
     const f = firma('Creado');

@@ -4100,7 +4100,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
   <div class="dates-bar">
     <div class="df">
       <label>N° Entrada / Viaje</label>
-      <input type="text" id="ckops-tripId" placeholder="74A" oninput="markTyping();saveTripInfo()">
+      <input type="text" id="ckops-tripId" placeholder="—" readonly title="El N.º de viaje lo define el Master en el Panel de Indicadores">
     </div>
     <div class="df">
       <label>📥 Fecha de arribo</label>
@@ -4187,7 +4187,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
 
   <div class="trip-bar">
     <div class="tf"><label>Embarcación</label><input type="text" id="ckadm-tripVessel" placeholder="María Fátima" oninput="saveTripInfo(true)"></div>
-    <div class="tf"><label>N° Viaje</label><input type="text" id="ckadm-tripId" placeholder="74A" oninput="saveTripInfo(true)"></div>
+    <div class="tf"><label>N° Viaje</label><input type="text" id="ckadm-tripId" placeholder="—" readonly title="El N.º de viaje lo define el Master en el Panel de Indicadores"></div>
     <div class="tf"><label>📍 ETA / Llegada</label><input type="date" id="ckadm-tripEta" oninput="onDateChange()"></div>
     <div class="tf"><label>⚓ Fecha zarpe</label><input type="date" id="ckadm-tripZarpe" oninput="onDateChange()"></div>
     <div class="tf"><label>TM descargadas</label><input type="text" id="ckadm-tripTm" placeholder="0 TM" oninput="saveTripInfo(true)"></div>
@@ -6552,6 +6552,54 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 .ind-err{font-size:12px;color:#C62828;min-height:16px;margin-bottom:4px}
 .ind-toast{font-family:Arial,sans-serif;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;z-index:9999}
 .ind-toast.err{background:#8B2E0A}
+.ind-vact{background:#EEF5FC}.ind-vnum{font-size:22px!important}
+.ind-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#1a1a18;margin-top:4px}
+#ind-print{display:none}
+@media print{body.ind-pdf .ind-toast{display:none!important}}
+@media print{
+  body.ind-pdf #screen-indicadores .ind-wrap>*:not(#ind-print){display:none!important}
+  body.ind-pdf #ind-print{display:block!important;font-family:Arial,sans-serif;color:#111}
+  body.ind-pdf #screen-indicadores.screen.active{background:#fff!important;min-height:0!important}
+  .ip-h{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1F4E79;padding-bottom:8px;margin-bottom:12px}
+  .ip-h h1{font-size:18px;color:#1F4E79;margin:0}.ip-h p{font-size:11px;color:#555;margin:3px 0 0}.ip-h img{height:48px}
+  .ip-res{display:flex;gap:28px;margin-bottom:12px}.ip-res span{display:block;font-size:9px;text-transform:uppercase;color:#666;font-weight:700}.ip-res b{font-size:20px;color:#1F4E79}
+  .ip-t{width:100%;border-collapse:collapse;font-size:11px}.ip-t th{text-align:left;background:#1F4E79;color:#fff;padding:5px 6px}
+  .ip-t td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top}.ip-t .r{text-align:right;white-space:nowrap}
+  .ip-g td{background:#EEF3F8;font-weight:700;color:#1F4E79;font-size:10px;text-transform:uppercase}
+  .ip-x{font-size:10px;color:#555;margin-top:2px}.ip-e{font-weight:700;white-space:nowrap}
+  tr.ok .ip-e{color:#2E7D32}tr.no .ip-e{color:#C62828}tr.pend .ip-e{color:#B26A00}
+  .ip-n{font-size:10px;color:#555;margin:8px 0 14px}
+  .ip-d{break-inside:avoid;margin-bottom:12px}.ip-d h3{font-size:12px;color:#1F4E79;margin:0 0 4px}
+  .ip-d .ind-t{width:100%;border-collapse:collapse;font-size:10px}.ip-d .ind-t th,.ip-d .ind-t td{border-bottom:1px solid #e3e3e3;padding:3px 5px;text-align:left}
+  .ip-d .ind-def{font-size:10px;color:#555;margin-bottom:4px}.ip-d .ind-sub{font-size:10px;font-weight:700;margin:6px 0 3px}
+  .ip-d .ind-chip{font-weight:700}.ip-f{font-size:9px;color:#888;margin-top:16px;border-top:1px solid #ddd;padding-top:6px}
+}
+.ind-vtabs{display:flex;gap:4px;background:#EEF3F8;border-radius:9px;padding:3px}
+.ind-vtab{border:none;background:transparent;padding:7px 12px;border-radius:7px;font-size:12px;font-weight:700;color:#5a6b7d;cursor:pointer}
+.ind-vtab.active{background:#1F4E79;color:#fff}
+.ind-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ind-cab b{font-size:15px;color:#1F4E79}.ind-cab span{font-size:12px;color:#5a6b7d}
+.ind-res{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end}
+.ind-res div{display:flex;flex-direction:column}
+.ind-res span{font-size:10px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px}
+.ind-res b{font-size:26px;font-weight:800}.ind-res b.ok{color:#2E7D32}.ind-res b.mal{color:#C62828}
+.ind-res p{flex-basis:100%;font-size:11px;color:#7A96B2}
+.ind-fila{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #f0f3f7}
+.ind-fila:first-of-type{border-top:none}
+.ind-fn{min-width:34px;height:34px;border-radius:9px;background:#EEF3F8;color:#1F4E79;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ind-fila.ok .ind-fn{background:#E8F5E9;color:#2E7D32}.ind-fila.mal .ind-fn{background:#FDECEA;color:#C62828}.ind-fila.med .ind-fn{background:#FFF3E0;color:#B26A00}
+.ind-fc{flex:1;min-width:0}
+.ind-ft{font-size:13px;font-weight:700;color:#1F4E79}.ind-ft small{font-weight:400;color:#7A96B2}
+.ind-fx{font-size:12px;color:#5a6b7d;margin-top:2px;line-height:1.4}
+.ind-fe{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ind-sn{display:flex;gap:4px}
+.ind-btn.si{background:#2E7D32;color:#fff;border-color:#2E7D32}.ind-btn.no{background:#C62828;color:#fff;border-color:#C62828}
+.ind-det{margin-top:8px;padding:10px;background:#F8FAFC;border-radius:8px;overflow-x:auto}
+.ind-chip.nd{background:#EEF3F8;color:#5a6b7d}
+.ind-modal.wide{max-width:640px;max-height:90vh;overflow-y:auto}
+.ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.ind-row select{border:1px solid #C8D6E5;border-radius:8px;padding:8px 10px;font-size:14px}
+@media(max-width:600px){.ind-fila{flex-wrap:wrap}.ind-fe{flex-direction:row;align-items:center;width:100%;justify-content:space-between;padding-left:46px}}
 @media(max-width:600px){.ind-wrap{padding:8px}.ind-pc{font-size:36px}.ind-header{padding:12px 14px}}
 </style>
 <div class="ind-wrap">
@@ -6560,17 +6608,16 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
     <button class="ind-back" onclick="goBackFromIndicadores()">← Volver</button>
   </div>
   <div class="ind-bar">
-    <div class="ind-df"><label>Buque</label><select id="ind-buque" onchange="IND.filtros()"><option value="">Ambos</option><option value="fatima">María Fátima</option><option value="gracia">María de Gracia</option></select></div>
-    <div class="ind-df"><label>Desde</label><input id="ind-desde" type="date" onchange="IND.filtros()"></div>
-    <div class="ind-df"><label>Hasta</label><input id="ind-hasta" type="date" onchange="IND.filtros()"></div>
-    <div class="ind-pers">
-      <button class="ind-btn" onclick="IND.periodo('mes')">Este mes</button>
-      <button class="ind-btn" onclick="IND.periodo('30')">Últimos 30 días</button>
-      <button class="ind-btn" onclick="IND.periodo('anio')">Este año</button>
-      <button class="ind-btn" onclick="IND.periodo('todo')">Todo</button>
+    <div class="ind-vtabs"><button class="ind-vtab active" data-b="fatima" onclick="IND.barco('fatima')">María Fátima</button><button class="ind-vtab" data-b="gracia" onclick="IND.barco('gracia')">María de Gracia</button></div>
+    <div class="ind-df"><label>Viaje</label><select id="ind-viaje" onchange="IND.viaje(this.value)"></select></div>
+    <button class="ind-btn" onclick="IND.otroViaje()">+ Otro viaje</button>
+    <div class="ind-pers" id="ind-cfgbtns" style="margin-left:auto">
+      <button class="ind-btn" onclick="IND.evaluador()">👤 Evaluador del 5</button>
+      <button class="ind-btn" onclick="IND.config()">⚙️ Metas y descuentos</button>
     </div>
   </div>
   <div id="ind-list"></div>
+  <div id="ind-print"></div>
 </div>
 <div class="ind-ovl" id="ind-ovl"><div class="ind-modal" id="ind-modal"></div></div>
 <script src="js/indicadores.js"></script>
