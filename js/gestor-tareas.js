@@ -784,8 +784,17 @@ const GT = (() => {
     const selB = document.getElementById('gt-carg-buque');
     selB.innerHTML = (r.buque === 'AMBOS'
       ? ['MF','MG'] : [r.buque]).map(b => `<option value="${b}">${BUQUES[b]}</option>`).join('');
+    selB.onchange = ponerViajeCarga;
+    ponerViajeCarga();
     renderCargarPreview();
     show('gt-carg-bg');
+  }
+  // Viaje actual del buque (lo define el Master en el Panel de Indicadores): conecta las tareas con el indicador 6
+  const viajeDe = b => (window.VIAJES && VIAJES.actual(b === 'MF' ? 'fatima' : 'gracia')) || '';
+  function ponerViajeCarga() {
+    const b = document.getElementById('gt-carg-buque').value, v = viajeDe(b);
+    document.getElementById('gt-carg-viaje').value = v;
+    document.getElementById('gt-carg-error').textContent = v ? '' : 'El Master aún no define el viaje actual de ' + BUQUES[b] + ' en el Panel de Indicadores.';
   }
   function closeCargar()    { hide('gt-carg-bg'); }
   function closeCargarBg(e) { if (e.target.id === 'gt-carg-bg') closeCargar(); }
@@ -812,7 +821,9 @@ const GT = (() => {
     errEl.textContent = '';
     if (!zarpe) { errEl.textContent = 'Seleccione la fecha de zarpe.'; return; }
     const buque = document.getElementById('gt-carg-buque').value;
-    const etiqueta = `${BUQUES[buque]} · zarpe ${zarpe}`;
+    const viaje = viajeDe(buque);
+    if (!viaje) { errEl.textContent = 'El Master aún no define el viaje actual de ' + BUQUES[buque] + ' en el Panel de Indicadores.'; return; }
+    const etiqueta = `${BUQUES[buque]} · viaje ${viaje} · zarpe ${zarpe}`;
     if (!confirm(`¿Cargar ${r.items.length} tarea(s) de "${r.nombre}"?\n\n${etiqueta}`)) return;
     r.items.forEach(it => {
       tasks.push({
@@ -828,6 +839,7 @@ const GT = (() => {
         rutina: r.id,
         buque: buque,
         zarpe: zarpe,
+        viaje: viaje,
       });
     });
     save(); closeCargar(); closeRutinas(); renderAll();

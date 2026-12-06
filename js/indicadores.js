@@ -188,13 +188,15 @@ function res4(v){
 /* 6 — tareas del Gestor del área Operativo, de este barco (o sin barco), que vencen durante el viaje */
 function res6(v){
   const t = v.trip || {}, C = cfg.i6, cod = CSAL_COD[st.barco];
-  if (!t.zarpe) return { est:'pend', txt:'Falta la fecha de zarpe en el Checklist para saber qué tareas son de este viaje' };
-  const ini = t.arribo ? sumaDias(t.arribo, -C.antes) : sumaDias(t.zarpe, -(C.antes + 7)), fin = t.zarpe, h = hoy();
+  const conViaje = tareas.some(x => x && x.viaje && clave(x.viaje) === v.key && (x.buque === cod || x.buque === 'AMBOS'));
+  if (!t.zarpe && !conViaje) return { est:'pend', txt:'Falta la fecha de zarpe en el Checklist para saber qué tareas son de este viaje' };
+  const ini = t.zarpe ? (t.arribo ? sumaDias(t.arribo, -C.antes) : sumaDias(t.zarpe, -(C.antes + 7))) : '9999', fin = t.zarpe || '0000', h = hoy();
   const ev = [], plazo = [];
   tareas.forEach(x => {
     if (!x || x.dept !== 'Operativo' || !x.vence) return;
     if (x.buque && x.buque !== cod && x.buque !== 'AMBOS') return;
-    const dentro = x.zarpe && x.buque ? x.zarpe === t.zarpe : (x.vence >= ini && x.vence <= fin);
+    const dentro = x.viaje ? (clave(x.viaje) === v.key && (x.buque === cod || x.buque === 'AMBOS'))
+                 : x.zarpe && x.buque ? x.zarpe === t.zarpe : (x.vence >= ini && x.vence <= fin);
     if (!dentro) return;
     let r;
     if (x.estado === 'COMPLETO') r = (x.comp && x.comp.ts) ? (isoTs(x.comp.ts) <= x.vence ? 'tiempo' : 'tarde') : 'tiempo';
@@ -202,7 +204,7 @@ function res6(v){
     if (r === 'plazo') plazo.push(x); else ev.push({ x:x, r:r });
   });
   const ok = ev.filter(e => e.r === 'tiempo').length, p = pc(ok, ev.length);
-  const det = '<div class="ind-def">Tareas del área Operativo con vencimiento entre el <b>'+fFecha(ini)+'</b> y el zarpe (<b>'+fFecha(fin)+'</b>), de este barco o sin barco asignado. Las cargadas desde una rutina cuentan por su fecha de zarpe. Meta del equipo <b>'+C.meta+' %</b>.</div>'+
+  const det = '<div class="ind-def">'+(t.zarpe ? 'Tareas del área Operativo con vencimiento entre el <b>'+fFecha(ini)+'</b> y el zarpe (<b>'+fFecha(fin)+'</b>), de este barco o sin barco asignado. ' : '')+'Las cargadas desde una rutina cuentan por su N.º de viaje (o por su fecha de zarpe si son anteriores).'+(t.zarpe ? '' : ' Este viaje aún no tiene fecha de zarpe: solo cuentan las tareas de rutina.')+' Meta del equipo <b>'+C.meta+' %</b>.</div>'+
     (ev.length ? '<table class="ind-t"><tr><th>Tarea</th><th>Responsable</th><th>Vence</th><th>Resultado</th></tr>'+
       ev.sort((a,b)=>(a.r==='tiempo')-(b.r==='tiempo') || String(a.x.vence).localeCompare(b.x.vence)).map(e => '<tr><td>'+esc(e.x.tarea||'')+'</td><td>'+esc(e.x.resp||'—')+'</td><td>'+fFecha(e.x.vence)+'</td><td><span class="ind-chip '+(e.r==='tiempo'?'ok':'mal')+'">'+({tiempo:'A tiempo',tarde:'Tarde',vencida:'Vencida'})[e.r]+'</span></td></tr>').join('')+'</table>' : '')+
     (plazo.length ? '<div class="ind-def" style="margin-top:8px">'+plazo.length+' tarea'+(plazo.length===1?'':'s')+' aún en plazo (no se evalúan todavía).</div>' : '');

@@ -3945,6 +3945,10 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
           <label>Fecha de zarpe</label>
           <input type="date" id="gt-carg-fecha" onchange="GT.renderCargarPreview()">
         </div>
+        <div class="gt-modal-row">
+          <label>Viaje</label>
+          <input type="text" id="gt-carg-viaje" readonly placeholder="Sin definir" title="Viaje actual del buque: lo define el Master en el Panel de Indicadores">
+        </div>
       </div>
 
       <div class="gt-modal-row" style="margin-top:12px">
@@ -6574,8 +6578,17 @@ const GT = (() => {
     const selB = document.getElementById('gt-carg-buque');
     selB.innerHTML = (r.buque === 'AMBOS'
       ? ['MF','MG'] : [r.buque]).map(b => `<option value="${b}">${BUQUES[b]}</option>`).join('');
+    selB.onchange = ponerViajeCarga;
+    ponerViajeCarga();
     renderCargarPreview();
     show('gt-carg-bg');
+  }
+  // Viaje actual del buque (lo define el Master en el Panel de Indicadores): conecta las tareas con el indicador 6
+  const viajeDe = b => (window.VIAJES && VIAJES.actual(b === 'MF' ? 'fatima' : 'gracia')) || '';
+  function ponerViajeCarga() {
+    const b = document.getElementById('gt-carg-buque').value, v = viajeDe(b);
+    document.getElementById('gt-carg-viaje').value = v;
+    document.getElementById('gt-carg-error').textContent = v ? '' : 'El Master aún no define el viaje actual de ' + BUQUES[b] + ' en el Panel de Indicadores.';
   }
   function closeCargar()    { hide('gt-carg-bg'); }
   function closeCargarBg(e) { if (e.target.id === 'gt-carg-bg') closeCargar(); }
@@ -6602,7 +6615,9 @@ const GT = (() => {
     errEl.textContent = '';
     if (!zarpe) { errEl.textContent = 'Seleccione la fecha de zarpe.'; return; }
     const buque = document.getElementById('gt-carg-buque').value;
-    const etiqueta = `${BUQUES[buque]} · zarpe ${zarpe}`;
+    const viaje = viajeDe(buque);
+    if (!viaje) { errEl.textContent = 'El Master aún no define el viaje actual de ' + BUQUES[buque] + ' en el Panel de Indicadores.'; return; }
+    const etiqueta = `${BUQUES[buque]} · viaje ${viaje} · zarpe ${zarpe}`;
     if (!confirm(`¿Cargar ${r.items.length} tarea(s) de "${r.nombre}"?\n\n${etiqueta}`)) return;
     r.items.forEach(it => {
       tasks.push({
@@ -6618,6 +6633,7 @@ const GT = (() => {
         rutina: r.id,
         buque: buque,
         zarpe: zarpe,
+        viaje: viaje,
       });
     });
     save(); closeCargar(); closeRutinas(); renderAll();
@@ -20876,13 +20892,15 @@ function res4(v){
 /* 6 — tareas del Gestor del área Operativo, de este barco (o sin barco), que vencen durante el viaje */
 function res6(v){
   const t = v.trip || {}, C = cfg.i6, cod = CSAL_COD[st.barco];
-  if (!t.zarpe) return { est:'pend', txt:'Falta la fecha de zarpe en el Checklist para saber qué tareas son de este viaje' };
-  const ini = t.arribo ? sumaDias(t.arribo, -C.antes) : sumaDias(t.zarpe, -(C.antes + 7)), fin = t.zarpe, h = hoy();
+  const conViaje = tareas.some(x => x && x.viaje && clave(x.viaje) === v.key && (x.buque === cod || x.buque === 'AMBOS'));
+  if (!t.zarpe && !conViaje) return { est:'pend', txt:'Falta la fecha de zarpe en el Checklist para saber qué tareas son de este viaje' };
+  const ini = t.zarpe ? (t.arribo ? sumaDias(t.arribo, -C.antes) : sumaDias(t.zarpe, -(C.antes + 7))) : '9999', fin = t.zarpe || '0000', h = hoy();
   const ev = [], plazo = [];
   tareas.forEach(x => {
     if (!x || x.dept !== 'Operativo' || !x.vence) return;
     if (x.buque && x.buque !== cod && x.buque !== 'AMBOS') return;
-    const dentro = x.zarpe && x.buque ? x.zarpe === t.zarpe : (x.vence >= ini && x.vence <= fin);
+    const dentro = x.viaje ? (clave(x.viaje) === v.key && (x.buque === cod || x.buque === 'AMBOS'))
+                 : x.zarpe && x.buque ? x.zarpe === t.zarpe : (x.vence >= ini && x.vence <= fin);
     if (!dentro) return;
     let r;
     if (x.estado === 'COMPLETO') r = (x.comp && x.comp.ts) ? (isoTs(x.comp.ts) <= x.vence ? 'tiempo' : 'tarde') : 'tiempo';
@@ -20890,7 +20908,7 @@ function res6(v){
     if (r === 'plazo') plazo.push(x); else ev.push({ x:x, r:r });
   });
   const ok = ev.filter(e => e.r === 'tiempo').length, p = pc(ok, ev.length);
-  const det = '<div class="ind-def">Tareas del área Operativo con vencimiento entre el <b>'+fFecha(ini)+'</b> y el zarpe (<b>'+fFecha(fin)+'</b>), de este barco o sin barco asignado. Las cargadas desde una rutina cuentan por su fecha de zarpe. Meta del equipo <b>'+C.meta+' %</b>.</div>'+
+  const det = '<div class="ind-def">'+(t.zarpe ? 'Tareas del área Operativo con vencimiento entre el <b>'+fFecha(ini)+'</b> y el zarpe (<b>'+fFecha(fin)+'</b>), de este barco o sin barco asignado. ' : '')+'Las cargadas desde una rutina cuentan por su N.º de viaje (o por su fecha de zarpe si son anteriores).'+(t.zarpe ? '' : ' Este viaje aún no tiene fecha de zarpe: solo cuentan las tareas de rutina.')+' Meta del equipo <b>'+C.meta+' %</b>.</div>'+
     (ev.length ? '<table class="ind-t"><tr><th>Tarea</th><th>Responsable</th><th>Vence</th><th>Resultado</th></tr>'+
       ev.sort((a,b)=>(a.r==='tiempo')-(b.r==='tiempo') || String(a.x.vence).localeCompare(b.x.vence)).map(e => '<tr><td>'+esc(e.x.tarea||'')+'</td><td>'+esc(e.x.resp||'—')+'</td><td>'+fFecha(e.x.vence)+'</td><td><span class="ind-chip '+(e.r==='tiempo'?'ok':'mal')+'">'+({tiempo:'A tiempo',tarde:'Tarde',vencida:'Vencida'})[e.r]+'</span></td></tr>').join('')+'</table>' : '')+
     (plazo.length ? '<div class="ind-def" style="margin-top:8px">'+plazo.length+' tarea'+(plazo.length===1?'':'s')+' aún en plazo (no se evalúan todavía).</div>' : '');
