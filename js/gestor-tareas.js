@@ -794,6 +794,8 @@ const GT = (() => {
   function ponerViajeCarga() {
     const b = document.getElementById('gt-carg-buque').value, v = viajeDe(b);
     document.getElementById('gt-carg-viaje').value = v;
+    const F = window.VIAJES && VIAJES.fechas(b === 'MF' ? 'fatima' : 'gracia');
+    if (F && F.zarpe) { document.getElementById('gt-carg-fecha').value = F.zarpe; renderCargarPreview(); }
     document.getElementById('gt-carg-error').textContent = v ? '' : 'El Master aún no define el viaje actual de ' + BUQUES[b] + ' en el Panel de Indicadores.';
   }
   function closeCargar()    { hide('gt-carg-bg'); }

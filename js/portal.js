@@ -266,6 +266,7 @@
     var d = {}, fns = [], on = false;
     return {
       actual: function(b){ return (d[b] && d[b].actual) ? String(d[b].actual) : ''; },
+      fechas: function(b){ var x = d[b] || {}; return x.actual ? { arribo:x.arribo||'', descarga:x.descarga||'', zarpe:x.zarpe||'' } : null; },
       datos: function(){ return d; },
       alCambiar: function(fn){ fns.push(fn); },
       iniciar: function(){

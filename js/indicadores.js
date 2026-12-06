@@ -116,7 +116,8 @@ function viajes(b){
     if ((c.ts||0) >= v.tsCorte) { v.tsCorte = c.ts||0; v.trip = c.trip || {}; v.ck = c.data || {}; }
   });
   const kAct = clave(cs._trip && cs._trip.id) || clave(fijo(b));
-  if (kAct) add(kAct, { trip:cs._trip || {}, ck:cs, actual:true });
+  const FF = window.VIAJES && VIAJES.fechas(b);
+  if (kAct) add(kAct, { trip:Object.assign({}, cs._trip || {}, FF && clave(fijo(b)) === kAct ? FF : {}), ck:cs, actual:true });
   const cv = csal[CSAL_COD[b]] || {};
   Object.keys(cv).forEach(n => { const v = add(clave(n)); if (v) v.cuadro = cv[n]; });
   Object.keys(marcas[b] || {}).forEach(k => add(k));
@@ -317,8 +318,8 @@ function render(){
   $('ind-cfgbtns').style.display = modo === 'master' ? '' : 'none';
   const v = viajeActual();
   const actualCard = modo === 'master' ? '<div class="ind-card ind-cab ind-vact"><span>Viaje actual de <b>'+BARCOS[st.barco]+'</b></span><b class="ind-vnum">'+(fijo(st.barco) ? esc(fijo(st.barco)) : '—')+'</b>'+
-    '<span><small>Se usa en el Checklist Operativo y Administrativo, el Cuadro de Salida y Mantenimientos. Solo tú lo cambias.</small></span>'+
-    '<button class="ind-btn pri" style="margin-left:auto" onclick="IND.nuevoViaje()">🚢 '+(fijo(st.barco) ? 'Iniciar viaje nuevo' : 'Definir viaje actual')+'</button></div>' : '';
+    '<span><small>'+(function(){ const F = (window.VIAJES && VIAJES.fechas(st.barco)) || {}; return fijo(st.barco) ? 'Arribo '+fFecha(F.arribo)+' · Descarga '+fFecha(F.descarga)+' · Zarpe '+fFecha(F.zarpe)+'<br>' : ''; })()+'Número y fechas se usan en los Checklists, el Cuadro de Salida, Mantenimientos y las rutinas. Solo tú los cambias.</small></span>'+
+    '<span style="margin-left:auto;display:flex;gap:6px">'+(fijo(st.barco) ? '<button class="ind-btn" onclick="IND.editarViaje()">✏️ Editar viaje</button>' : '')+'<button class="ind-btn pri" onclick="IND.nuevoViaje()">🚢 Viaje nuevo</button></span></div>' : '';
   if (!v) { list.innerHTML = actualCard + '<div class="ind-card"><div class="ind-empty">No hay viajes de '+BARCOS[st.barco]+'. Define el viaje actual arriba o usa “+ Otro viaje”.</div></div>'; return; }
   const t = v.trip || {};
   const cab = '<div class="ind-card ind-cab"><b>'+BARCOS[st.barco]+' · Viaje '+esc(v.key)+'</b>'+
@@ -348,51 +349,164 @@ function otroViaje(){
 /* ── viaje actual de cada barco (solo Master) ── */
 function nuevoViaje(){
   if (modo !== 'master') return;
-  const act = fijo(st.barco), sug = act && /^\d+$/.test(act) ? String(+act + 1) : '';
-  $('ind-modal').classList.remove('wide');
-  $('ind-modal').innerHTML = '<h4>🚢 '+(act ? 'Viaje nuevo' : 'Viaje actual')+' · '+BARCOS[st.barco]+'</h4>'+
-    (act ? '<div class="ind-def">Viaje actual: <b>'+esc(act)+'</b></div>' : '')+
-    '<div class="ind-row"><label>N.º de viaje</label><input id="ic-nv" type="number" inputmode="numeric" min="1" value="'+sug+'"></div>'+
-    '<label class="ind-chk"><input type="checkbox" id="ic-rs" checked> Guardar copia del Checklist Operativo del viaje anterior y reiniciarlo</label>'+
-    '<div class="ind-def" style="margin-top:6px">Desmárcalo solo para corregir el número sin reiniciar nada. Las fechas de arribo, descarga y zarpe las sigue llenando Operaciones.</div>'+
-    '<div class="ind-err" id="ic-err"></div>'+
-    '<div class="ind-mf"><button class="ind-btn" onclick="IND.cerrar()">Cancelar</button><button class="ind-btn pri" id="ic-nv-ok" onclick="IND.guardarViaje()">Guardar</button></div>';
+  const b = st.barco, cod = CSAL_COD[b], act = fijo(b), sug = act && /^\d+$/.test(act) ? String(+act + 1) : '';
+  $('ind-modal').classList.add('wide');
+  $('ind-modal').innerHTML = '<h4>🚢 Viaje nuevo · '+BARCOS[b]+'</h4>'+
+    (act ? '<div class="ind-def">Viaje actual: <b>'+esc(act)+'</b>. Al crear el nuevo, el actual pasa a “Viajes anteriores”.</div>' : '')+
+    '<div class="ind-grid"><div class="ind-row"><label>N.º de viaje</label><input id="nv-n" type="number" inputmode="numeric" min="1" value="'+sug+'"></div>'+
+    '<div class="ind-row"><label>Arribo / llegada</label><input id="nv-a" type="date"></div>'+
+    '<div class="ind-row"><label>Descarga</label><input id="nv-d" type="date"></div>'+
+    '<div class="ind-row"><label>Zarpe</label><input id="nv-z" type="date" onchange="IND.nvRut()"></div></div>'+
+    '<div class="ind-sub">Qué se deja listo</div>'+
+    '<label class="ind-chk"><input type="checkbox" id="nv-ck" checked> <span><b>Checklist Operativo</b>: guarda copia del viaje anterior y lo reinicia con el número y las fechas</span></label>'+
+    '<label class="ind-chk"><input type="checkbox" id="nv-ca" checked> <span><b>Checklist Administrativo</b>: lo reinicia con el número, la llegada y el zarpe</span></label>'+
+    '<label class="ind-chk"><input type="checkbox" id="nv-cs" checked> <span><b>Cuadro de Salida</b>: crea el cuadro del viaje con fecha de salida = zarpe y los rubros habituales</span></label>'+
+    '<label class="ind-chk"><input type="checkbox" id="nv-rt" checked onchange="IND.nvRut()"> <span><b>Tareas de las rutinas</b> del Gestor (vencen según el zarpe)</span></label>'+
+    '<div id="nv-ruts" class="ind-ruts"><div class="ind-def">Cargando rutinas…</div></div>'+
+    '<div class="ind-err" id="ic-err"></div><div id="nv-log" class="ind-log"></div>'+
+    '<div class="ind-mf"><button class="ind-btn" id="nv-cancel" onclick="IND.cerrar()">Cancelar</button><button class="ind-btn pri" id="nv-ok" onclick="IND.crearViaje()">Crear viaje</button></div>';
   $('ind-ovl').classList.add('show');
-  setTimeout(() => { const i = $('ic-nv'); if (i) i.focus(); }, 50);
+  st.ruts = null;
+  db.ref('atuntro_gestor/data/rutinas').once('value').then(s => {
+    st.ruts = lista(s.val()).filter(r => r && (r.buque === cod || r.buque === 'AMBOS'));
+    nvRut();
+  }).catch(() => { st.ruts = []; $('nv-ruts').innerHTML = '<div class="ind-def">No se pudieron leer las rutinas.</div>'; });
+  setTimeout(() => { const i = $('nv-n'); if (i) i.focus(); }, 50);
 }
-async function guardarViaje(){
-  const b = st.barco, n = String($('ic-nv').value).trim(), rs = $('ic-rs').checked, act = fijo(b);
-  if (!/^\d+$/.test(n) || +n < 1) { $('ic-err').textContent = 'Escribe el número de viaje.'; return; }
-  if (n === act && !rs) { cerrar(); return; }
-  const ya = viajes(b).some(v => v.key === n && !v.actual && v.ck);
-  if (ya && !confirm('El viaje '+n+' ya tiene una copia guardada del Checklist. ¿Seguir de todas formas?')) return;
+const lista = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === 'object' ? Object.keys(v).map(k => v[k]).filter(x => x != null) : []);
+function nvRut(){
+  const box = $('nv-ruts'); if (!box || !st.ruts) return;
+  const on = $('nv-rt').checked, z = $('nv-z').value;
+  if (!on) { box.innerHTML = ''; return; }
+  if (!st.ruts.length) { box.innerHTML = '<div class="ind-def">No hay rutinas para '+BARCOS[st.barco]+' en el Gestor.</div>'; return; }
+  const prev = {}; box.querySelectorAll('input[data-r]').forEach(i => prev[i.dataset.r] = i.checked);
+  box.innerHTML = st.ruts.map(r => '<label class="ind-chk ind-rut"><input type="checkbox" data-r="'+r.id+'"'+(prev[r.id] === false ? '' : ' checked')+'> <span><b>'+esc(r.nombre)+'</b> · '+lista(r.items).length+' tareas'+
+    (z ? '<small> · '+lista(r.items).map(it => esc(it.tarea)+' ('+fFecha(sumaDias(z, Number(it.offset)||0))+')').join(' · ')+'</small>' : '<small> · pon la fecha de zarpe para ver los vencimientos</small>')+'</span></label>').join('');
+}
+function logNv(t, ok){ const l = $('nv-log'); if (l) l.innerHTML += '<div class="'+(ok === false ? 'mal' : ok === null ? '' : 'ok')+'">'+(ok === false ? '✕ ' : ok === null ? '· ' : '✓ ')+t+'</div>'; }
+
+/* Reinicia el Checklist Operativo del barco (copia en "Viajes anteriores") con el viaje nuevo */
+async function ckOpsNuevo(b, n, F, act){
+  const snap = await db.ref('checklist_ops_v3/'+b).once('value'); const vs = snap.val() || {};
+  let hechos = 0, total = 0;
+  areasCk().forEach(a => { const ad = (vs.areas && vs.areas[a.id]) || {}, del = ad.deletedSteps || {};
+    a.sections.forEach(sx => sx.steps.forEach(x => { if (!del[x.id]) { total++; if ((ad.steps||{})[x.id] && ad.steps[x.id].done) hechos++; } }));
+    Object.keys(ad.customSteps || {}).forEach(id => { total++; if ((ad.steps||{})[id] && ad.steps[id].done) hechos++; }); });
+  const trip = Object.assign({}, vs._trip || {}); if (!trip.id && act) trip.id = act;
+  if (hechos > 0 || trip.id || trip.arribo || trip.zarpe)
+    await db.ref('checklist_ops_cortes/'+b).push({ f:hoy(), ts:Date.now(), u:user.key, n:user.name, trip:trip, hechos:hechos, total:total, data:vs });
+  if (vs.areas) Object.keys(vs.areas).forEach(aid => { const ad = vs.areas[aid]; ad.notes = ''; Object.keys(ad.steps || {}).forEach(sid => { delete ad.steps[sid].done; delete ad.steps[sid].hist; }); });
+  vs._trip = { id:n, arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe };
+  await db.ref('checklist_ops_v3/'+b).set(vs);
+}
+/* Reinicia el Checklist Administrativo (atuntro/<barco>/state): progreso, notas y datos del viaje */
+async function ckAdmNuevo(b, n, F){
+  const r = db.ref('atuntro/'+b+'/state'); const v = (await r.once('value')).val() || {};
+  Object.keys(v).forEach(k => { const pd = v[k]; if (pd && typeof pd === 'object' && pd.stepList) { lista(pd.stepList).forEach(s => { s.done = false; s.log = []; }); pd.notes = ''; pd.open = false; } });
+  v._trip = { vessel:BARCOS[b], id:n, eta:F.arribo, zarpe:F.zarpe, tm:'', obs:'' };
+  await r.set(v);
+}
+async function cuadroNuevo(b, n, F){
+  const cod = CSAL_COD[b], ruta = 'cuadro_salida_v1/viajes/'+cod+'/'+n;
+  if ((await db.ref(ruta).once('value')).exists()) return 'ya existía';
+  const hab = lista((await db.ref('cuadro_salida_v1/habituales/'+cod).once('value')).val());
+  const f = { a:'Creado (viaje nuevo desde el Panel)', u:user.name, k:user.key, f:ahora() }, base = Date.now(), items = {};
+  hab.forEach((h, ix) => { const id = 'i'+(base+ix).toString(36)+Math.random().toString(36).slice(2,6);
+    items[id] = { id:id, ts:base+ix, bloque:'mat', area:'', detalle:h.detalle||'', prov:h.prov||'', sub:0, iva:Number(h.iva)||0, obs:'', estado:'registrado', hist:[{ a:'Registrado (habitual)', u:user.name, k:user.key, f:ahora() }] }; });
+  await db.ref(ruta).set({ fecha:F.zarpe||'', estado:'abierto', creado:f, items:items });
+  return hab.length+' rubros habituales';
+}
+async function rutinasNuevo(b, n, F, ids){
+  const cod = CSAL_COD[b]; let cant = 0;
+  const res = await db.ref('atuntro_gestor/data').transaction(d => {
+    d = d || {}; const tasks = lista(d.tasks), ruts = lista(d.rutinas).filter(r => ids.indexOf(String(r.id)) > -1);
+    let next = Math.max(Number(d.nextId) || 0, tasks.reduce((m, x) => Math.max(m, Number(x && x.id) || 0), 0) + 1, 200);
+    const et = BARCOS[b]+' · viaje '+n+' · zarpe '+F.zarpe; cant = 0;
+    ruts.forEach(r => lista(r.items).forEach(it => { const f = sumaDias(F.zarpe, Number(it.offset)||0); cant++;
+      tasks.push({ id:next++, fecha:f, vence:f, tarea:it.tarea, dept:it.dept, resp:it.resp, estado:'PENDIENTE', obs:(it.obs ? it.obs+' — ' : '')+et, upd:hoy(), rutina:r.id, buque:cod, zarpe:F.zarpe, viaje:n }); }));
+    d.tasks = tasks; d.nextId = next; return d;
+  });
+  if (!res.committed) throw new Error('gestor');
+  return cant;
+}
+async function crearViaje(){
+  const b = st.barco, n = String($('nv-n').value).trim(), act = fijo(b);
+  const F = { arribo:$('nv-a').value, descarga:$('nv-d').value, zarpe:$('nv-z').value };
+  const op = { ck:$('nv-ck').checked, ca:$('nv-ca').checked, cs:$('nv-cs').checked, rt:$('nv-rt').checked };
+  const ids = op.rt ? Array.from(document.querySelectorAll('#nv-ruts input[data-r]:checked')).map(i => i.dataset.r) : [];
+  const e = t => { $('ic-err').textContent = t; };
+  if (!/^\d+$/.test(n) || +n < 1) return e('Escribe el número de viaje.');
+  if (n === act) return e('Ese ya es el viaje actual. Para cambiar sus fechas usa “✏️ Editar viaje”.');
+  if ((F.arribo && F.descarga && F.descarga < F.arribo) || (F.descarga && F.zarpe && F.zarpe < F.descarga) || (F.arribo && F.zarpe && F.zarpe < F.arribo)) return e('Revisa las fechas: deben ir en orden arribo → descarga → zarpe.');
+  if (ids.length && !F.zarpe) return e('Pon la fecha de zarpe para cargar las rutinas (sus tareas vencen según el zarpe).');
   if (act && /^\d+$/.test(act) && +n < +act && !confirm('El número '+n+' es menor que el viaje actual ('+act+'). ¿Seguro?')) return;
-  if (rs && !confirm('Se guardará el Checklist Operativo del viaje '+(act || 'actual')+' de '+BARCOS[b]+' en “Viajes anteriores” y se reiniciará para el viaje '+n+'. ¿Continuar?')) return;
-  $('ic-nv-ok').disabled = true;
-  const f = ahora(), TS = firebase.database.ServerValue.TIMESTAMP;
+  if (viajes(b).some(v => v.key === n && v.ck && !v.actual) && !confirm('El viaje '+n+' ya tiene una copia guardada del Checklist. ¿Seguir de todas formas?')) return;
+  e(''); $('nv-ok').disabled = true; $('nv-log').innerHTML = '';
+  const TS = firebase.database.ServerValue.TIMESTAMP, f = ahora();
   try {
-    if (rs) {
-      const snap = await db.ref('checklist_ops_v3/'+b).once('value'); const vs = snap.val() || {};
-      const A = areasCk(); let hechos = 0, total = 0, algo = false;
-      A.forEach(a => { const ad = (vs.areas && vs.areas[a.id]) || {}, del = ad.deletedSteps || {};
-        a.sections.forEach(sx => sx.steps.forEach(x => { if (!del[x.id]) { total++; if ((ad.steps||{})[x.id] && ad.steps[x.id].done) hechos++; } }));
-        Object.keys(ad.customSteps || {}).forEach(id => { total++; if ((ad.steps||{})[id] && ad.steps[id].done) hechos++; }); });
-      const trip = Object.assign({}, vs._trip || {}); if (!trip.id && act) trip.id = act;
-      algo = hechos > 0 || !!(trip.arribo || trip.descarga || trip.zarpe);
-      if (algo) await db.ref('checklist_ops_cortes/'+b).push({ f:hoy(), ts:Date.now(), u:user.key, n:user.name, trip:trip, hechos:hechos, total:total, data:vs });
-      if (vs.areas) Object.keys(vs.areas).forEach(aid => { const ad = vs.areas[aid]; ad.notes = ''; Object.keys(ad.steps || {}).forEach(sid => { delete ad.steps[sid].done; delete ad.steps[sid].hist; }); });
-      vs._trip = { id:n };
-      await db.ref('checklist_ops_v3/'+b).set(vs);
-    } else {
-      await db.ref('checklist_ops_v3/'+b+'/_trip/id').set(n);
+    const upd = { actual:n, arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe, u:user.name, f:f, ts:TS };
+    upd['hist/'+n] = { arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe, u:user.name, f:f, ts:TS };
+    if (op.ck) { await ckOpsNuevo(b, n, F, act); logNv('Checklist Operativo: copia guardada y reiniciado'); }
+    else { await db.ref('checklist_ops_v3/'+b+'/_trip').update({ id:n, arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe }); logNv('Checklist Operativo: solo número y fechas', null); }
+    await db.ref('viajes_v1/'+b).update(upd); logNv('Viaje actual: '+n);
+  } catch(x) { logNv('No se pudo crear el viaje (sin permiso o sin conexión). No se cambió nada más.', false); $('nv-ok').disabled = false; return; }
+  const paso = async (on, txt, fn) => { if (!on) return; try { const r = await fn(); logNv(txt+(r !== undefined && r !== '' ? ': '+r : '')); } catch(x) { logNv(txt+': no se pudo (sin permiso o sin conexión)', false); } };
+  await paso(op.ca, 'Checklist Administrativo reiniciado', () => ckAdmNuevo(b, n, F));
+  await paso(op.cs, 'Cuadro de Salida creado', () => cuadroNuevo(b, n, F));
+  await paso(ids.length > 0, 'Tareas de rutinas cargadas', async () => (await rutinasNuevo(b, n, F, ids))+' tareas');
+  st.viaje = n; toast('Viaje '+n+' de '+BARCOS[b]+' creado');
+  $('nv-ok').style.display = 'none'; $('nv-cancel').textContent = 'Cerrar';
+}
+
+/* Editar el viaje actual: número o fechas. Se actualiza en todos los módulos. */
+function editarViaje(){
+  const b = st.barco, act = fijo(b), F = (window.VIAJES && VIAJES.fechas(b)) || {};
+  if (modo !== 'master' || !act) return;
+  $('ind-modal').classList.remove('wide');
+  $('ind-modal').innerHTML = '<h4>✏️ Editar viaje '+esc(act)+' · '+BARCOS[b]+'</h4>'+
+    '<div class="ind-grid"><div class="ind-row"><label>N.º de viaje</label><input id="ev-n" type="number" inputmode="numeric" min="1" value="'+esc(act)+'"></div>'+
+    '<div class="ind-row"><label>Arribo / llegada</label><input id="ev-a" type="date" value="'+esc(F.arribo||'')+'"></div>'+
+    '<div class="ind-row"><label>Descarga</label><input id="ev-d" type="date" value="'+esc(F.descarga||'')+'"></div>'+
+    '<div class="ind-row"><label>Zarpe</label><input id="ev-z" type="date" value="'+esc(F.zarpe||'')+'"></div></div>'+
+    '<div class="ind-def">Se actualiza en los dos Checklists y en la fecha de salida del Cuadro de Salida (si no está cerrado). Si cambia el zarpe, las tareas de rutina pendientes de este viaje se mueven los mismos días. No reinicia nada.</div>'+
+    '<div class="ind-err" id="ic-err"></div>'+
+    '<div class="ind-mf"><button class="ind-btn" onclick="IND.cerrar()">Cancelar</button><button class="ind-btn pri" id="ev-ok" onclick="IND.guardarEdicion()">Guardar</button></div>';
+  $('ind-ovl').classList.add('show');
+}
+async function guardarEdicion(){
+  const b = st.barco, cod = CSAL_COD[b], act = fijo(b), F0 = (window.VIAJES && VIAJES.fechas(b)) || {};
+  const n = String($('ev-n').value).trim(), F = { arribo:$('ev-a').value, descarga:$('ev-d').value, zarpe:$('ev-z').value };
+  if (!/^\d+$/.test(n) || +n < 1) { $('ic-err').textContent = 'Escribe el número de viaje.'; return; }
+  if ((F.arribo && F.descarga && F.descarga < F.arribo) || (F.descarga && F.zarpe && F.zarpe < F.descarga) || (F.arribo && F.zarpe && F.zarpe < F.arribo)) { $('ic-err').textContent = 'Revisa las fechas: deben ir en orden arribo → descarga → zarpe.'; return; }
+  const csAct = 'cuadro_salida_v1/viajes/'+cod+'/'+act, csNew = 'cuadro_salida_v1/viajes/'+cod+'/'+n;
+  $('ev-ok').disabled = true;
+  try {
+    const TS = firebase.database.ServerValue.TIMESTAMP, f = ahora();
+    if (n !== act) {
+      const [a, nn] = await Promise.all([db.ref(csAct).once('value'), db.ref(csNew).once('value')]);
+      if (a.exists() && nn.exists()) { $('ic-err').textContent = 'Ya existe un cuadro de salida del viaje '+n+'. Revisa antes de cambiar el número.'; $('ev-ok').disabled = false; return; }
+      if (a.exists()) { await db.ref(csNew).set(a.val()); await db.ref(csAct).remove(); }
     }
-    const upd = { actual:n, u:user.name, f:f, ts:TS }; upd['hist/'+n] = { u:user.name, f:f, ts:TS, reinicio:rs };
+    await db.ref('checklist_ops_v3/'+b+'/_trip').update({ id:n, arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe });
+    try { await db.ref('atuntro/'+b+'/state/_trip').update({ id:n, eta:F.arribo, zarpe:F.zarpe }); } catch(x) {}
+    const c = await db.ref(csNew).once('value');
+    if (c.exists() && c.val().estado !== 'cerrado' && F.zarpe && c.val().fecha !== F.zarpe) await db.ref(csNew+'/fecha').set(F.zarpe);
+    const dz = (F0.zarpe && F.zarpe) ? difDias(F0.zarpe, F.zarpe) : 0;
+    if (dz || n !== act) await db.ref('atuntro_gestor/data').transaction(d => {
+      if (!d) return d; const tasks = lista(d.tasks);
+      tasks.forEach(t => { if (t && t.viaje && String(t.viaje) === act && t.buque === cod) {
+        t.viaje = n;
+        if (dz && t.estado !== 'COMPLETO') { if (t.vence) t.vence = sumaDias(t.vence, dz); if (t.fecha) t.fecha = sumaDias(t.fecha, dz); t.zarpe = F.zarpe; t.obs = String(t.obs||'').replace(/zarpe \d{4}-\d{2}-\d{2}/, 'zarpe '+F.zarpe); }
+        t.obs = String(t.obs||'').replace('viaje '+act, 'viaje '+n);
+      } });
+      d.tasks = tasks; return d;
+    });
+    const upd = { actual:n, arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe, u:user.name, f:f, ts:TS };
+    upd['hist/'+n] = { arribo:F.arribo, descarga:F.descarga, zarpe:F.zarpe, u:user.name, f:f, ts:TS, editado:true };
+    if (n !== act) upd['hist/'+act] = null;
     await db.ref('viajes_v1/'+b).update(upd);
-    st.viaje = n; cerrar(); toast('Viaje '+n+' de '+BARCOS[b]+(rs ? ' iniciado' : ' guardado'));
-  } catch(e) {
-    const bt = $('ic-nv-ok'); if (bt) bt.disabled = false;
-    $('ic-err').textContent = 'No se pudo completar (sin permiso o sin conexión). Revisa el Checklist antes de reintentar.';
-  }
+    st.viaje = n; cerrar(); toast('Viaje '+n+' actualizado'+(dz ? ' · tareas movidas '+(dz > 0 ? '+' : '')+dz+' d' : ''));
+  } catch(x) { $('ev-ok').disabled = false; $('ic-err').textContent = 'No se pudo completar (sin permiso o sin conexión).'; }
 }
 
 /* ── exportar el viaje a PDF (vista de impresión: Guardar como PDF) ── */
@@ -488,7 +602,7 @@ return {
   salir(){ cerrar(); },
   barco(b){ st.barco = b; st.viaje = ''; render(); },
   viaje(k){ st.viaje = k; render(); },
-  otroViaje: otroViaje, marcar: marcar, nuevoViaje: nuevoViaje, guardarViaje: guardarViaje, exportar: exportar, abrir(k){ st.abiertos[k] = !st.abiertos[k]; render(); },
+  otroViaje: otroViaje, marcar: marcar, nuevoViaje: nuevoViaje, crearViaje: crearViaje, nvRut: nvRut, editarViaje: editarViaje, guardarEdicion: guardarEdicion, exportar: exportar, abrir(k){ st.abiertos[k] = !st.abiertos[k]; render(); },
   config: config, guardarCfg: guardarCfg, evaluador: evaluador, guardarEv: guardarEv, cerrar: cerrar,
   /* Plazo vigente del Reporte (lo usa MANT para sus colores y su tabla) */
   plazoMant(){ return cfg.mantenimientos.plazo; }

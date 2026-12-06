@@ -4085,17 +4085,17 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
     </div>
     <div class="df">
       <label>📥 Fecha de arribo</label>
-      <input type="date" id="ckops-dateArribo" oninput="markTyping();saveTripInfo();refreshUrgency()">
+      <input type="date" id="ckops-dateArribo" readonly>
       <span class="ds-badge" id="ckops-dsA"></span>
     </div>
     <div class="df">
       <label>🐟 Fecha de descarga</label>
-      <input type="date" id="ckops-dateDescarga" oninput="markTyping();saveTripInfo();refreshUrgency()">
+      <input type="date" id="ckops-dateDescarga" readonly>
       <span class="ds-badge" id="ckops-dsD"></span>
     </div>
     <div class="df">
       <label>⚓ Fecha de zarpe</label>
-      <input type="date" id="ckops-dateZarpe" oninput="markTyping();saveTripInfo();refreshUrgency()">
+      <input type="date" id="ckops-dateZarpe" readonly>
       <span class="ds-badge" id="ckops-dsZ"></span>
     </div>
   </div>
@@ -4169,8 +4169,8 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
   <div class="trip-bar">
     <div class="tf"><label>Embarcación</label><input type="text" id="ckadm-tripVessel" placeholder="María Fátima" oninput="saveTripInfo(true)"></div>
     <div class="tf"><label>N° Viaje</label><input type="text" id="ckadm-tripId" placeholder="—" readonly title="El N.º de viaje lo define el Master en el Panel de Indicadores"></div>
-    <div class="tf"><label>📍 ETA / Llegada</label><input type="date" id="ckadm-tripEta" oninput="onDateChange()"></div>
-    <div class="tf"><label>⚓ Fecha zarpe</label><input type="date" id="ckadm-tripZarpe" oninput="onDateChange()"></div>
+    <div class="tf"><label>📍 ETA / Llegada</label><input type="date" id="ckadm-tripEta" readonly title="La define el Master en el Panel de Indicadores"></div>
+    <div class="tf"><label>⚓ Fecha zarpe</label><input type="date" id="ckadm-tripZarpe" readonly title="La define el Master en el Panel de Indicadores"></div>
     <div class="tf"><label>TM descargadas</label><input type="text" id="ckadm-tripTm" placeholder="0 TM" oninput="saveTripInfo(true)"></div>
     <div class="tf"><label>Observación</label><input type="text" id="ckadm-tripObs" placeholder="Notas..." style="min-width:150px" oninput="saveTripInfo(true)"></div>
   </div>
@@ -6534,7 +6534,10 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 .ind-toast{font-family:Arial,sans-serif;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;z-index:9999}
 .ind-toast.err{background:#8B2E0A}
 .ind-vact{background:#EEF5FC}.ind-vnum{font-size:22px!important}
-.ind-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#1a1a18;margin-top:4px}
+.ind-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#1a1a18;margin-top:6px}
+.ind-chk small{display:block;color:#7A96B2;font-size:11px;margin-top:2px}
+.ind-ruts{margin:2px 0 6px 26px}.ind-rut{font-size:12px}
+.ind-log{font-size:12px;margin:6px 0}.ind-log .ok{color:#2E7D32}.ind-log .mal{color:#C62828}
 #ind-print{display:none}
 @media print{body.ind-pdf .ind-toast{display:none!important}}
 @media print{

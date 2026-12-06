@@ -497,7 +497,7 @@ function daysLabel(dateStr){
   return'En '+d+' día'+(d>1?'s':'');
 }
 function refreshUrgency(){
-  const trip=vesselState()._trip||{};
+  const trip=tripActual();
   const pairs=[
     {inputId:'ckops-dateArribo',   dsId:'ckops-dsA',  dateKey:'arribo'},
     {inputId:'ckops-dateDescarga', dsId:'ckops-dsD',  dateKey:'descarga'},
@@ -731,7 +731,7 @@ function thrConfigHtml(aid){
 }
 function deadlineFor(aid){
   const area=AREAS.find(a=>a.id===aid);
-  const trip=vesselState()._trip||{};
+  const trip=tripActual();
   const dateMap={arribo:trip.arribo,descarga:trip.descarga,zarpe:trip.zarpe};
   const anchor=dateMap[area.dateKey];
   const lead=(thresholds[aid]&&thresholds[aid].leadDays)||0;
@@ -765,7 +765,7 @@ function updateProgress(){
   document.getElementById('ckops-progLabel').textContent='Progreso — '+area.title;
 }
 function renderAreaTabs(){
-  const trip=vesselState()._trip||{};
+  const trip=tripActual();
   const dateMap={arribo:trip.arribo,descarga:trip.descarga,zarpe:trip.zarpe};
   document.getElementById('ckops-areaTabs').innerHTML=AREAS.map(a=>{
     const c=areaCounts(a);
@@ -865,13 +865,16 @@ function render(){
 /* ══════════════════════════════════════════
    VIAJE
    ══════════════════════════════════════════ */
-function viajeFijo(){ return (window.VIAJES&&VIAJES.actual(currentVessel))||''; }   // N.º de viaje: lo pone el Master en el Panel de Indicadores
+function tripActual(){ const t=vesselState()._trip||{}; if(corteVista) return t; const ff=fechasFijas(); return ff?Object.assign({},t,ff,{id:viajeFijo()}):t; }
+function viajeFijo(){ return (window.VIAJES&&VIAJES.actual(currentVessel))||''; }   // N.º de viaje y fechas: los pone el Master en el Panel de Indicadores
+function fechasFijas(){ return (window.VIAJES&&VIAJES.fechas(currentVessel))||null; }
 function saveTripInfo(){
+  const ff=fechasFijas(), t0=vesselState()._trip||{};
   vesselState()._trip={
-    id:viajeFijo()||(vesselState()._trip||{}).id||'',
-    arribo:document.getElementById('ckops-dateArribo').value,
-    descarga:document.getElementById('ckops-dateDescarga').value,
-    zarpe:document.getElementById('ckops-dateZarpe').value,
+    id:viajeFijo()||t0.id||'',
+    arribo:ff?ff.arribo:(t0.arribo||''),
+    descarga:ff?ff.descarga:(t0.descarga||''),
+    zarpe:ff?ff.zarpe:(t0.zarpe||''),
   };
   persistDebounced();
 }
@@ -880,9 +883,10 @@ function loadTripInfo(){
   const ti=document.getElementById('ckops-tripId');
   ti.value=corteVista?(t.id||''):(viajeFijo()||t.id||'');
   ti.readOnly=true; ti.title='El N.º de viaje lo define el Master en el Panel de Indicadores';
-  document.getElementById('ckops-dateArribo').value=t.arribo||'';
-  document.getElementById('ckops-dateDescarga').value=t.descarga||'';
-  document.getElementById('ckops-dateZarpe').value=t.zarpe||'';
+  const ff=corteVista?null:fechasFijas(), src=ff||t;
+  [['ckops-dateArribo','arribo'],['ckops-dateDescarga','descarga'],['ckops-dateZarpe','zarpe']].forEach(([id,k])=>{
+    const e=document.getElementById(id); e.value=src[k]||''; e.readOnly=true; e.title='Las fechas del viaje las define el Master en el Panel de Indicadores';
+  });
 }
 
 /* ══════════════════════════════════════════
@@ -898,6 +902,7 @@ function switchVessel(v,btn){
 }
 function switchArea(aid){currentArea=aid;render();}
 function resetVessel(){
+  if(!activeUser||activeUser.role!=='master'){alert('El viaje nuevo lo crea el Master desde el Panel de Indicadores (botón 🚢 Viaje nuevo): ahí se guarda la copia y se reinicia el Checklist.');return;}
   if(corteVista){alert('Está viendo un viaje anterior. Vuelva al viaje actual para reiniciarlo.');return;}
   const nm=currentVessel==='fatima'?'María Fátima':'María de Gracia';
   if(!confirm('¿Reiniciar el viaje de '+nm+'?\n\nSe guardará una copia del viaje en "Viajes anteriores" y luego se borrarán checks, historial, notas y fechas.\nSe conservan textos editados, pasos agregados y responsables asignados.'))return;
@@ -1054,7 +1059,7 @@ function copyRespFromFatima(){
    ══════════════════════════════════════════ */
 function exportCumplimientoPDF(){
   const vname = currentVessel==='fatima' ? 'María Fátima' : 'María de Gracia';
-  const trip  = vesselState()._trip || {};
+  const trip  = corteVista ? (vesselState()._trip || {}) : tripActual();
   const hoy   = new Date();
   const p = n => String(n).padStart(2,'0');
   const fechaGen = p(hoy.getDate())+'/'+p(hoy.getMonth()+1)+'/'+hoy.getFullYear()+' '+p(hoy.getHours())+':'+p(hoy.getMinutes());
@@ -1240,6 +1245,6 @@ thresholds=loadThr();
            areas: function(){ return AREAS; } };   // estructura de etapas y puntos (la usa el Panel de Indicadores)
 
 /* Cuando el Master cambia el viaje actual en el Panel de Indicadores */
-if (window.VIAJES) VIAJES.alCambiar(function(){ try { if (!corteVista && state && state[currentVessel]) loadTripInfo(); } catch(e){} });
+if (window.VIAJES) VIAJES.alCambiar(function(){ try { if (!corteVista && state && state[currentVessel]) { loadTripInfo(); refreshUrgency(); renderAreaTabs(); } } catch(e){} });
 })();
 
