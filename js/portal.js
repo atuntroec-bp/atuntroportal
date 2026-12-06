@@ -276,6 +276,15 @@
     };
   })();
 
+  // ── 🚢 Viaje nuevo (pantalla inicial, solo Master): usa la ventana del Panel de Indicadores ──
+  function abrirViajeNuevo() {
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    var u = sess && AUTH.users[sess.id];
+    if (!u || u.role !== 'master' || !window.IND) return;
+    IND.init({ name: u.name, key: sess.id, role: u.role });
+    IND.nuevoViaje();
+  }
+
   // ── Evaluador del indicador 5 (lo designa el Master en el Panel de Indicadores) ──
   var IND_EV5 = '';
   var CARD_EV5 = { id:'evaluacion5', title:'Evaluación de desempeño', desc:'Marca si el equipo operativo cumplió el indicador 5 (desempeño personal) en cada viaje de cada barco.',
@@ -663,6 +672,8 @@
     if (avatar) avatar.textContent = initials;
     if (pillName) pillName.textContent = user.name;
     if (adminBtn) adminBtn.style.display = user.role === 'master' ? 'inline-flex' : 'none';
+    var vnBtn = document.getElementById('btn-viaje-nuevo');
+    if (vnBtn) vnBtn.style.display = user.role === 'master' ? 'inline-flex' : 'none';
     var ordenBtn = document.getElementById('btn-orden-portal');
     if (ordenBtn) ordenBtn.style.display = (user.role === 'master' || user.role === 'admin') ? 'inline-flex' : 'none';
   }

@@ -3306,6 +3306,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
           <div class="user-pill-avatar" id="user-avatar">?</div>
           <span class="user-pill-name" id="user-pill-name">—</span>
         </div>
+        <button class="btn-admin-users" id="btn-viaje-nuevo" onclick="abrirViajeNuevo()" style="display:none" title="Crear el viaje nuevo de un barco: número, fechas, Checklists, Cuadro de Salida y rutinas">🚢 Viaje nuevo</button>
         <button class="btn-admin-users" id="btn-accesos" onclick="ACC.abrir()" style="display:none" title="Quién entró al portal y qué revisó">🕒 Accesos</button>
         <button class="btn-admin-users" id="btn-orden-portal" onclick="PORD.abrir()" style="display:none" title="Ordenar secciones y tarjetas del portal">↕ Ordenar</button>
         <button class="btn-admin-users" id="btn-admin-users" onclick="openAdminPanel()" style="display:none" title="Gestionar usuarios">👥 Usuarios</button>
@@ -6523,6 +6524,7 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 .ind-prox{opacity:.75}
 .ind-ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center;padding:14px}
 .ind-ovl.show{display:flex}
+.ind-ovl{font-family:Arial,sans-serif;color:#1a1a18}.ind-ovl input,.ind-ovl select,.ind-ovl button{font-family:inherit}
 .ind-modal{background:#fff;border-radius:14px;padding:18px 20px;width:100%;max-width:440px;color:#1a1a18}
 .ind-modal h4{font-size:15px;color:#1F4E79;margin-bottom:12px}
 .ind-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}

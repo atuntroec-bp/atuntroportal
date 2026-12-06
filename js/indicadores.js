@@ -319,8 +319,8 @@ function render(){
   const v = viajeActual();
   const actualCard = modo === 'master' ? '<div class="ind-card ind-cab ind-vact"><span>Viaje actual de <b>'+BARCOS[st.barco]+'</b></span><b class="ind-vnum">'+(fijo(st.barco) ? esc(fijo(st.barco)) : '—')+'</b>'+
     '<span><small>'+(function(){ const F = (window.VIAJES && VIAJES.fechas(st.barco)) || {}; return fijo(st.barco) ? 'Arribo '+fFecha(F.arribo)+' · Descarga '+fFecha(F.descarga)+' · Zarpe '+fFecha(F.zarpe)+'<br>' : ''; })()+'Número y fechas se usan en los Checklists, el Cuadro de Salida, Mantenimientos y las rutinas. Solo tú los cambias.</small></span>'+
-    '<span style="margin-left:auto;display:flex;gap:6px">'+(fijo(st.barco) ? '<button class="ind-btn" onclick="IND.editarViaje()">✏️ Editar viaje</button>' : '')+'<button class="ind-btn pri" onclick="IND.nuevoViaje()">🚢 Viaje nuevo</button></span></div>' : '';
-  if (!v) { list.innerHTML = actualCard + '<div class="ind-card"><div class="ind-empty">No hay viajes de '+BARCOS[st.barco]+'. Define el viaje actual arriba o usa “+ Otro viaje”.</div></div>'; return; }
+    '<span style="margin-left:auto;display:flex;gap:6px">'+(fijo(st.barco) ? '<button class="ind-btn" onclick="IND.editarViaje()">✏️ Editar viaje</button>' : '<small>Créalo con 🚢 Viaje nuevo en la pantalla inicial</small>')+'</span></div>' : '';
+  if (!v) { list.innerHTML = actualCard + '<div class="ind-card"><div class="ind-empty">No hay viajes de '+BARCOS[st.barco]+'. Créalo con 🚢 Viaje nuevo en la pantalla inicial o usa “+ Otro viaje”.</div></div>'; return; }
   const t = v.trip || {};
   const cab = '<div class="ind-card ind-cab"><b>'+BARCOS[st.barco]+' · Viaje '+esc(v.key)+'</b>'+
     '<span>Arribo '+fFecha(t.arribo)+' · Descarga '+fFecha(t.descarga)+' · Zarpe '+fFecha(t.zarpe)+'</span>'+
@@ -347,11 +347,13 @@ function otroViaje(){
 }
 
 /* ── viaje actual de cada barco (solo Master) ── */
-function nuevoViaje(){
+function nuevoViaje(bq){
   if (modo !== 'master') return;
+  if (bq) { st.barco = bq; st.viaje = ''; }
   const b = st.barco, cod = CSAL_COD[b], act = fijo(b), sug = act && /^\d+$/.test(act) ? String(+act + 1) : '';
   $('ind-modal').classList.add('wide');
-  $('ind-modal').innerHTML = '<h4>🚢 Viaje nuevo · '+BARCOS[b]+'</h4>'+
+  $('ind-modal').innerHTML = '<h4>🚢 Viaje nuevo</h4>'+
+    '<div class="ind-vtabs" style="display:inline-flex;margin-bottom:10px">'+Object.keys(BARCOS).map(k => '<button class="ind-vtab'+(k===b?' active':'')+'" onclick="IND.nuevoViaje(\''+k+'\')">'+BARCOS[k]+'</button>').join('')+'</div>'+
     (act ? '<div class="ind-def">Viaje actual: <b>'+esc(act)+'</b>. Al crear el nuevo, el actual pasa a “Viajes anteriores”.</div>' : '')+
     '<div class="ind-grid"><div class="ind-row"><label>N.º de viaje</label><input id="nv-n" type="number" inputmode="numeric" min="1" value="'+sug+'"></div>'+
     '<div class="ind-row"><label>Arribo / llegada</label><input id="nv-a" type="date"></div>'+
@@ -589,7 +591,7 @@ return {
     const nuevo = (u.role === 'master') ? 'master' : 'ev5';
     if (!inited || nuevo !== modo) {
       modo = nuevo;
-      if (!inited) $('ind-ovl').addEventListener('click', e => { if (e.target.id === 'ind-ovl') cerrar(); });
+      if (!inited) { const o = $('ind-ovl'); document.body.appendChild(o); o.addEventListener('click', e => { if (e.target.id === 'ind-ovl') cerrar(); }); }   // en el body: también se abre desde la pantalla inicial
       if (db) { subs.forEach(r => { try { db.ref(r).off(); } catch(e){} }); subs = []; }
       inited = true;
       const h = $('screen-indicadores').querySelector('.ind-header p');
