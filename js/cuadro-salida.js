@@ -19,6 +19,7 @@ const P = {
   registrar:  r => ['operaciones','operaciones_master','master'].includes(r),
   aprobar:    r => ['admin','master'].includes(r),
   catalogo:   r => ['admin','master'].includes(r),
+  provNuevo:  r => ['operaciones','operaciones_master','admin','master'].includes(r), // Operaciones crea; queda pendiente de revisión
   crearViaje: r => ['operaciones','operaciones_master','admin','master'].includes(r),
   estado:     r => r === 'master',
   contrato:   r => ['admin','master'].includes(r),
@@ -49,6 +50,8 @@ function quien(x){ return x ? esc(x.u || x.name) + (x.k || x.id ? ' <span class=
 function quienTxt(x){ return x ? (x.u || x.name) + (x.k || x.id ? ' (' + (x.k || x.id) + ')' : '') : '—'; }
 
 const provs = () => Object.keys(DATA.proveedores||{}).map(id => Object.assign({id:id}, DATA.proveedores[id]));
+const provPend = () => provs().filter(p=>p.pend);
+const tabProv = () => ['prov','Proveedores', provs().length + (P.catalogo(role()) && provPend().length ? ' · '+provPend().length+' por revisar' : '')];
 const prov = id => (DATA.proveedores && DATA.proveedores[id]) ? Object.assign({id:id}, DATA.proveedores[id]) : {id:'', nombre:'—', rf:0, ri:0};
 const viajesDe = b => (DATA.viajes && DATA.viajes[b]) || {};
 const cur = () => st.viaje ? viajesDe(st.barco)[st.viaje] : null;
@@ -173,7 +176,7 @@ function render(){
   if (!c) {
     bar.style.display = 'none';
     if (st.tab!=='prov') st.tab='resumen';
-    tabsEl.innerHTML = [['resumen','Viajes'],['prov','Proveedores',provs().length]].map(t=>`<button class="csal-tab ${st.tab===t[0]?'active':''}" onclick="CSAL.tab('${t[0]}')">${t[1]}${t[2]!=null?`<span class="n">${t[2]}</span>`:''}</button>`).join('');
+    tabsEl.innerHTML = [['resumen','Viajes'],tabProv()].map(t=>`<button class="csal-tab ${st.tab===t[0]?'active':''}" onclick="CSAL.tab('${t[0]}')">${t[1]}${t[2]!=null?`<span class="n">${t[2]}</span>`:''}</button>`).join('');
     if (st.tab==='prov') { body.innerHTML = vProv(); return; }
     body.innerHTML = `<div class="csal-card"><div class="csal-empty" style="padding:40px 20px">
       <div style="font-size:30px">🧾</div><b style="color:#1F4E79;font-size:15px">No hay cuadros de salida de ${BARCOS[st.barco]}</b>
@@ -187,7 +190,7 @@ function render(){
   const L = its(c);
   const cnt = b => L.filter(i=>i.bloque===b).length;
   const pend = L.filter(i=>i.estado==='registrado').length;
-  const tabs = [['resumen','Resumen'],['trab','Trabajos',cnt('trab')],['rep','Repuestos',cnt('rep')],['mat','Materiales y servicios',cnt('mat')+((DATA.habituales[st.barco]||[]).length?' · '+llenado(c).pct+'%':'')],['aprob','Aprobación',pend],['prov','Proveedores',provs().length]];
+  const tabs = [['resumen','Resumen'],['trab','Trabajos',cnt('trab')],['rep','Repuestos',cnt('rep')],['mat','Materiales y servicios',cnt('mat')+((DATA.habituales[st.barco]||[]).length?' · '+llenado(c).pct+'%':'')],['aprob','Aprobación',pend],tabProv()];
   tabsEl.innerHTML = tabs.map(t=>`<button class="csal-tab ${st.tab===t[0]?'active':''}" onclick="CSAL.tab('${t[0]}')">${t[1]}${t[2]!=null?`<span class="n">${t[2]}</span>`:''}</button>`).join('');
   body.innerHTML = (cerrado()?`<div class="csal-lock">🔒 Cuadro cerrado${c.estadoPor?' por '+quien(c.estadoPor)+' · '+esc(c.estadoPor.f):''}. ${role()==='master'?'Como Master puedes seguir editando o reabrirlo.':'Solo el Master puede reabrirlo.'}</div>`:'') +
     ({resumen:vResumen, trab:()=>vBloque('trab'), rep:()=>vBloque('rep'), mat:()=>vBloque('mat'), aprob:vAprob, prov:vProv})[st.tab]();
@@ -257,7 +260,7 @@ function vBloque(b){
         <div class="csal-fill big"><i style="width:${ll.pct}%;background:${col}"></i></div>
         ${ll.pend.length?`<label class="csal-note csal-chkl" style="margin-top:8px"><input type="checkbox" ${st.soloPend?'checked':''} onchange="CSAL.soloPend(this.checked)"> Ver solo los ${ll.pend.length} pendientes (sin valor)</label>`:'<div class="csal-note" style="margin-top:6px">✓ Todos los rubros habituales tienen valor</div>'}</div>`;
     }
-    const Lv = st.soloPend ? L.filter(i=>!(Number(i.sub)>0) && i.estado!=='rechazado') : L;
+    const Lv = st.soloPend ? L.filter(i=>!(Number(i.sub)>0) && !i.na && i.estado!=='rechazado') : L;
     return h + tablaGrupo('Materiales, avituallamiento y servicios', Lv, b, 'mat');
   }
   const grupos = {}; L.forEach(i=>{(grupos[i.area]=grupos[i.area]||[]).push(i);});
@@ -291,9 +294,9 @@ function tablaGrupo(titulo, L, b, key, ix){
     const histTxt = (i.hist||[]).map(x=>x.a+' · '+quienTxt(x)+' · '+x.f).join('\n');
     const cts = b==='trab' ? contratosDe(i.id) : [];
     const ctHtml = cts.map(x=>`<a class="csal-ct ct-${x.e.k}" href="#" onclick="CSAL.ctVer('${x.tk}');return false" title="Abrir contrato">📄 ${esc(x.numero)} · ${esc(x.e.l)}</a>`).join('');
-    h+=`<tr data-id="${esc(i.id)}"${b==='mat'&&!(Number(i.sub)>0)&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${(()=>{ const nd=correcciones(cur()).filter(x=>x.item===i.id).length; return nd?`<div class="csal-hist" style="color:#B03A1E">↩ devuelta ${nd} ${nd>1?'veces':'vez'} para corregir</div>`:''; })()}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${canEdit?`<input class="csal-subin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${Number(i.sub)>0?Number(i.sub):''}" placeholder="0.00" title="Escribe el subtotal y pulsa Enter" onkeydown="CSAL.subTecla(event,this)" onchange="CSAL.subDirecto('${i.id}',this)">`:$(r.sub)}</td><td class="r csal-c-iva">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r csal-c-tot"><b>${$(r.total)}</b></td><td class="r csal-hide-m csal-c-pag">${$(r.pagar)}</td>
+    h+=`<tr data-id="${esc(i.id)}"${b==='mat'&&!(Number(i.sub)>0)&&!i.na&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${(()=>{ const nd=correcciones(cur()).filter(x=>x.item===i.id).length; return nd?`<div class="csal-hist" style="color:#B03A1E">↩ devuelta ${nd} ${nd>1?'veces':'vez'} para corregir</div>`:''; })()}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${i.na?`<span class="csal-na" title="Marcado como no aplica en este viaje">No aplica</span>`:canEdit?`<input class="csal-subin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${Number(i.sub)>0?Number(i.sub):''}" placeholder="0.00" title="Escribe el subtotal y pulsa Enter" onkeydown="CSAL.subTecla(event,this)" onchange="CSAL.subDirecto('${i.id}',this)">`:$(r.sub)}</td><td class="r csal-c-iva">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r csal-c-tot"><b>${$(r.total)}</b></td><td class="r csal-hide-m csal-c-pag">${$(r.pagar)}</td>
       <td><span class="csal-st st-${esc(i.estado)}" title="${esc(histTxt)}">${ESTADOS[i.estado]||esc(i.estado)}</span></td><td class="csal-hide-m" style="font-size:11px;color:#777">${esc(i.obs)}</td>
-      <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${cur().envio&&P.devolver(role())&&i.estado!=='rechazado'?`<button class="csal-btn warn" title="Devolver la línea para que la corrijan (cuenta para el indicador 2)" onclick="CSAL.devolver('${i.id}')">↩ Corregir</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
+      <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${cur().envio&&P.devolver(role())&&i.estado!=='rechazado'?`<button class="csal-btn warn" title="Devolver la línea para que la corrijan (cuenta para el indicador 2)" onclick="CSAL.devolver('${i.id}')">↩ Corregir</button>`:''}${canEdit&&b==='mat'&&i.na?`<button class="csal-btn" title="Volver a pedir valor para este rubro" onclick="CSAL.noAplica('${i.id}',false)">↺ Aplica</button>`:''}${canEdit&&b==='mat'&&!i.na&&!(Number(i.sub)>0)?`<button class="csal-btn" title="Este rubro no se usa en este viaje" onclick="CSAL.noAplica('${i.id}',true)">No aplica</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
   return h + `</table></div></div>`;
 }
 
@@ -318,19 +321,25 @@ function vAprob(){
 function vProv(){
   const q = norm(st.filtroProv);
   const lista = provs().filter(p=>!q || norm(p.nombre+' '+(p.ruc||'')+' '+(p.area||'')).indexOf(q)>-1).sort((a,b)=>String(a.nombre).localeCompare(b.nombre));
-  const can = P.catalogo(role());
+  const can = P.catalogo(role()), canNew = P.provNuevo(role());
   const canAdd = P.registrar(role()) && editable();
+  const nPend = provPend().length;
+  if (st.provVista==='pend' && !nPend) st.provVista = 'todos';
+  const lista2 = st.provVista==='pend' ? lista.filter(p=>p.pend) : lista;
   let h = '';
   if (!provs().length) {
     return `<div class="csal-card"><div class="csal-empty" style="padding:34px 20px"><b style="color:#1F4E79">El catálogo de proveedores está vacío</b>
       <p style="margin:8px 0 14px">${can?'Importa el catálogo inicial (archivo <code>catalogo_cuadro_salida.json</code>) o crea los proveedores uno por uno.':'Pide a Administración o al Master que cargue el catálogo.'}</p>
       ${can?`<button class="csal-btn pri" onclick="document.getElementById('csal-imp').click()">⬆ Importar catálogo</button> <button class="csal-btn" onclick="CSAL.editProv(null)">+ Nuevo proveedor</button>`:''}</div></div>`;
   }
-  h += `<div class="csal-tool"><input class="csal-search" placeholder="Buscar proveedor, RUC o área…" value="${esc(st.filtroProv)}" oninput="CSAL.filtrar(this.value)"><span class="csal-tool-r">${can?`<button class="csal-btn" onclick="document.getElementById('csal-imp').click()">⬆ Importar</button><button class="csal-btn pri" onclick="CSAL.editProv(null)">+ Nuevo proveedor</button>`:''}</span></div>`;
+  h += `<div class="csal-tool"><input class="csal-search" placeholder="Buscar proveedor, RUC o área…" value="${esc(st.filtroProv)}" oninput="CSAL.filtrar(this.value)"><span class="csal-tool-r">${can?`<button class="csal-btn" onclick="document.getElementById('csal-imp').click()">⬆ Importar</button>`:''}${canNew?`<button class="csal-btn pri" onclick="CSAL.editProv(null)">+ Nuevo proveedor</button>`:''}</span></div>`;
+  if (can && nPend) h += `<div class="csal-subtabs"><button class="csal-btn ${st.provVista!=='pend'?'pri':''}" onclick="CSAL.provVista('todos')">Todos (${provs().length})</button><button class="csal-btn ${st.provVista==='pend'?'pri':''}" onclick="CSAL.provVista('pend')">⏳ Pendientes de revisión (${nPend})</button></div>`;
+  if (!can && canNew) h += `<div class="csal-note" style="margin:-4px 0 8px">Si el proveedor no está en la lista, créalo con “+ Nuevo proveedor”. Podrás usarlo enseguida; Administración revisará sus datos y retenciones.</div>`;
   h += `<div class="csal-card"><div class="csal-scroll"><table class="csal-t"><tr><th>Proveedor</th><th>RUC</th><th>Área</th><th class="csal-hide-m">Categoría</th><th class="r">Ret. fuente</th><th class="r">Ret. IVA</th><th></th></tr>`;
-  lista.forEach(p=>{
+  if (!lista2.length) h += `<tr><td colspan="7" class="csal-empty">Ningún proveedor coincide.</td></tr>`;
+  lista2.forEach(p=>{
     const bq = p.cat==='TRABAJO' ? 'trab' : (['MATERIALES','CONSUMIBLE','SERVICIO'].indexOf(p.cat)>-1 ? 'mat' : 'trab');
-    h+=`<tr><td>${esc(p.nombre)}</td><td style="font-size:11px">${esc(p.ruc)||'<span class="csal-note">—</span>'}</td><td style="font-size:11px">${esc(p.area)||'—'}</td><td class="csal-hide-m" style="font-size:11px">${esc(p.cat)||'—'}</td><td class="r">${pct(p.rf)}</td><td class="r">${pct(p.ri)}</td><td><div class="csal-acts">${canAdd&&cur()?`<button class="csal-btn pri" onclick="CSAL.multi({prov:'${p.id}',bloque:'${bq}'})">+ Ítems</button>`:''}${can?`<button class="csal-btn" onclick="CSAL.editProv('${p.id}')">Editar</button>`:''}</div></td></tr>`; });
+    h+=`<tr><td>${esc(p.nombre)}${p.pend?`<div><span class="csal-pend" title="Creado por Operaciones; falta que Administración revise RUC y retenciones">⏳ Por revisar</span>${p.creado?` <span class="csal-hist">${quien(p.creado)} · ${esc(p.creado.f||'')}</span>`:''}</div>`:''}</td><td style="font-size:11px">${esc(p.ruc)||'<span class="csal-note">—</span>'}</td><td style="font-size:11px">${esc(p.area)||'—'}</td><td class="csal-hide-m" style="font-size:11px">${esc(p.cat)||'—'}</td><td class="r">${pct(p.rf)}</td><td class="r">${pct(p.ri)}</td><td><div class="csal-acts">${canAdd&&cur()?`<button class="csal-btn pri" onclick="CSAL.multi({prov:'${p.id}',bloque:'${bq}'})">+ Ítems</button>`:''}${can&&p.pend?`<button class="csal-btn ok" title="Datos y retenciones revisados" onclick="CSAL.provRevisado('${p.id}')">✓ Revisado</button>`:''}${can?`<button class="csal-btn" onclick="CSAL.editProv('${p.id}')">Editar</button>`:''}</div></td></tr>`; });
   return h+`</table></div></div>`;
 }
 
@@ -339,7 +348,7 @@ function ovl(){ return document.getElementById('csal-ovl'); }
 function modal(){ return document.getElementById('csal-modal'); }
 function modalAbierto(){ const o=ovl(); return !!o && o.classList.contains('show'); }
 function openM(html, wide){ const m=modal(); m.innerHTML = html; m.classList.toggle('wide', !!wide); ovl().classList.add('show'); }
-function closeM(){ const o=ovl(); if(o) o.classList.remove('show'); M=null; H=null; if (pendingRender) render(); }
+function closeM(){ const o=ovl(); if(o) o.classList.remove('show'); M=null; H=null; st.mBack=null; if (pendingRender) render(); }
 function hasFocusInside(){
   const a=document.activeElement; if(!a) return false;
   if (['INPUT','TEXTAREA','SELECT'].indexOf(a.tagName)<0) return false;
@@ -385,6 +394,7 @@ function mRender(){
         ${M.fixProv?`<select onchange="CSAL.mSet('prov',this.value)"><option value="">— Elegir —</option>${provOptions(M.prov)}</select>`:'<div class="csal-note" style="padding:8px 0">Elige el proveedor en cada línea</div>'}</div>
     </div>
     ${provs().length?'':'<div class="csal-lock">El catálogo de proveedores está vacío. Pide a Administración o al Master que lo cargue en la pestaña Proveedores.</div>'}
+    ${P.provNuevo(role())?`<div class="csal-note" style="margin:-4px 0 8px">¿No está el proveedor? <a href="#" onclick="CSAL.provDesdeMulti();return false">+ Crear proveedor nuevo</a> sin perder estas líneas.</div>`:''}
     <div class="csal-note" style="margin-bottom:6px">Consejo: puedes copiar filas desde Excel (detalle y valor) y pegarlas en la primera casilla de detalle.</div>
     <div class="csal-scroll"><table class="csal-t csal-mt"><tr><th>#</th><th>${M.bloque==='rep'?'Repuesto':'Detalle'}</th>${colArea?'<th>Área</th>':''}${colProv?'<th>Proveedor</th>':''}<th class="r">Subtotal</th><th>IVA</th><th class="r">A pagar</th><th></th></tr>
     ${M.rows.map((r,i)=>`<tr>
@@ -432,7 +442,7 @@ function llenado(c){ // % de rubros habituales del barco que ya tienen valor en 
   const mat = its(c).filter(i=>i.bloque==='mat' && i.estado!=='rechazado');
   const pend = [];
   let llenos = 0;
-  lista.forEach(r=>{ const k=norm(r.detalle); if (mat.some(i=>norm(i.detalle)===k && (Number(i.sub)||0)>0)) llenos++; else pend.push(r.detalle); });
+  lista.forEach(r=>{ const k=norm(r.detalle); if (mat.some(i=>norm(i.detalle)===k && ((Number(i.sub)||0)>0 || i.na))) llenos++; else pend.push(r.detalle); });
   const total = lista.length;
   return { total:total, llenos:llenos, pct: total ? Math.round(llenos/total*100) : 0, pend:pend };
 }
@@ -589,6 +599,7 @@ const api = {
       detalle:det, prov:pv, sub:+document.getElementById('csm-sub').value||0, iva:+document.getElementById('csm-iva').value,
       obs:document.getElementById('csm-obs').value.trim()
     });
+    if (it.sub > 0 && it.na) it.na = null;
     it.hist = (old.hist||[]).concat([firma('Editado')]);
     closeM(); wItems([it]);
   },
@@ -666,6 +677,7 @@ const api = {
     toast('Lista de habituales guardada ('+lista.length+' rubros)');
   },
   editProv(id){
+    if (id ? !P.catalogo(role()) : !P.provNuevo(role())) return;
     const p = id ? prov(id) : {nombre:'',ruc:'',area:'',cat:'',rf:0,ri:0};
     const RF=[0,0.01,0.0175,0.02,0.0275,0.03,0.08,0.1], RI=[0,0.1,0.2,0.3,0.7,1];
     const opt=(arr,v)=>{ const l=arr.slice(); if(l.every(x=>Math.abs(x-(Number(v)||0))>1e-9)) l.push(Number(v)||0); return l.sort((a,b)=>a-b).map(x=>`<option value="${x}" ${Math.abs(x-(Number(v)||0))<1e-9?'selected':''}>${pct(x)}</option>`).join(''); };
@@ -675,17 +687,45 @@ const api = {
       <div class="csal-grid"><div class="csal-row"><label>Categoría</label><select id="csm-c">${['','TRABAJO','MATERIALES','SERVICIO','CONSUMIBLE'].map(x=>`<option value="${x}" ${x===(p.cat||'')?'selected':''}>${x||'—'}</option>`).join('')}</select></div><div></div></div>
       <div class="csal-grid"><div class="csal-row"><label>% Ret. fuente</label><select id="csm-rf">${opt(RF,p.rf)}</select></div>
         <div class="csal-row"><label>% Ret. IVA</label><select id="csm-ri">${opt(RI,p.ri)}</select></div></div>
-      <div class="csal-mact"><button class="csal-btn" onclick="CSAL.close()">Cancelar</button><button class="csal-btn pri" onclick="CSAL.guardarProv('${id||''}')">Guardar</button></div>`);
+      ${!P.catalogo(role())?'<div class="csal-lock" style="background:#FFF7E6;border-color:#F5C26B;color:#7A5200">Quedará como <b>pendiente de revisión</b>, pero lo puedes usar enseguida. Si no sabes las retenciones, déjalas en 0%: Administración las revisa.</div>':''}
+      ${id&&p.pend?'<div class="csal-note" style="margin-bottom:8px">⏳ Proveedor creado por Operaciones. Al guardar queda marcado como revisado.</div>':''}
+      <div class="csal-mact"><button class="csal-btn" onclick="CSAL.provCancel()">Cancelar</button><button class="csal-btn pri" onclick="CSAL.guardarProv('${id||''}')">Guardar</button></div>`);
+  },
+  provCancel(){ if (st.mBack) { const b=st.mBack; st.mBack=null; M=b; mRender(); } else closeM(); },
+  provDesdeMulti(){ if(!M) return; st.mBack = JSON.parse(JSON.stringify(M)); api.editProv(null); },
+  provVista(v){ st.provVista=v; render(); },
+  provRevisado(id){
+    if (!P.catalogo(role())) return; const p=DATA.proveedores[id]; if(!p) return;
+    const d = Object.assign({}, p, {rev:firma('Revisado')}); delete d.pend;
+    DATA.proveedores[id]=d; render();
+    if (fbReady) escribir(db.ref(FB+'/proveedores/'+id).set(d));
+    toast('Proveedor marcado como revisado');
+  },
+  noAplica(id, v){
+    const it = its(cur()).find(i=>i.id===id); if(!it || it.bloque!=='mat') return;
+    wItems([Object.assign({}, it, {na: v ? true : null, sub: v ? 0 : it.sub, hist:(it.hist||[]).concat([firma(v?'No aplica este viaje':'Vuelve a aplicar')])})]);
   },
   guardarProv(id){
     const d={nombre:document.getElementById('csm-n').value.trim().toUpperCase(),ruc:document.getElementById('csm-ruc').value.trim(),area:document.getElementById('csm-a').value.trim().toUpperCase(),cat:document.getElementById('csm-c').value,rf:+document.getElementById('csm-rf').value,ri:+document.getElementById('csm-ri').value};
     if(!d.nombre){ alert('Falta la razón social'); return; }
     if(d.ruc && !/^\d{10}(\d{3})?$/.test(d.ruc)){ alert('El RUC debe tener 13 dígitos (o 10 de cédula)'); return; }
     if(provs().some(p=>p.id!==id && norm(p.nombre)===norm(d.nombre))){ alert('Ya existe un proveedor con ese nombre'); return; }
+    const mismoRuc = d.ruc && provs().find(p=>p.id!==id && p.ruc===d.ruc);
+    if(mismoRuc){ alert('Ya existe un proveedor con ese RUC: '+mismoRuc.nombre); return; }
+    const admin = P.catalogo(role());
+    if (id && !admin) return;
     const pid = id || nid('p');
+    const prev = id ? (DATA.proveedores[id]||{}) : {};
     d.mod = firma(id?'Editado':'Creado');
-    DATA.proveedores[pid]=d; closeM(); render();
+    d.creado = prev.creado || d.mod;
+    if (!admin) d.pend = true;                       // creado por Operaciones: pendiente de revisión
+    else if (prev.pend) d.rev = firma('Revisado');   // Admin/Master al editar lo da por revisado
+    else if (prev.rev) d.rev = prev.rev;
+    const back = st.mBack;
+    DATA.proveedores[pid]=d; closeM();
     if (fbReady) escribir(db.ref(FB+'/proveedores/'+pid).set(d));
+    if (back) { M = back; if (M.fixProv || !M.rows.some(r=>!r.prov)) { M.fixProv = true; M.prov = pid; } else M.rows.forEach(r=>{ if(!r.prov) r.prov = pid; }); mRender(); toast('Proveedor creado'+(admin?'':' · pendiente de revisión')); }
+    else { render(); toast('Proveedor '+(id?'guardado':'creado')+(admin?'':' · pendiente de revisión')); }
   },
   importar(input){
     const f = input.files && input.files[0]; input.value='';
