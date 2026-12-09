@@ -291,7 +291,7 @@ function tablaGrupo(titulo, L, b, key, ix){
     const histTxt = (i.hist||[]).map(x=>x.a+' · '+quienTxt(x)+' · '+x.f).join('\n');
     const cts = b==='trab' ? contratosDe(i.id) : [];
     const ctHtml = cts.map(x=>`<a class="csal-ct ct-${x.e.k}" href="#" onclick="CSAL.ctVer('${x.tk}');return false" title="Abrir contrato">📄 ${esc(x.numero)} · ${esc(x.e.l)}</a>`).join('');
-    h+=`<tr${b==='mat'&&!(Number(i.sub)>0)&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${(()=>{ const nd=correcciones(cur()).filter(x=>x.item===i.id).length; return nd?`<div class="csal-hist" style="color:#B03A1E">↩ devuelta ${nd} ${nd>1?'veces':'vez'} para corregir</div>`:''; })()}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${$(r.sub)}</td><td class="r">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r"><b>${$(r.total)}</b></td><td class="r csal-hide-m">${$(r.pagar)}</td>
+    h+=`<tr data-id="${esc(i.id)}"${b==='mat'&&!(Number(i.sub)>0)&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${(()=>{ const nd=correcciones(cur()).filter(x=>x.item===i.id).length; return nd?`<div class="csal-hist" style="color:#B03A1E">↩ devuelta ${nd} ${nd>1?'veces':'vez'} para corregir</div>`:''; })()}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${canEdit?`<input class="csal-subin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${Number(i.sub)>0?Number(i.sub):''}" placeholder="0.00" title="Escribe el subtotal y pulsa Enter" onkeydown="CSAL.subTecla(event,this)" onchange="CSAL.subDirecto('${i.id}',this)">`:$(r.sub)}</td><td class="r csal-c-iva">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r csal-c-tot"><b>${$(r.total)}</b></td><td class="r csal-hide-m csal-c-pag">${$(r.pagar)}</td>
       <td><span class="csal-st st-${esc(i.estado)}" title="${esc(histTxt)}">${ESTADOS[i.estado]||esc(i.estado)}</span></td><td class="csal-hide-m" style="font-size:11px;color:#777">${esc(i.obs)}</td>
       <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${cur().envio&&P.devolver(role())&&i.estado!=='rechazado'?`<button class="csal-btn warn" title="Devolver la línea para que la corrijan (cuenta para el indicador 2)" onclick="CSAL.devolver('${i.id}')">↩ Corregir</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
   return h + `</table></div></div>`;
@@ -476,6 +476,8 @@ const api = {
       try { const c=localStorage.getItem(LS); if(c) DATA=normalizar(JSON.parse(c)); } catch(e){}
       ovl().addEventListener('click', e=>{ if(e.target===ovl()) closeM(); });
       document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modalAbierto()) closeM(); });
+      const scr=document.getElementById('screen-cuadro');
+      if (scr) scr.addEventListener('focusout', ()=>setTimeout(()=>{ if (pendingRender && !hasFocusInside() && !modalAbierto()) render(); }, 150));
       initFirebase();
     }
     escucharContratos();
@@ -589,6 +591,31 @@ const api = {
     });
     it.hist = (old.hist||[]).concat([firma('Editado')]);
     closeM(); wItems([it]);
+  },
+  subTecla(e, el){
+    if (e.key==='Enter') { e.preventDefault(); el.blur(); }
+    else if (e.key==='Escape') { const tr=el.closest('tr'); const it=tr && its(cur()).find(i=>i.id===tr.dataset.id); el.value = it && Number(it.sub)>0 ? Number(it.sub) : ''; el.blur(); }
+  },
+  subDirecto(id, el){ // subtotal escrito directo en la tabla: guarda sin redibujar para no perder el foco
+    const c = cur(); const old = its(c).find(i=>i.id===id); if(!old) return;
+    let t = String(el.value||'').replace(/[\s$]/g,'');
+    if (t.indexOf(',')>-1 && t.indexOf('.')>-1) t = t.lastIndexOf(',')>t.lastIndexOf('.') ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,''); else t = t.replace(',','.');
+    const v = t==='' ? 0 : Number(t);
+    if (!isFinite(v) || v<0) { toast('Subtotal no válido', true); el.value = Number(old.sub)>0 ? Number(old.sub) : ''; return; }
+    const nv = Math.round(v*100)/100;
+    if (nv === (Number(old.sub)||0)) { el.value = nv>0 ? nv : ''; return; }
+    const it = Object.assign({}, old, { sub:nv, hist:(old.hist||[]).concat([firma('Subtotal '+$(old.sub)+' → '+$(nv))]) });
+    c.items[id] = it; el.value = nv>0 ? nv : '';
+    const tr = el.closest('tr'), r = calc(it);
+    if (tr) {
+      const q = s2 => tr.querySelector(s2);
+      if (q('.csal-c-iva')) q('.csal-c-iva').innerHTML = $(r.iva)+' <span class="csal-note">'+esc(it.iva)+'%</span>';
+      if (q('.csal-c-tot')) q('.csal-c-tot').innerHTML = '<b>'+$(r.total)+'</b>';
+      if (q('.csal-c-pag')) q('.csal-c-pag').textContent = $(r.pagar);
+      if (nv>0) tr.classList.remove('csal-vacio');
+    }
+    pendingRender = true;
+    if (fbReady) escribir(db.ref(vpath()+'/items/'+id).set(it));
   },
   borrar(id){
     const it = its(cur()).find(i=>i.id===id); if(!it) return;
