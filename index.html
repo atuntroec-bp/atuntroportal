@@ -18686,6 +18686,10 @@ function vBar(c){
       ${canResp?`<select onchange="CSAL.setResp(this.value)">${c.resp&&!us[c.resp.id]?`<option selected>${esc(quienTxt(c.resp))}</option>`:''}${respOpts}</select>`:`<div class="csal-val">${quien(c.resp)}</div>`}
       <span class="csal-hist">Creado por ${quien(c.creado)}${c.creado?' · '+esc(c.creado.f):''}</span></div>
     <div class="csal-df"><label>Envío del cuadro</label>${envioHtml(c)}</div>
+    ${(()=>{ const a=avance(c); if(!a.total) return ''; const col=colorLleno(a.pct);
+      const det=['trab','rep','mat'].filter(b=>a.por[b].total).map(b=>({trab:'Trabajos',rep:'Repuestos',mat:'Materiales'})[b]+' '+a.por[b].listos+'/'+a.por[b].total).join(' · ');
+      return `<div class="csal-df"><label>Avance del cuadro</label><div class="csal-val"><b style="color:${col};font-size:16px">${a.pct}%</b> <span class="csal-note">${a.listos} de ${a.total} líneas con valor o "No aplica"</span></div>
+        <div class="csal-fill"><i style="width:${a.pct}%;background:${col}"></i></div><span class="csal-hist">${esc(det)}${a.na?' · '+a.na+' no aplica':''}</span></div>`; })()}
     <div class="csal-df" style="flex:2"><label>Llenado por</label><div class="csal-chips">${partHtml}</div></div>`;
 }
 
@@ -18938,6 +18942,13 @@ function envioHtml(c){
   const k = completo(c);
   return `<div><button class="csal-btn pri" ${k.ok?'':'disabled'} onclick="CSAL.enviar()">📤 Enviar cuadro</button></div>
       <span class="csal-hist">${k.ok?'Listo para enviar a Administración':esc(k.falta)}</span>`;
+}
+function avance(c){ // % del cuadro completo: líneas con valor o marcadas "No aplica" (sin contar anuladas)
+  const L = its(c).filter(i=>i.estado!=='rechazado');
+  const ok = i => (Number(i.sub)||0)>0 || !!i.na;
+  const por = {}; ['trab','rep','mat'].forEach(b=>{ const x=L.filter(i=>i.bloque===b); por[b]={ total:x.length, listos:x.filter(ok).length }; });
+  const total = L.length, listos = L.filter(ok).length;
+  return { total:total, listos:listos, na:L.filter(i=>i.na).length, pct: total ? Math.floor(listos/total*100) : 0, por:por };
 }
 function colorLleno(p){ return p>=100 ? '#2E7D32' : p>=50 ? '#2E75B6' : '#F0A500'; }
 function nuevasDesdeHabituales(){
