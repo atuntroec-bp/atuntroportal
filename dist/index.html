@@ -18661,7 +18661,7 @@ function render(){
   const L = its(c);
   const cnt = b => L.filter(i=>i.bloque===b).length;
   const pend = L.filter(i=>i.estado==='registrado').length;
-  const tabs = [['resumen','Resumen'],['trab','Trabajos',cnt('trab')],['rep','Repuestos',cnt('rep')],['mat','Materiales y servicios',cnt('mat')+((DATA.habituales[st.barco]||[]).length?' · '+llenado(c).pct+'%':'')],['aprob','Aprobación',pend],tabProv()];
+  const tabs = [['resumen','Resumen'],['trab','Trabajos',cnt('trab')],['rep','Repuestos',cnt('rep')],['mat','Materiales y servicios',cnt('mat')],['aprob','Aprobación',pend],tabProv()];
   tabsEl.innerHTML = tabs.map(t=>`<button class="csal-tab ${st.tab===t[0]?'active':''}" onclick="CSAL.tab('${t[0]}')">${t[1]}${t[2]!=null?`<span class="n">${t[2]}</span>`:''}</button>`).join('');
   body.innerHTML = (cerrado()?`<div class="csal-lock">🔒 Cuadro cerrado${c.estadoPor?' por '+quien(c.estadoPor)+' · '+esc(c.estadoPor.f):''}. ${role()==='master'?'Como Master puedes seguir editando o reabrirlo.':'Solo el Master puede reabrirlo.'}</div>`:'') +
     ({resumen:vResumen, trab:()=>vBloque('trab'), rep:()=>vBloque('rep'), mat:()=>vBloque('mat'), aprob:vAprob, prov:vProv})[st.tab]();
@@ -18705,7 +18705,7 @@ function vResumen(){
     <div class="csal-kpi"><div class="l">Presupuesto total</div><div class="v">${$(sum(L,'total'))}</div><div class="s">${L.length} líneas · con IVA${prevTot!=null?` · viaje ${esc(prevKey)}: ${$(prevTot)}`:''}</div></div>
     <div class="csal-kpi" style="border-color:#F0A500"><div class="l">Por aprobar</div><div class="v">${$(sum(pen,'total'))}</div><div class="s">${pen.length} líneas pendientes</div></div>
     <div class="csal-kpi" style="border-color:#2E7D32"><div class="l">Aprobado</div><div class="v">${$(sum(apr,'total'))}</div><div class="s">${apr.length} líneas · neto a pagar ${$(sum(apr,'pagar'))}</div></div>
-    ${(()=>{ const ll=llenado(c); return ll.total?`<div class="csal-kpi" style="border-color:${colorLleno(ll.pct)};cursor:pointer" onclick="CSAL.tab('mat')"><div class="l">Habituales llenos</div><div class="v">${ll.pct}%</div><div class="s">${ll.llenos} de ${ll.total} rubros con valor</div><div class="csal-fill"><i style="width:${ll.pct}%;background:${colorLleno(ll.pct)}"></i></div></div>`:''; })()}
+    ${(()=>{ const a=avance(c); return a.total?`<div class="csal-kpi" style="border-color:${colorLleno(a.pct)}"><div class="l">Avance del cuadro</div><div class="v">${a.pct}%</div><div class="s">${a.listos} de ${a.total} con valor o "No aplica"</div><div class="csal-fill"><i style="width:${a.pct}%;background:${colorLleno(a.pct)}"></i></div></div>`:''; })()}
     <div class="csal-kpi" style="border-color:#8B2E0A"><div class="l">Anulado</div><div class="v">${$(sum(anul,'total'))}</div><div class="s">${anul.length} línea${anul.length===1?'':'s'} (no suman al presupuesto)</div></div>
   </div>`;
   h += `<div class="csal-card"><div class="csal-card-h"><h3>Resumen por bloque</h3></div><div class="csal-scroll"><table class="csal-t"><tr><th>Bloque</th><th class="r">Subtotal</th><th class="r">IVA</th><th class="r csal-hide-m">Ret. fuente</th><th class="r csal-hide-m">Ret. IVA</th><th class="r">Neto a pagar</th><th class="r">Aprobado</th><th class="r">Por aprobar</th></tr>`;
@@ -18728,13 +18728,9 @@ function vBloque(b){
   let h = `<div class="csal-tool"><span class="csal-note">${b==='mat'?'Rubros de avituallamiento, consumibles y servicios de la salida.':'Agrupado por área. Al elegir el proveedor se aplican sus retenciones.'}</span>
     <span class="csal-tool-r">${b==='mat'&&P.catalogo(role())?`<button class="csal-btn" onclick="CSAL.habituales()">⚙ Editar habituales</button>`:''}${b==='mat'&&canAdd?`<button class="csal-btn" onclick="CSAL.cargarRubros()">Cargar rubros habituales</button>`:''}${canAdd?`<button class="csal-btn pri" onclick="CSAL.multi({bloque:'${b}'})">+ Agregar líneas</button>`:''}</span></div>`;
   if (b==='mat') {
-    const ll = llenado(c);
-    if (ll.total) {
-      const col = colorLleno(ll.pct);
-      h += `<div class="csal-card csal-llen"><div class="csal-llen-h"><div><b>Rubros habituales llenos</b><span class="csal-note"> · ${ll.llenos} de ${ll.total} con valor</span></div><b class="csal-llen-p" style="color:${col}">${ll.pct}%</b></div>
-        <div class="csal-fill big"><i style="width:${ll.pct}%;background:${col}"></i></div>
-        ${ll.pend.length?`<label class="csal-note csal-chkl" style="margin-top:8px"><input type="checkbox" ${st.soloPend?'checked':''} onchange="CSAL.soloPend(this.checked)"> Ver solo los ${ll.pend.length} pendientes (sin valor)</label>`:'<div class="csal-note" style="margin-top:6px">✓ Todos los rubros habituales tienen valor</div>'}</div>`;
-    }
+    const nPend = L.filter(i=>!(Number(i.sub)>0) && !i.na && i.estado!=='rechazado').length;
+    if (!nPend) st.soloPend = false;
+    if (nPend || st.soloPend) h += `<label class="csal-note csal-chkl" style="margin:-2px 0 8px"><input type="checkbox" ${st.soloPend?'checked':''} onchange="CSAL.soloPend(this.checked)"> Ver solo los ${nPend} pendientes (sin valor ni "No aplica")</label>`;
     const Lv = st.soloPend ? L.filter(i=>!(Number(i.sub)>0) && !i.na && i.estado!=='rechazado') : L;
     return h + tablaGrupo('Materiales, avituallamiento y servicios', Lv, b, 'mat');
   }
@@ -18936,10 +18932,14 @@ function completo(c){
   const L = its(c).filter(i=>i.estado!=='rechazado');
   if (!L.length) return { ok:false, falta:'El cuadro no tiene líneas' };
   if (!c.fecha) return { ok:false, falta:'Falta la fecha de salida' };
-  const sinValor = L.filter(i=>!(Number(i.sub)>0) && !i.na && i.bloque!=='mat').length;
-  if (sinValor) return { ok:false, falta:sinValor+' línea'+(sinValor>1?'s':'')+' de trabajos o repuestos sin valor' };
-  const ll = llenado(c);
-  if (ll.total && ll.pct < 100) return { ok:false, falta:'Faltan '+(ll.total-ll.llenos)+' rubros habituales por llenar ('+ll.pct+'%)' };
+  const a = avance(c);
+  if (a.pct < 100) {
+    const lin = L.filter(i=>!(Number(i.sub)>0) && !i.na).length, ar = a.por.areas.total - a.por.areas.listos;
+    const f = [];
+    if (lin) f.push(lin+' línea'+(lin>1?'s':'')+' sin valor ni "No aplica"');
+    if (ar) f.push(ar+' área'+(ar>1?'s':'')+' de trabajos vacía'+(ar>1?'s':'')+' sin marcar "No aplica"');
+    return { ok:false, falta:'Avance '+a.pct+'%: falta'+(lin+ar>1?'n ':' ')+f.join(' y ') };
+  }
   return { ok:true };
 }
 const correcciones = c => c && c.correcciones ? Object.keys(c.correcciones).map(k=>c.correcciones[k]) : [];
