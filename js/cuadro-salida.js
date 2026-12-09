@@ -217,8 +217,8 @@ function vBar(c){
     <div class="csal-df"><label>Envío del cuadro</label>${envioHtml(c)}</div>
     ${(()=>{ const a=avance(c); if(!a.total) return ''; const col=colorLleno(a.pct);
       const det=['trab','rep','mat'].filter(b=>a.por[b].total).map(b=>({trab:'Trabajos',rep:'Repuestos',mat:'Materiales'})[b]+' '+a.por[b].listos+'/'+a.por[b].total).join(' · ');
-      return `<div class="csal-df"><label>Avance del cuadro</label><div class="csal-val"><b style="color:${col};font-size:16px">${a.pct}%</b> <span class="csal-note">${a.listos} de ${a.total} líneas con valor o "No aplica"</span></div>
-        <div class="csal-fill"><i style="width:${a.pct}%;background:${col}"></i></div><span class="csal-hist">${esc(det)}${a.na?' · '+a.na+' no aplica':''}</span></div>`; })()}
+      return `<div class="csal-df"><label>Avance del cuadro</label><div class="csal-val"><b style="color:${col};font-size:16px">${a.pct}%</b> <span class="csal-note">${a.listos} de ${a.total} con valor o "No aplica"</span></div>
+        <div class="csal-fill"><i style="width:${a.pct}%;background:${col}"></i></div><span class="csal-hist">${esc(det)}${a.na?' · '+a.na+' líneas no aplica':''}${a.por.areas.total?' · Áreas sin trabajos '+a.por.areas.listos+'/'+a.por.areas.total+' marcadas':''}</span></div>`; })()}
     <div class="csal-df" style="flex:2"><label>Llenado por</label><div class="csal-chips">${partHtml}</div></div>`;
 }
 
@@ -288,10 +288,19 @@ function tablaGrupo(titulo, L, b, key, ix){
   const k = b+'|'+key; const open = st.open[k]!==false;
   const t = sum(L.filter(i=>i.estado!=='rechazado'),'total');
   const kEsc = esc(k).replace(/\\/g,'\\\\');
+  if (b!=='mat') { const ixR = areaLista().indexOf(titulo); if (ixR>-1) ix = ixR; } // índice real del área (la lista visible puede estar filtrada)
   const addG = P.registrar(role()) && editable() && b!=='mat' ? `<button class="csal-btn" onclick="event.stopPropagation();CSAL.multi({bloque:'${b}',areaIx:${ix}})">+ Agregar en ${esc(titulo)}</button>` : '';
-  let h = `<div class="csal-card"><div class="csal-card-h" data-k="${esc(k)}" onclick="CSAL.toggle(this.dataset.k)"><h3>${open?'▾':'▸'} ${esc(titulo)}<span class="meta">${L.length} líneas</span></h3><span class="csal-tool-r">${addG}<span class="t">${$(t)}</span></span></div>`;
+  let naG = '', naInfo = null;
+  if (b==='trab') {
+    const canNA = editable() && (P.registrar(role()) || P.aprobar(role()));
+    const vacia = !activosArea(cur(), titulo);
+    naInfo = vacia ? areaNA(cur(), titulo) : null;
+    if (naInfo) naG = `<span class="csal-na" title="Marcado por ${esc(quienTxt(naInfo))} · ${esc(naInfo.f||'')}">No aplica</span>${canNA?`<button class="csal-btn" title="Volver a esperar trabajos en esta área" onclick="event.stopPropagation();CSAL.areaNA(${ix},false)">↺</button>`:''}`;
+    else if (vacia && canNA) naG = `<button class="csal-btn" title="Este viaje no tiene trabajos de ${esc(titulo)}" onclick="event.stopPropagation();CSAL.areaNA(${ix},true)">No aplica</button>`;
+  }
+  let h = `<div class="csal-card"><div class="csal-card-h" data-k="${esc(k)}" onclick="CSAL.toggle(this.dataset.k)"><h3>${open?'▾':'▸'} ${esc(titulo)}<span class="meta">${L.length} líneas</span></h3><span class="csal-tool-r">${naInfo?'':addG}${naG}<span class="t">${$(t)}</span></span></div>`;
   if (!open) return h+'</div>';
-  if (!L.length) return h+`<div class="csal-empty" style="padding:9px 14px;text-align:left">Sin ${b==='mat'?'rubros':'trabajos en esta área'}.</div></div>`;
+  if (!L.length) return h+`<div class="csal-empty" style="padding:9px 14px;text-align:left">${naInfo?`No aplica en este viaje · marcado por ${quien(naInfo)} · ${esc(naInfo.f||'')}`:`Sin ${b==='mat'?'rubros':'trabajos en esta área'}.`}</div></div>`;
   h += `<div class="csal-scroll"><table class="csal-t"><tr><th>Detalle</th><th>Proveedor</th><th class="r">Subtotal</th><th class="r">IVA</th><th class="r">Total</th><th class="r csal-hide-m">A pagar</th><th>Estado</th><th class="csal-hide-m">Observación</th><th></th></tr>`;
   L.forEach(i=>{ const r=calc(i); const p=prov(i.prov); const reg=(i.hist||[])[0];
     const canEdit = editable() && ((P.registrar(role()) && i.estado==='registrado') || role()==='master');
@@ -472,11 +481,16 @@ function envioHtml(c){
   return `<div><button class="csal-btn pri" ${k.ok?'':'disabled'} onclick="CSAL.enviar()">📤 Enviar cuadro</button></div>
       <span class="csal-hist">${k.ok?'Listo para enviar a Administración':esc(k.falta)}</span>`;
 }
-function avance(c){ // % del cuadro completo: líneas con valor o marcadas "No aplica" (sin contar anuladas)
+const areaKey = a => norm(a).replace(/[.#$\[\]\/\s]+/g,'_');
+const areaNA = (c, a) => (c && c.areasNA && c.areasNA[areaKey(a)]) || null;
+const activosArea = (c, a) => its(c).filter(i=>i.bloque==='trab' && i.area===a && i.estado!=='rechazado' && !i.na).length;
+function avance(c){ // % del cuadro: líneas con valor o "No aplica" + áreas de trabajo vacías marcadas "No aplica" (sin anuladas)
   const L = its(c).filter(i=>i.estado!=='rechazado');
   const ok = i => (Number(i.sub)||0)>0 || !!i.na;
   const por = {}; ['trab','rep','mat'].forEach(b=>{ const x=L.filter(i=>i.bloque===b); por[b]={ total:x.length, listos:x.filter(ok).length }; });
-  const total = L.length, listos = L.filter(ok).length;
+  const vacias = areaLista().filter(a=>!L.some(i=>i.bloque==='trab' && i.area===a));
+  por.areas = { total:vacias.length, listos:vacias.filter(a=>areaNA(c,a)).length };
+  const total = L.length + por.areas.total, listos = L.filter(ok).length + por.areas.listos;
   return { total:total, listos:listos, na:L.filter(i=>i.na).length, pct: total ? Math.floor(listos/total*100) : 0, por:por };
 }
 function colorLleno(p){ return p>=100 ? '#2E7D32' : p>=50 ? '#2E75B6' : '#F0A500'; }
@@ -711,6 +725,15 @@ const api = {
     DATA.proveedores[id]=d; render();
     if (fbReady) escribir(db.ref(FB+'/proveedores/'+id).set(d));
     toast('Proveedor marcado como revisado');
+  },
+  areaNA(ix, v){
+    const c = cur(); const a = areaLista()[ix]; if (!c || !a) return;
+    if (!(editable() && (P.registrar(role()) || P.aprobar(role())))) return;
+    if (v && activosArea(c, a)) { toast('El área tiene trabajos: no se puede marcar No aplica', true); return; }
+    const k = areaKey(a), val = v ? Object.assign({area:a}, firma('No aplica')) : null;
+    c.areasNA = c.areasNA || {}; if (val) c.areasNA[k] = val; else delete c.areasNA[k];
+    render();
+    if (fbReady) escribir(db.ref(vpath()+'/areasNA/'+k).set(val));
   },
   noAplica(id, v){
     const it = its(cur()).find(i=>i.id===id); if(!it || (it.bloque!=='mat' && it.bloque!=='trab')) return;
