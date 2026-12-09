@@ -18767,7 +18767,7 @@ function tablaGrupo(titulo, L, b, key, ix){
     const ctHtml = cts.map(x=>`<a class="csal-ct ct-${x.e.k}" href="#" onclick="CSAL.ctVer('${x.tk}');return false" title="Abrir contrato">📄 ${esc(x.numero)} · ${esc(x.e.l)}</a>`).join('');
     h+=`<tr data-id="${esc(i.id)}"${b==='mat'&&!(Number(i.sub)>0)&&!i.na&&i.estado!=='rechazado'?' class="csal-vacio"':''}><td>${esc(i.detalle)}${reg?`<div class="csal-hist">por ${quien(reg)}</div>`:''}${(()=>{ const nd=correcciones(cur()).filter(x=>x.item===i.id).length; return nd?`<div class="csal-hist" style="color:#B03A1E">↩ devuelta ${nd} ${nd>1?'veces':'vez'} para corregir</div>`:''; })()}${ctHtml?`<div class="csal-cts">${ctHtml}</div>`:''}</td><td style="font-size:11px">${esc(p.nombre)}</td><td class="r">${i.na?`<span class="csal-na" title="Marcado como no aplica en este viaje">No aplica</span>`:canEdit?`<input class="csal-subin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${Number(i.sub)>0?Number(i.sub):''}" placeholder="0.00" title="Escribe el subtotal y pulsa Enter" onkeydown="CSAL.subTecla(event,this)" onchange="CSAL.subDirecto('${i.id}',this)">`:$(r.sub)}</td><td class="r csal-c-iva">${$(r.iva)} <span class="csal-note">${esc(i.iva)}%</span></td><td class="r csal-c-tot"><b>${$(r.total)}</b></td><td class="r csal-hide-m csal-c-pag">${$(r.pagar)}</td>
       <td><span class="csal-st st-${esc(i.estado)}" title="${esc(histTxt)}">${ESTADOS[i.estado]||esc(i.estado)}</span></td><td class="csal-hide-m" style="font-size:11px;color:#777">${esc(i.obs)}</td>
-      <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${cur().envio&&P.devolver(role())&&i.estado!=='rechazado'?`<button class="csal-btn warn" title="Devolver la línea para que la corrijan (cuenta para el indicador 2)" onclick="CSAL.devolver('${i.id}')">↩ Corregir</button>`:''}${canEdit&&b==='mat'&&i.na?`<button class="csal-btn" title="Volver a pedir valor para este rubro" onclick="CSAL.noAplica('${i.id}',false)">↺ Aplica</button>`:''}${canEdit&&b==='mat'&&!i.na&&!(Number(i.sub)>0)?`<button class="csal-btn" title="Este rubro no se usa en este viaje" onclick="CSAL.noAplica('${i.id}',true)">No aplica</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
+      <td><div class="csal-acts">${b==='trab'&&P.contrato(role())&&i.estado!=='rechazado'&&!i.na?`<button class="csal-btn" title="Crear contrato con el proveedor" onclick="CSAL.contrato('${i.id}')">📄 Contrato</button>`:''}${P.aprobar(role())&&i.estado==='registrado'&&editable()?`<button class="csal-btn ok" onclick="CSAL.aprobar('${i.id}')">Aprobar</button>`:''}${P.aprobar(role())&&(i.estado==='aprobado'||i.estado==='rechazado')&&editable()?`<button class="csal-btn" title="Volver a Registrado" onclick="CSAL.revertir(['${i.id}'])">↩ Revertir</button>`:''}${cur().envio&&P.devolver(role())&&i.estado!=='rechazado'?`<button class="csal-btn warn" title="Devolver la línea para que la corrijan (cuenta para el indicador 2)" onclick="CSAL.devolver('${i.id}')">↩ Corregir</button>`:''}${canEdit&&(b==='mat'||b==='trab')&&i.na?`<button class="csal-btn" title="Volver a pedir valor para este rubro" onclick="CSAL.noAplica('${i.id}',false)">↺ Aplica</button>`:''}${canEdit&&(b==='mat'||b==='trab')&&!i.na&&!(Number(i.sub)>0)?`<button class="csal-btn" title="Este rubro no se usa en este viaje" onclick="CSAL.noAplica('${i.id}',true)">No aplica</button>`:''}${canEdit?`<button class="csal-btn" onclick="CSAL.editar('${i.id}')">Editar</button>`:''}${canEdit?`<button class="csal-btn warn" title="Eliminar línea" onclick="CSAL.borrar('${i.id}')">✕</button>`:''}</div></td></tr>`; });
   return h + `</table></div></div>`;
 }
 
@@ -18923,7 +18923,7 @@ function completo(c){
   const L = its(c).filter(i=>i.estado!=='rechazado');
   if (!L.length) return { ok:false, falta:'El cuadro no tiene líneas' };
   if (!c.fecha) return { ok:false, falta:'Falta la fecha de salida' };
-  const sinValor = L.filter(i=>!(Number(i.sub)>0) && i.bloque!=='mat').length;
+  const sinValor = L.filter(i=>!(Number(i.sub)>0) && !i.na && i.bloque!=='mat').length;
   if (sinValor) return { ok:false, falta:sinValor+' línea'+(sinValor>1?'s':'')+' de trabajos o repuestos sin valor' };
   const ll = llenado(c);
   if (ll.total && ll.pct < 100) return { ok:false, falta:'Faltan '+(ll.total-ll.llenos)+' rubros habituales por llenar ('+ll.pct+'%)' };
@@ -19173,7 +19173,7 @@ const api = {
     toast('Proveedor marcado como revisado');
   },
   noAplica(id, v){
-    const it = its(cur()).find(i=>i.id===id); if(!it || it.bloque!=='mat') return;
+    const it = its(cur()).find(i=>i.id===id); if(!it || (it.bloque!=='mat' && it.bloque!=='trab')) return;
     wItems([Object.assign({}, it, {na: v ? true : null, sub: v ? 0 : it.sub, hist:(it.hist||[]).concat([firma(v?'No aplica este viaje':'Vuelve a aplicar')])})]);
   },
   guardarProv(id){
@@ -19263,7 +19263,7 @@ const api = {
     const c = cur(); const it = its(c).find(i=>i.id===id); if(!it) return;
     const p = prov(it.prov);
     if (!p.id) { toast('Esta línea no tiene proveedor', true); return; }
-    const mismos = its(c).filter(i=>i.bloque==='trab' && i.area===it.area && i.prov===it.prov && i.estado!=='rechazado');
+    const mismos = its(c).filter(i=>i.bloque==='trab' && i.area===it.area && i.prov===it.prov && i.estado!=='rechazado' && !i.na);
     openM(`<h4>Contrato · ${esc(p.nombre)}</h4>
       <p class="csal-note" style="margin-bottom:10px">Elige los trabajos de ${esc(it.area)} que entran en el contrato. Se abrirá la página de contratos con el detalle, el proveedor, el barco y el valor ya llenos; ahí completas fechas, multa y contacto, y envías el enlace.</p>
       <div class="csal-scroll"><table class="csal-t"><tr><th></th><th>Trabajo</th><th class="r">Subtotal</th><th class="r">Total con IVA</th><th>Contrato</th></tr>
