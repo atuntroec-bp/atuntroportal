@@ -775,8 +775,24 @@ function irA(t,s,venc){
 function verMuestra(){ data=muestra(); usandoMuestra=true; render(); }
 function salirMuestra(){ data=loadLocal(); usandoMuestra=false; render(); }
 
+/* Resumen para el Centro de mando: calcula con los datos que se le pasan, sin tocar la vista del módulo */
+function resumenDe(d){
+  if(!d) return null;
+  var sd=data, sb=barco, sm=usandoMuestra;
+  data=d; barco='todos'; usandoMuestra=false;
+  try{
+    var t=totalesSaldo(), r=rentabilidad('todos'), er=d.estado_resultados;
+    return { corte:d.meta&&d.meta.corte, anio:anioActual(), rent:r.res, margen:r.margen,
+      cxp:t.cxp, cxpVenc:t.cxpVenc, cxpMas1:t.cxpMas1||0, cxc:t.cxc, cxcVenc:t.cxcVenc,
+      sri:impuestosPend('SRI'), iess:impuestosPend('IESS'),
+      resultado:(er&&er.resultado!=null)?num(er.resultado):null, erAnio:er&&er.anio };
+  } catch(e){ return null; }
+  finally { data=sd; barco=sb; usandoMuestra=sm; }
+}
+
 return {
   init: init,
+  resumenDe: resumenDe,
   cargarArchivo: cargarArchivo,
   publicar: publicar,
   cancelarCarga: cancelarCarga,

@@ -493,6 +493,15 @@ function avance(c){ // % del cuadro: líneas con valor o "No aplica" + áreas de
   const total = L.length + por.areas.total, listos = L.filter(ok).length + por.areas.listos;
   return { total:total, listos:listos, na:L.filter(i=>i.na).length, pct: total ? Math.floor(listos/total*100) : 0, por:por };
 }
+/* Avance de cualquier cuadro sin depender del viaje abierto (lo usa el Centro de mando) */
+function avanceDe(c){
+  const L = c && c.items ? Object.keys(c.items).map(k => c.items[k]).filter(i=>i && i.estado!=='rechazado') : [];
+  const ok = i => (Number(i.sub)||0)>0 || !!i.na;
+  const lista = AREAS_TRAB.concat(((c&&c.areasExtra)||[]).filter(a=>AREAS_TRAB.indexOf(a)<0));
+  const vacias = lista.filter(a=>!L.some(i=>i.bloque==='trab' && i.area===a));
+  const total = L.length + vacias.length, listos = L.filter(ok).length + vacias.filter(a=>areaNA(c,a)).length;
+  return { total:total, listos:listos, pct: total ? Math.floor(listos/total*100) : 0 };
+}
 function colorLleno(p){ return p>=100 ? '#2E7D32' : p>=50 ? '#2E75B6' : '#F0A500'; }
 function nuevasDesdeHabituales(){
   const c = cur(); const ya = new Set(its(c).filter(i=>i.bloque==='mat').map(i=>norm(i.detalle)));
@@ -865,7 +874,8 @@ const api = {
     const fr = document.getElementById('csal-ctfr'); if (fr) fr.src = 'about:blank';
     render();
   },
-  close: closeM
+  close: closeM,
+  avanceDe: avanceDe
 };
 return api;
 })();

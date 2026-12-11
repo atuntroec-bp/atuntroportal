@@ -6614,6 +6614,74 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 <script src="js/indicadores.js"></script>
 <!-- =============== FIN PANEL DE INDICADORES =============== -->
 </div>
+<div id="screen-centro" class="screen">
+<!-- ================= CENTRO DE MANDO (CM) v1 — solo Master ================= -->
+<style>
+#screen-centro.screen.active{display:block;padding:0;min-height:100vh;background:#f0f2f5;overflow-y:auto}
+#screen-centro{color:#1a1a18;font-family:Arial,sans-serif}
+#screen-centro button{font-family:inherit}
+.cm-wrap{max-width:1100px;margin:0 auto;padding:14px}
+.cm-header{background:#1F4E79;border-radius:12px;padding:14px 20px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cm-header h2{font-size:15px;font-weight:600;color:#fff;margin-bottom:1px}
+.cm-header p{font-size:11px;color:#a8c4e0}
+.cm-back{font-size:11px;padding:6px 14px;border-radius:20px;border:none;background:#fff;color:#1F4E79;font-weight:700;cursor:pointer}
+.cm-sec{font-size:11px;font-weight:700;color:#7A96B2;text-transform:uppercase;letter-spacing:.8px;margin:16px 2px 8px}
+.cm-boats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cm-boat{background:linear-gradient(135deg,#0D2137,#1F4E79);color:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.cm-boat-t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.cm-boat-t h3{font-size:17px}.cm-boat-t p{font-size:12px;color:#a8c4e0}
+.cm-boat-s{font-size:12px;color:#C8D6E5}
+.cm-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.cm-pill.mar{background:#E6F1FB;color:#042C53}.cm-pill.puerto{background:#FAEEDA;color:#412402}.cm-pill.mute{background:#EFEFED;color:#4A4A47}
+.cm-fechas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px}
+.cm-fechas span{display:block;font-size:10px;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px}.cm-fechas b{font-size:13px}
+.cm-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#C8D6E5}.cm-row b{color:#fff}
+.cm-bar{height:8px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden}
+.cm-bar i{display:block;height:100%;background:#41A8E8;border-radius:5px}.cm-bar i.ok{background:#4AE3A8}.cm-bar i.warn{background:#F0A500}.cm-bar i.bad{background:#FF8A80}
+.cm-boat .cm-warn{color:#F2C94C}.cm-boat .cm-bad{color:#FF8A80}
+.cm-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
+.cm-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.cm-card-h{background:linear-gradient(135deg,#1F4E79,#2E75B6);color:#fff;font-size:13px;font-weight:700;padding:10px 14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cm-card-h small{font-weight:400;opacity:.85;font-size:11px}
+.cm-empty{padding:14px;font-size:13px;color:#5a6b7d}
+.cm-bad{color:#C62828}.cm-mute{color:#999}
+.cm-al{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid #f0f3f7;cursor:pointer}
+.cm-al:hover{background:#F4F7FB}
+.cm-al b{display:block;font-size:13px}.cm-al span{font-size:12px;color:#666}.cm-al>div{flex:1}
+.cm-al i{font-style:normal;color:#C8D6E5;font-size:18px}
+.cm-dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:4px}
+.cm-grp{border-bottom:1px solid #e8eef5}
+.cm-grp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#F4F7FB}
+.cm-grp-h b{font-size:13px;color:#1F4E79}.cm-grp-h span{font-size:12px;color:#5a6b7d;flex:1}
+.cm-ap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #f0f3f7}
+.cm-ap b{font-size:13px;display:block}.cm-ap span{font-size:11px;color:#666}
+.cm-ap-r{text-align:right}.cm-ap-r b{font-size:13px;color:#1F4E79;white-space:nowrap}
+.cm-acts{display:flex;gap:6px;margin-top:4px;justify-content:flex-end}
+.cm-btn{border:0;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;min-height:34px}
+.cm-btn.ok{background:#1D9E75;color:#fff}.cm-btn.no{background:#fff;color:#C0392B;border:1px solid #e9b8ab}
+.cm-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cm-kpi{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:12px 14px;border-top:3px solid #2E75B6;cursor:pointer}
+.cm-kpi:hover{box-shadow:0 2px 10px rgba(31,78,121,.18)}
+.cm-kpi.k-ok{border-top-color:#1D9E75}.cm-kpi.k-warn{border-top-color:#BA7517}.cm-kpi.k-bad{border-top-color:#C0392B}
+.cm-kpi-l{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#5a7a99}
+.cm-kpi-v{font-size:20px;font-weight:800;color:#1F4E79;margin:4px 0 2px;white-space:nowrap}
+.cm-kpi-s{font-size:12px;color:#666;line-height:1.4}
+.cm-note{font-size:11px;color:#7A96B2;margin:8px 2px 0}
+.cm-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F4E79;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
+.cm-toast.err{background:#C62828}
+@media(max-width:900px){.cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.cm-boats,.cm-cols{grid-template-columns:1fr}.cm-wrap{padding:8px}.cm-ap{grid-template-columns:1fr}.cm-ap-r{text-align:left}.cm-acts{justify-content:flex-start}}
+</style>
+<div class="cm-wrap">
+  <div class="cm-header">
+    <div><h2>🧭 Centro de mando</h2><p>Barcos, alertas, aprobaciones y finanzas en vivo · solo Master</p></div>
+    <button class="cm-back" onclick="goBackFromCentro()">← Volver</button>
+  </div>
+  <div id="cm-root"></div>
+</div>
+<script src="js/centro.js"></script>
+<!-- =============== FIN CENTRO DE MANDO =============== -->
+</div>
 
 
 <!-- ═══════════════════════════════════════════════════════════════════

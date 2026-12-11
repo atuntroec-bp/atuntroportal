@@ -4,6 +4,19 @@
   const MODULES = {
     ops: [
       {
+        id: 'centro',
+        title: 'Centro de mando',
+        desc: 'Todo en una pantalla: estado de los dos barcos, alertas de todos los módulos, líneas del cuadro de salida por aprobar y resumen contable.',
+        icon: '\u{1F9ED}',
+        iconColor: 'blue',
+        color: 'color-blue',
+        status: 'active',
+        roles: ['master'],
+        vessels: ['María Fátima','María de Gracia'],
+        onclick: 'openCentro()',
+        linkLabel: 'Abrir Centro de mando',
+      },
+      {
         id: 'checklist',
         title: 'Checklist Operativo',
         desc: 'Control de las 4 fases operacionales por buque: pre-llegada, llegada, pre-descarga y pre-zarpe. Auditoría completa con historial.',
@@ -305,7 +318,7 @@
 
   // ── Navigation ──────────────────────────────────────────────────────────────
   function hideAllScreens() {
-    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos','screen-indicadores'].forEach(function(id){
+    ['screen-login','screen-dashboard','screen-gestor','screen-checklist-ops','screen-checklist-adm','screen-equipos','screen-simulador','screen-documentos','screen-boyas','screen-proyectos','screen-plano','screen-contable','screen-cuadro','screen-conciliacion','screen-mantenimientos','screen-indicadores','screen-centro'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.classList.remove('active');
     });
@@ -479,6 +492,23 @@
     setTimeout(function(){
       if (typeof IND !== 'undefined') { try { IND.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
     }, 100);
+  }
+  function openCentro() {
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (!sess) { logout(); return; }
+    var u = AUTH.users[sess.id];
+    if (!u || u.role !== 'master') { enterDashboard(u ? u.role : ''); return; }
+    hideAllScreens();
+    document.getElementById('screen-centro').classList.add('active');
+    window.scrollTo(0,0);
+    setTimeout(function(){
+      if (typeof CM !== 'undefined') { try { CM.init({ name: u.name, key: sess.id, role: u.role }); } catch(e){ console.error(e); } }
+    }, 100);
+  }
+  function goBackFromCentro() {
+    if (typeof CM !== 'undefined') { try { CM.salir(); } catch(e){} }
+    var sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    if (sess && AUTH.users[sess.id]) { enterDashboard(AUTH.users[sess.id].role); } else { logout(); }
   }
   function goBackFromIndicadores() {
     if (typeof IND !== 'undefined') { try { IND.salir(); } catch(e){} }

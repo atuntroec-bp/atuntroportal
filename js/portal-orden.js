@@ -20,7 +20,7 @@ const ROLES = [
   ['master','Gerencia / Master']
 ];
 /* Módulos con datos protegidos: solo Administración y Master, aunque se intenten agregar a otro rol. */
-const PROT = { contable:1, conciliacion:1, indicadores:1 };
+const PROT = { contable:1, conciliacion:1, indicadores:1, centro:1 };
 const PROT_ROLES = ['admin','master'];
 let ORDEN = {}, iniciado = false, rolActual = '', draft = null, rolEdit = 'admin';
 
