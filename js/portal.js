@@ -343,6 +343,7 @@
   function logout() {
     if (sessionStorage.getItem('atuntro_view_as')) { viewAsExit(); return; }
     sessionStorage.removeItem('atuntro_session');
+    try { if (window.AYU) AYU.ocultar(); } catch(e) {}
     hideAllScreens();
     document.getElementById('screen-login').classList.add('active');
     var lp = document.getElementById('login-pass'); if (lp) lp.value = '';
@@ -614,6 +615,7 @@
 
   function authShowLogin() {
     sessionStorage.removeItem('atuntro_session');
+    try { if (window.AYU) AYU.ocultar(); } catch(e) {}
     hideAllScreens();
     document.getElementById('screen-login').classList.add('active');
     loginSetBusy(false);
@@ -664,6 +666,7 @@
       enterDashboard(u.role);
       startPendingLiveSync();
       try { if (window.ACC) ACC.iniciar(AUTH.realId); } catch(e) {}
+      try { if (window.AYU) AYU.iniciar(AUTH.realId); } catch(e) {}
       try { if (window.NOTIF) NOTIF.iniciar(); } catch(e) {}
       escucharEvaluador5();
       VIAJES.iniciar();

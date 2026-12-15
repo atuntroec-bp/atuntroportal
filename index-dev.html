@@ -6729,6 +6729,35 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 
 <script src="js/notif-plantillas.js"></script>
 <script src="js/notificaciones.js"></script>
+<style>
+.ayu-fab{position:fixed;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;border:none;background:#F0A500;color:#0D2137;font:700 26px Arial,sans-serif;cursor:pointer;z-index:9000;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.ayu-fab.off{display:none!important}
+.ayu-panel{position:fixed;right:18px;bottom:18px;width:380px;max-width:calc(100vw - 24px);height:min(600px,calc(100vh - 36px));background:#F4F7FB;color:#0D2137;border-radius:16px;box-shadow:0 10px 36px rgba(0,0,0,.4);z-index:9001;display:none;flex-direction:column;overflow:hidden;font-family:Arial,sans-serif}
+.ayu-panel.on{display:flex}
+.ayu-head{background:#1F4E79;color:#fff;padding:11px 12px;display:flex;align-items:center;gap:10px}
+.ayu-q{width:30px;height:30px;border-radius:50%;background:#F0A500;color:#0D2137;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.ayu-ht{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.ayu-ht span{font-size:11px;color:#C8D6E5}
+.ayu-hb{background:transparent;border:none;color:#C8D6E5;font-size:20px;cursor:pointer;padding:2px 6px;line-height:1}
+.ayu-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.45}
+.ayu-msg{max-width:90%;padding:9px 11px;border-radius:14px}
+.ayu-u{align-self:flex-end;background:#2E75B6;color:#fff;border-bottom-right-radius:4px}
+.ayu-a{align-self:flex-start;background:#fff;border:1px solid #C8D6E5;border-bottom-left-radius:4px}
+.ayu-x{align-self:flex-start;background:#FFF3E0;color:#8A3A00;border:1px solid #F5C26B;border-bottom-left-radius:4px}
+.ayu-mod{font-size:11px;color:#2E75B6;font-weight:700}.ayu-tit{font-weight:700;margin:1px 0 5px}
+.ayu-pasos{margin:0;padding-left:18px}.ayu-pasos li{margin-bottom:4px}
+.ayu-mas{font-size:11px;color:#7A96B2;margin:8px 0 4px}
+.ayu-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ayu-chip{background:#fff;border:1px solid #C8D6E5;color:#1F4E79;border-radius:16px;padding:6px 10px;font:12px Arial,sans-serif;cursor:pointer;margin:2px 4px 2px 0;text-align:left}
+.ayu-form{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #C8D6E5}
+.ayu-form input{flex:1;min-width:0;border:1px solid #C8D6E5;border-radius:18px;padding:9px 13px;font:16px Arial,sans-serif;background:#F4F7FB;color:#0D2137}
+.ayu-form button{width:38px;height:38px;border-radius:50%;border:none;background:#1F4E79;color:#fff;font-size:15px;cursor:pointer;flex:none}
+.ayu-nota{font-size:12px;color:#5B6F84;margin:4px 0 8px}
+.ayu-tab{width:100%;border-collapse:collapse;font-size:11px;background:#fff;margin-bottom:10px}.ayu-tab th{background:#E9EFF6;text-align:left;padding:5px}.ayu-tab td{padding:5px;border-top:1px solid #EEF2F7;vertical-align:top}.ayu-tab tr.ayu-no td{background:#FFF3E0}
+@media (max-width:600px){.ayu-panel{right:0;bottom:0;width:100vw;max-width:100vw;height:100%;height:100dvh;border-radius:0}.ayu-fab{right:14px;bottom:14px}}
+@media print{.ayu-fab,.ayu-panel{display:none!important}}
+</style>
+<script src="js/ayuda-guias.js"></script>
+<script src="js/ayuda.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
  *  - Cada build cambia VERSION (hash de index.html); eso hace que los teléfonos
  *    detecten la versión nueva y la app se recargue sola (ver js/pwa.js).
  */
-var VERSION = 'd1a5ea60a912';
+var VERSION = 'bc8894f08aff';
 var CACHE = 'atuntro-shell-' + VERSION;
 var PORTAL = './';            // index.html del portal (la raíz del sitio)
 var PRECACHE = [

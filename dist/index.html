@@ -4356,6 +4356,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
   function logout() {
     if (sessionStorage.getItem('atuntro_view_as')) { viewAsExit(); return; }
     sessionStorage.removeItem('atuntro_session');
+    try { if (window.AYU) AYU.ocultar(); } catch(e) {}
     hideAllScreens();
     document.getElementById('screen-login').classList.add('active');
     var lp = document.getElementById('login-pass'); if (lp) lp.value = '';
@@ -4627,6 +4628,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
 
   function authShowLogin() {
     sessionStorage.removeItem('atuntro_session');
+    try { if (window.AYU) AYU.ocultar(); } catch(e) {}
     hideAllScreens();
     document.getElementById('screen-login').classList.add('active');
     loginSetBusy(false);
@@ -4677,6 +4679,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
       enterDashboard(u.role);
       startPendingLiveSync();
       try { if (window.ACC) ACC.iniciar(AUTH.realId); } catch(e) {}
+      try { if (window.AYU) AYU.iniciar(AUTH.realId); } catch(e) {}
       try { if (window.NOTIF) NOTIF.iniciar(); } catch(e) {}
       escucharEvaluador5();
       VIAJES.iniciar();
@@ -22517,6 +22520,1200 @@ var NOTIF = (function () {
     insertarCampo: insertarCampo, restaurarTipo: restaurarTipo, enviarPrueba: enviarPrueba,
     _claveVinculo: claveVinculo, _rellenar: rellenar
   };
+})();
+</script>
+<style>
+.ayu-fab{position:fixed;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;border:none;background:#F0A500;color:#0D2137;font:700 26px Arial,sans-serif;cursor:pointer;z-index:9000;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.ayu-fab.off{display:none!important}
+.ayu-panel{position:fixed;right:18px;bottom:18px;width:380px;max-width:calc(100vw - 24px);height:min(600px,calc(100vh - 36px));background:#F4F7FB;color:#0D2137;border-radius:16px;box-shadow:0 10px 36px rgba(0,0,0,.4);z-index:9001;display:none;flex-direction:column;overflow:hidden;font-family:Arial,sans-serif}
+.ayu-panel.on{display:flex}
+.ayu-head{background:#1F4E79;color:#fff;padding:11px 12px;display:flex;align-items:center;gap:10px}
+.ayu-q{width:30px;height:30px;border-radius:50%;background:#F0A500;color:#0D2137;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.ayu-ht{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.ayu-ht span{font-size:11px;color:#C8D6E5}
+.ayu-hb{background:transparent;border:none;color:#C8D6E5;font-size:20px;cursor:pointer;padding:2px 6px;line-height:1}
+.ayu-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.45}
+.ayu-msg{max-width:90%;padding:9px 11px;border-radius:14px}
+.ayu-u{align-self:flex-end;background:#2E75B6;color:#fff;border-bottom-right-radius:4px}
+.ayu-a{align-self:flex-start;background:#fff;border:1px solid #C8D6E5;border-bottom-left-radius:4px}
+.ayu-x{align-self:flex-start;background:#FFF3E0;color:#8A3A00;border:1px solid #F5C26B;border-bottom-left-radius:4px}
+.ayu-mod{font-size:11px;color:#2E75B6;font-weight:700}.ayu-tit{font-weight:700;margin:1px 0 5px}
+.ayu-pasos{margin:0;padding-left:18px}.ayu-pasos li{margin-bottom:4px}
+.ayu-mas{font-size:11px;color:#7A96B2;margin:8px 0 4px}
+.ayu-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ayu-chip{background:#fff;border:1px solid #C8D6E5;color:#1F4E79;border-radius:16px;padding:6px 10px;font:12px Arial,sans-serif;cursor:pointer;margin:2px 4px 2px 0;text-align:left}
+.ayu-form{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #C8D6E5}
+.ayu-form input{flex:1;min-width:0;border:1px solid #C8D6E5;border-radius:18px;padding:9px 13px;font:16px Arial,sans-serif;background:#F4F7FB;color:#0D2137}
+.ayu-form button{width:38px;height:38px;border-radius:50%;border:none;background:#1F4E79;color:#fff;font-size:15px;cursor:pointer;flex:none}
+.ayu-nota{font-size:12px;color:#5B6F84;margin:4px 0 8px}
+.ayu-tab{width:100%;border-collapse:collapse;font-size:11px;background:#fff;margin-bottom:10px}.ayu-tab th{background:#E9EFF6;text-align:left;padding:5px}.ayu-tab td{padding:5px;border-top:1px solid #EEF2F7;vertical-align:top}.ayu-tab tr.ayu-no td{background:#FFF3E0}
+@media (max-width:600px){.ayu-panel{right:0;bottom:0;width:100vw;max-width:100vw;height:100%;height:100dvh;border-radius:0}.ayu-fab{right:14px;bottom:14px}}
+@media print{.ayu-fab,.ayu-panel{display:none!important}}
+</style>
+<script>
+/* GENERADO por guias/generar_ayuda.py desde guias/asistente-portal.md — no editar a mano. */
+var AYUDA_GUIAS = [
+{
+"m": "General",
+"t": "Entrar al portal",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Abre el portal o la app Atuntro.",
+"Escribe tu correo y tu contraseña y pulsa <b>Entrar</b>.",
+"Si no la recuerdas, pulsa <b>¿Olvidaste tu contraseña?</b>: llega un enlace a tu correo para crear una nueva."
+],
+"o": true
+},
+{
+"m": "General",
+"t": "Cambiar la contraseña",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Arriba a la derecha pulsa el candado 🔐 (Cambiar contraseña).",
+"Revisa tu correo y sigue el enlace que llega."
+],
+"o": true
+},
+{
+"m": "General",
+"t": "Instalar la app en el teléfono",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Android: abre el portal en Chrome → menú (⋮) → <b>Instalar app</b>.",
+"iPhone: abre el portal en Safari → Compartir → <b>Añadir a pantalla de inicio</b>, y entra siempre desde ese ícono."
+],
+"o": false
+},
+{
+"m": "General",
+"t": "Activar las notificaciones",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Cuando el portal pregunte, pulsa <b>Activar</b> y acepta el permiso del teléfono.",
+"En iPhone primero instala la app (paso anterior); las notificaciones solo funcionan desde el ícono.",
+"Si las bloqueaste, actívalas desde los ajustes del teléfono o del navegador.",
+"Avisan de tareas asignadas o vencidas, reuniones, eventos y checklists vencidos."
+],
+"o": true
+},
+{
+"m": "General",
+"t": "Ver mis pendientes",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"La pantalla principal muestra <b>Tareas pendientes de tu área</b>, <b>Tus reuniones</b> y <b>Próximos eventos</b>. Pulsa <b>↻ Actualizar</b> si no ves algo reciente."
+],
+"o": false
+},
+{
+"m": "General",
+"t": "Salir",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Pulsa <b>Salir ↩</b> arriba a la derecha. Hazlo siempre en computadoras compartidas."
+],
+"o": false
+},
+{
+"m": "Gestión de Equipo",
+"t": "Crear una tarea",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Entra a <b>Gestión de Equipo → Tareas</b> y pulsa <b>+ Nueva tarea</b>.",
+"Escribe la descripción, elige departamento y responsable.",
+"Pon la fecha de vencimiento si la tiene: con ella llegan el recordatorio y el aviso de tarea vencida.",
+"Pulsa <b>Guardar</b>."
+],
+"o": true
+},
+{
+"m": "Gestión de Equipo",
+"t": "Cambiar el estado de una tarea",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Pulsa el estado de la tarea (Pendiente → En progreso → Completo). El portal guarda quién la movió y cuándo, y eso cuenta para los indicadores."
+],
+"o": false
+},
+{
+"m": "Gestión de Equipo",
+"t": "Editar una tarea",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Pulsa el lápiz ✎ de la tarea, cambia lo que necesites y pulsa <b>Guardar</b>."
+],
+"o": false
+},
+{
+"m": "Gestión de Equipo",
+"t": "Buscar tareas",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Usa los filtros de estado, departamento y responsable sobre la lista; <b>✕ Limpiar</b> los quita."
+],
+"o": false
+},
+{
+"m": "Gestión de Equipo",
+"t": "Eliminar tareas o borrar las completadas",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>⚙ Admin</b> para abrir el panel de administración.",
+"Usa el ícono 🗑 de la tarea o <b>🗑 Borrar completadas</b>."
+],
+"o": true
+},
+{
+"m": "Gestión de Equipo",
+"t": "Cargar las tareas de rutina de un viaje",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>🚢 Rutinas</b>.",
+"Pulsa <b>Cargar</b> en la rutina, revisa buque, fecha de zarpe y viaje, y pulsa <b>Cargar tareas</b>.",
+"Los días de cada tarea se cuentan desde el zarpe: -3 es tres días antes, 0 el día del zarpe.",
+"El número de viaje lo define el Master; no se puede cambiar aquí."
+],
+"o": true
+},
+{
+"m": "Gestión de Equipo",
+"t": "Crear o editar una rutina",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"En <b>🚢 Rutinas</b> pulsa <b>+ Nueva rutina</b>, ponle nombre y buque, agrega las tareas con su área y días respecto al zarpe, y pulsa <b>Guardar rutina</b>."
+],
+"o": false
+},
+{
+"m": "Gestión de Equipo",
+"t": "Agregar un evento a la Agenda",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"En <b>Agenda</b> pulsa <b>+ Nuevo evento</b>.",
+"Escribe la descripción, elige el tipo (operación u otro), la fecha y el barco o área.",
+"La Agenda también muestra sola los zarpes, arribos y vencimientos de documentos.",
+"Solo quien creó el evento (o Master) puede eliminarlo."
+],
+"o": true
+},
+{
+"m": "Gestión de Equipo",
+"t": "Convocar una reunión",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"En <b>Reuniones</b> pulsa <b>+ Convocar reunión</b>.",
+"Escribe tema, fecha, hora y lugar, y marca quiénes van.",
+"Pulsa <b>Convocar</b>. Solo los convocados ven la reunión y les llega el aviso.",
+"Solo quien convocó (o Master) puede pulsar <b>Cancelar reunión</b>."
+],
+"o": true
+},
+{
+"m": "Checklists",
+"t": "Marcar un punto del Checklist Operativo",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Abre <b>Checklist Operativo</b> y elige el barco.",
+"Entra al área y pulsa la casilla del punto que te toca.",
+"Solo el responsable asignado, el Jefe de Operaciones o Master pueden marcar o desmarcar un punto. Si te sale \"Solo … o el administrador pueden marcar este punto\", el punto es de otra persona.",
+"Si el punto no tiene responsable, pídele al Jefe de Operaciones que lo asigne.",
+"Cada marca guarda quién y cuándo; un punto desmarcado queda como \"reversado\" en el historial."
+],
+"o": true
+},
+{
+"m": "Checklists",
+"t": "Marcar una sección completa",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Usa <b>Marcar todos los sub-items de esta sección</b>: solo marca los puntos que son tuyos."
+],
+"o": false
+},
+{
+"m": "Checklists",
+"t": "Escribir notas del área",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Escribe en <b>Notas de esta área</b>, debajo de los puntos. Se guarda solo."
+],
+"o": false
+},
+{
+"m": "Checklists",
+"t": "Asignar responsables y fechas límite",
+"r": [
+"operaciones_master",
+"master"
+],
+"p": [
+"Pulsa <b>⚙ Personas</b> para ver la lista de personas.",
+"En cada punto elige el responsable y los días de la fecha límite.",
+"<b>⬇ Copiar responsables de María Fátima</b> pasa las asignaciones a María de Gracia, solo en los puntos que aún no tienen responsable."
+],
+"o": true
+},
+{
+"m": "Checklists",
+"t": "Número de viaje y fechas",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"El número de viaje y las fechas de arribo, descarga y zarpe los define el Master con <b>🚢 Viaje nuevo</b> en la pantalla principal. Nadie más puede cambiarlos."
+],
+"o": false
+},
+{
+"m": "Checklists",
+"t": "Reiniciar para un viaje nuevo",
+"r": [
+"operaciones_master",
+"master"
+],
+"p": [
+"No se reinicia a mano: <b>🚢 Viaje nuevo</b> guarda una copia del viaje en <b>Viajes anteriores</b> y deja el checklist en blanco. Se conservan los responsables y los pasos agregados."
+],
+"o": false
+},
+{
+"m": "Checklists",
+"t": "Ver viajes anteriores",
+"r": [
+"operaciones_master",
+"master"
+],
+"p": [
+"Pulsa <b>🗂 Viajes anteriores</b> y elige el viaje (solo lectura).",
+"Pulsa <b>← Volver al viaje actual</b> para regresar.",
+"Solo Master puede eliminar un viaje guardado."
+],
+"o": true
+},
+{
+"m": "Checklists",
+"t": "Descargar el reporte de cumplimiento",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Pulsa el botón del PDF (\"Descargar reporte de cumplimiento en PDF\").",
+"Si no se abre, permite las ventanas emergentes del navegador y vuelve a pulsar.",
+"En la ventana que se abre, usa <b>Guardar como PDF</b>."
+],
+"o": true
+},
+{
+"m": "Checklists",
+"t": "Marcar un paso del Checklist Administrativo",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Abre <b>Checklist Administrativo</b> y elige el barco.",
+"Marca el paso que tienes asignado; los vencidos aparecen en rojo.",
+"Un paso sin responsable solo lo puede marcar Administración o Master.",
+"Notas, fechas límite y pasos nuevos los edita Administración o Master."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Crear el cuadro del viaje",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Abre <b>Cuadro de Salida</b>, elige el barco y pulsa <b>+ Crear cuadro de salida</b>.",
+"Solo se puede crear el cuadro del viaje actual, que define el Master. Si sale \"El Master todavía no define el viaje actual\", hay que esperar a que lo cree."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Agregar líneas",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"En Trabajos, Repuestos o Materiales pulsa <b>+ Agregar líneas</b> (o <b>+ Agregar en …</b> dentro de un área).",
+"Elige si todas van a la misma área y al mismo proveedor, o cada línea por separado.",
+"Escribe el detalle y el subtotal; usa <b>+ Fila</b> o <b>+ 5 filas</b> para más.",
+"Pulsa <b>Guardar líneas</b>. Al elegir el proveedor se aplican sus retenciones solas."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Escribir o cambiar el subtotal",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Escribe el valor directo en la columna Subtotal y pulsa Enter. Funciona también en el teléfono.",
+"Solo se puede cambiar mientras la línea está en \"Registrado\". Si ya fue aprobada, pide a Administración que la revierta."
+],
+"o": false
+},
+{
+"m": "Cuadro de Salida",
+"t": "Cargar los rubros habituales",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"En <b>Materiales y servicios</b> pulsa <b>Cargar rubros habituales</b> y luego llena el valor de cada uno."
+],
+"o": false
+},
+{
+"m": "Cuadro de Salida",
+"t": "Marcar \"No aplica\"",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"En un rubro de Materiales que no se usa este viaje, pulsa <b>No aplica</b>; <b>↺ Aplica</b> lo devuelve.",
+"En Trabajos, pulsa <b>No aplica</b> en el título del área (por ejemplo Soldadura) cuando esa área no tiene trabajos. No se puede si el área ya tiene líneas."
+],
+"o": false
+},
+{
+"m": "Cuadro de Salida",
+"t": "Crear un proveedor que no está",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Dentro de <b>+ Agregar líneas</b> pulsa <b>+ Crear proveedor nuevo</b> (no se pierden las líneas escritas).",
+"Escribe la razón social y el RUC (13 dígitos, o 10 si es cédula).",
+"Si no sabes las retenciones, déjalas en 0%.",
+"Si lo crea Operaciones queda \"⏳ Por revisar\", pero se puede usar enseguida."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Enviar el cuadro",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Revisa en <b>Resumen</b> que el avance esté en 100% y que haya fecha de salida.",
+"Pulsa <b>📤 Enviar cuadro</b>.",
+"Si no deja enviar, el mensaje dice qué falta: líneas sin valor ni \"No aplica\", o áreas de trabajos vacías sin marcar.",
+"El envío cuenta para el indicador 2 del comunicado."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Corregir una línea devuelta",
+"r": [
+"operaciones",
+"operaciones_master",
+"master"
+],
+"p": [
+"Las líneas devueltas muestran \"↩ devuelta para corregir\". Corrige el valor o el detalle; cada devolución cuenta para el indicador 2."
+],
+"o": false
+},
+{
+"m": "Cuadro de Salida",
+"t": "Aprobar o anular líneas",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Abre la pestaña <b>Aprobación</b>.",
+"Pulsa <b>Aprobar</b> en una línea, o marca varias y pulsa <b>Aprobar marcadas</b> o <b>Anular marcadas</b>. El motivo es opcional.",
+"Para deshacer, en \"Aprobadas y anuladas\" pulsa <b>↩ Revertir</b> (o <b>↩ Revertir marcadas</b>); vuelven a Registrado."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Devolver una línea para que la corrijan",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>↩ Corregir</b> en la línea. Queda registrado para el indicador 2."
+],
+"o": false
+},
+{
+"m": "Cuadro de Salida",
+"t": "Hacer un contrato con un proveedor",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"En <b>Trabajos</b> pulsa <b>📄 Contrato</b> en la línea del proveedor.",
+"Marca los trabajos que entran, revisa el valor total con IVA y pulsa <b>Continuar al contrato →</b>.",
+"Si el proveedor no tiene RUC en el catálogo, escríbelo en el contrato.",
+"Para enviarlo hace falta el correo o teléfono del proveedor. <b>Volver</b> regresa al mismo cuadro."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Revisar proveedores nuevos y editar habituales",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"En <b>Proveedores</b>, abre los \"⏳ Por revisar\", corrige RUC y retenciones y pulsa <b>✓ Revisado</b>.",
+"En <b>Materiales y servicios</b> pulsa <b>⚙ Editar habituales</b> para cambiar la lista de rubros fijos; <b>Copiar lista del otro barco</b> la toma del otro buque."
+],
+"o": false
+},
+{
+"m": "Cuadro de Salida",
+"t": "Abrir o cerrar el cuadro",
+"r": [
+"master"
+],
+"p": [
+"Solo Master cambia el estado del cuadro (Abierto o Cerrado)."
+],
+"o": false
+},
+{
+"m": "Mantenimientos",
+"t": "Registrar un trabajo",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Abre <b>Mantenimientos</b>, elige el buque y pulsa <b>+ Nuevo trabajo</b>.",
+"Elige el área y la fecha en que se hizo el trabajo.",
+"Describe el trabajo realizado y pon el técnico o proveedor y el costo.",
+"Si algo quedó para después, marca <b>Quedó pendiente para el próximo viaje</b>.",
+"Pulsa <b>Guardar</b>. El número de viaje lo pone el portal (lo define el Master).",
+"Regístralo el mismo día: el portal guarda cuándo se ingresó y mide la demora."
+],
+"o": true
+},
+{
+"m": "Mantenimientos",
+"t": "Editar un trabajo",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>Editar</b> en el trabajo, corrige y pulsa <b>Guardar</b>. Queda registrado quién lo editó."
+],
+"o": false
+},
+{
+"m": "Mantenimientos",
+"t": "Borrar un trabajo",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>Borrar</b>. Durante las primeras 24 horas lo puede borrar quien registra; después solo Administración o Master."
+],
+"o": false
+},
+{
+"m": "Mantenimientos",
+"t": "Buscar trabajos",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Filtra por viaje y por área. El resumen de arriba muestra trabajos, pendientes y costo de lo filtrado."
+],
+"o": false
+},
+{
+"m": "Mantenimientos",
+"t": "Importar el Excel de mantenimientos",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>Importar Excel</b>, elige el buque del archivo y el Excel (una hoja por área). No duplica lo ya cargado."
+],
+"o": false
+},
+{
+"m": "Control de Equipos",
+"t": "Registrar un viaje y sus horas",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Abre <b>Control de Equipos</b> y elige el buque.",
+"Si el viaje no está, pulsa <b>+ Agregar viaje</b> con su fecha de zarpe y arribo (año de 4 dígitos, por ejemplo 2026).",
+"En <b>Motores</b>, escribe las horas de cada equipo en la columna del viaje. El total y el % del umbral de mantenimiento se calculan solos.",
+"En <b>Winches</b> y <b>Cables</b>, escribe el número de lances arriba de la columna del viaje y se aplica a todos."
+],
+"o": true
+},
+{
+"m": "Control de Equipos",
+"t": "Registrar un cambio de cable",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Cambia la fecha de \"Último cambio\" del cable; el portal pide la fecha de retiro y los lances del cable viejo y lo guarda en su historial (botón 🕘)."
+],
+"o": false
+},
+{
+"m": "Control de Equipos",
+"t": "Agregar equipos, winches o cables",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Usa <b>+ Agregar equipo</b>, <b>+ Agregar categoría</b>, <b>+ Agregar winche</b> o <b>+ Agregar cable / aparejo</b>."
+],
+"o": false
+},
+{
+"m": "Control Documental",
+"t": "Agregar un documento",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Pulsa <b>+ Nuevo documento</b>.",
+"Escribe nombre, embarcación, número, fecha de emisión y de vencimiento, y el valor del trámite si lo tiene.",
+"Pulsa <b>Guardar documento</b>. Los vencimientos aparecen también en la Agenda."
+],
+"o": true
+},
+{
+"m": "Control Documental",
+"t": "Adjuntar el PDF",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"En el documento pulsa <b>⬆ Subir</b> y elige el PDF. Solo se aceptan PDF. <b>Reemplazar PDF</b> o <b>Quitar PDF</b> lo cambian."
+],
+"o": false
+},
+{
+"m": "Control Documental",
+"t": "Ver lo que vence pronto",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Usa el filtro <b>Horizonte de alerta</b> (30, 60, 90 o 180 días, o todo el año) y el de embarcación. Un documento con \"⚠ Revisar fecha\" tiene una fecha dudosa.",
+"Para descargar los PDF de la vista en un ZIP, usa el botón de descarga de PDFs."
+],
+"o": false
+},
+{
+"m": "Control de Boyas",
+"t": "Ingresar boyas nuevas",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>+ Ingresar boyas</b>.",
+"Pega una boya por línea: número y luego el ISN.",
+"Elige origen, a qué barco se asigna y la fecha de alta, y pulsa <b>Ingresar boyas</b>."
+],
+"o": true
+},
+{
+"m": "Control de Boyas",
+"t": "Dar de alta o de baja varias boyas",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Opción rápida: <b>Alta / Baja por lista</b>, pega los números o ISN, elige la acción y la fecha, y pulsa <b>Aplicar</b>.",
+"Otra opción: marca las boyas en la lista y usa <b>✔ Dar de ALTA las seleccionadas</b> o <b>✕ Dar de BAJA las seleccionadas</b>. Alta sin fecha usa la de hoy."
+],
+"o": false
+},
+{
+"m": "Control de Boyas",
+"t": "Registrar una recuperación",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Selecciona la boya, escribe la fecha y dónde fue recuperada, y pulsa <b>Registrar recuperación</b>. Queda en su historial."
+],
+"o": false
+},
+{
+"m": "Control de Boyas",
+"t": "Consultar y exportar",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Pulsa un número del resumen para filtrar la lista. <b>Exportar Excel</b> e <b>Imprimir / PDF</b> sacan lo que se ve."
+],
+"o": false
+},
+{
+"m": "Plano de Red",
+"t": "Cambiar el estado de un tramo",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Elige el barco arriba.",
+"Pulsa el tramo y elige el estado: Nuevo, Bueno, Regular, Malo / Dañado o Cambio Urgente. La fecha se registra sola."
+],
+"o": true
+},
+{
+"m": "Plano de Red",
+"t": "Cambiar varios tramos a la vez",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>☐ Selección múltiple</b>.",
+"Toca o arrastra sobre los tramos; tocar el nombre de una sección la toma completa.",
+"Elige el estado o la fecha y pulsa <b>Aplicar a la selección</b>."
+],
+"o": true
+},
+{
+"m": "Plano de Red",
+"t": "Ver el historial de cambios",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Pulsa <b>🕘 Historial</b>: muestra qué paño cambió, de qué estado a cuál, cuándo y quién."
+],
+"o": false
+},
+{
+"m": "Plano de Red",
+"t": "Resetear el plano",
+"r": [
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"<b>↺ Resetear</b> borra el estado de todos los paños del barco. Úsalo solo al cambiar la red completa."
+],
+"o": false
+},
+{
+"m": "Proyectos e Inversiones",
+"t": "Agregar un ítem",
+"r": [
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"En el área, pulsa <b>＋ Agregar ítem a …</b> (o <b>＋ Agregar nueva área</b> si no existe).",
+"Escribe descripción, proveedor, valor en USD, prioridad (Alta, Media, Baja) y estado (Pendiente, En gestión, Ejecutado)."
+],
+"o": true
+},
+{
+"m": "Proyectos e Inversiones",
+"t": "Consultar proyectos",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"contabilidad",
+"master"
+],
+"p": [
+"Cada área muestra su subtotal y arriba está el total de inversión estimada."
+],
+"o": false
+},
+{
+"m": "Módulos de Administración",
+"t": "Simulador de Viaje",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Llena primero la <b>Proyección pre-zarpe</b>: captura esperada, tallas, precios, costos y avituallamiento.",
+"Al volver el barco, llena el <b>Cierre real</b> con los datos del viaje. Puedes copiar la proyección como punto de partida.",
+"El <b>Comparativo</b> muestra proyectado contra real línea por línea, marcado como favorable o desfavorable.",
+"Para ver el inventario restante, ingresa el inventario de salida con costos unitarios y los días del escenario."
+],
+"o": true
+},
+{
+"m": "Módulos de Administración",
+"t": "Dashboard Contable",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Muestra datos de Tucán: costos por viaje, cuentas por pagar, cuentas por cobrar e impuestos, con filtros por barco y viaje y antigüedad de saldos.",
+"Los datos no se cargan a mano: los actualiza Master cuando se procesan los reportes de Tucán. Si ves datos viejos, avisa a Master."
+],
+"o": false
+},
+{
+"m": "Módulos de Administración",
+"t": "Conciliación Bancaria",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Trabaja sobre la conciliación actual: saldos en bancos, cheques, pagos y cobros pendientes, préstamos y precio de combustible.",
+"Marca como pagado lo que ya se pagó; arriba aparecen los vencidos sin marcar y lo que vence en 7 días.",
+"Pulsa <b>📸 Guardar corte</b> para congelar una copia con fecha.",
+"Para ver un corte anterior, ábrelo y luego pulsa <b>← Volver a la actual</b>. Solo Master puede borrar cortes."
+],
+"o": true
+}
+];
+</script>
+<script>
+/* ════════════════════════════════════════════
+   AYUDA DEL PORTAL  (namespace AYU, CSS ayu-)
+   Botón "?" fijo que abre un buscador de las guías internas
+   (js/ayuda-guias.js, generado desde guias/asistente-portal.md).
+   - Sin IA ni servidor: busca por palabras en las guías.
+   - Solo muestra guías del rol con que se ve el portal (en "Ver como",
+     el de la persona simulada). Lo demás recibe la RESPUESTA FIJA.
+   - No da cifras ni datos: las preguntas de "cuánto / saldo / deuda"
+     reciben la respuesta fija.
+   - Historial de consultas en atuntro_ayuda/<YYYY-MM-DD>/<push>
+     = {u, n, r, q, ok, g?, ts}. Solo el Master lo lee. "Ver como" no registra.
+════════════════════════════════════════════ */
+var AYU = (function () {
+
+const VISIBLE_PARA = ['master'];          // quién ve el botón "?" (fase de prueba)
+const FB = 'atuntro_ayuda';
+const DIAS_GUARDA = 90;
+const RESPUESTA_FIJA = 'Esa consulta está fuera de lo que puedo responder. Consulta con Administración.';
+const MIN_PUNTOS = 3;
+
+const FRECUENTES = {
+  operaciones:        ['Agregar líneas', 'Registrar un trabajo', 'Marcar un punto del Checklist Operativo', 'Crear una tarea'],
+  operaciones_master: ['Asignar responsables y fechas límite', 'Enviar el cuadro', 'Registrar un trabajo', 'Crear una tarea'],
+  admin:              ['Aprobar o anular líneas', 'Hacer un contrato con un proveedor', 'Cargar las tareas de rutina de un viaje', 'Convocar una reunión'],
+  contabilidad:       ['Crear una tarea', 'Convocar una reunión', 'Activar las notificaciones', 'Cambiar la contraseña'],
+  master:             ['Aprobar o anular líneas', 'Asignar responsables y fechas límite', 'Cargar las tareas de rutina de un viaje', 'Convocar una reunión']
+};
+
+/* Palabras que no ayudan a buscar */
+const VACIAS = new Set(('a al algo como con cual cuales de del donde el en es esa ese eso esta este esto ha hacer hago hay la las le lo los me mi mis no o para pero por puedo puede que quiero se si sin su sus te tengo tu un una uno unos y ya yo debo necesito saber hace forma manera favor ayuda ayudame porfa').split(' '));
+
+/* Grupos de sinónimos: cualquier palabra del grupo cuenta como la primera */
+const SINONIMOS = [
+  ['borrar','eliminar','quitar','suprimir','sacar'],
+  ['crear','agregar','anadir','nuevo','nueva','registrar','ingresar','cargar','subir','poner','meter'],
+  ['ver','consultar','buscar','revisar','mirar','encontrar','filtrar'],
+  ['contrasena','clave','password','acceso'],
+  ['telefono','celular','movil','app','instalar'],
+  ['notificacion','aviso','alerta','recordatorio'],
+  ['barco','buque','embarcacion','nave'],
+  ['cuadro','presupuesto'],
+  ['mantenimiento','reparacion','trabajo','arreglo'],
+  ['plano','red','pano','tramo'],
+  ['boya','isn'],
+  ['documento','certificado','permiso','vencimiento','pdf'],
+  ['equipo','motor','horas','generador','winche','cable','lance'],
+  ['checklist','punto','casilla','marcar'],
+  ['proveedor','ruc'],
+  ['subtotal','valor','monto','costo'],
+  ['enviar','mandar'],
+  ['aprobar','apruebo','aprueba','aprobacion'],
+  ['devolver','devuelta','corregir','correccion'],
+  ['reunion','convocar','junta'],
+  ['tarea','pendiente','gestor'],
+  ['estado','progreso','completo','completar','terminar'],
+  ['responsable','asignar','persona'],
+  ['viaje','zarpe','descarga'],
+  ['rutina','rutinas'],
+  ['entrar','login','ingreso','sesion']
+];
+/* Preguntas de datos (cifras) → siempre respuesta fija, salvo que pregunten "cómo" */
+const DATOS = /\b(cuant[oa]s?|saldos?|deudas?|debemos|debe|deben|adeuda|cobrar|pagad[oa]s?|totales?|cifras?|ganancias?|utilidad|rentabilidad|sueldos?|salarios?)\b/;
+
+let me = null, rolVista = '', esMasterReal = false, verComo = false, listo = false;
+let idx = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db = () => firebase.database();
+const z = n => String(n).padStart(2,'0');
+const isoDe = d => d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+
+function norm(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/<[^>]+>/g,' ').replace(/[^a-z0-9ñ ]+/g,' ').replace(/ñ/g,'n');
+}
+const SUFIJOS = ['aciones','acion','amientos','amiento','ando','iendo','ados','adas','idos','idas','ado','ada','ido','ida','ar','er','ir','as','es','os','an','en','o','a','e','s'];
+function raiz(w){
+  for (let i = 0; i < SUFIJOS.length; i++) {
+    const x = SUFIJOS[i];
+    if (w.length - x.length >= 3 && w.endsWith(x)) return w.slice(0, -x.length);
+  }
+  return w;
+}
+const CANON = {};
+SINONIMOS.forEach(g => { const c = raiz(g[0]); g.forEach(w => { CANON[raiz(w)] = c; }); });
+function tokens(s){
+  return norm(s).split(/\s+/).filter(w => w && w.length > 1 && !VACIAS.has(w)).map(w => { const r = raiz(w); return CANON[r] || r; });
+}
+
+function construirIndice(){
+  idx = (window.AYUDA_GUIAS || []).map(g => ({
+    g: g,
+    t: new Set(tokens(g.t)),
+    m: new Set(tokens(g.m)),
+    p: new Set(tokens(g.p.join(' ')))
+  }));
+}
+function puntuar(qt, e){
+  let pts = 0, enTitulo = 0;
+  qt.forEach(w => {
+    if (e.t.has(w)) { pts += 3; enTitulo++; }
+    else if (e.m.has(w)) pts += 2;
+    else if (e.p.has(w)) pts += 1;
+  });
+  return { pts: pts, enTitulo: enTitulo };
+}
+function buscar(q){
+  const n = norm(q);
+  if (DATOS.test(n) && !/\b(como|donde)\b/.test(n)) return { fuera: true, motivo: 'datos' };
+  const qt = Array.from(new Set(tokens(q)));
+  if (!qt.length) return { fuera: true, motivo: 'vacia' };
+  const todas = idx.map(e => Object.assign({ e: e }, puntuar(qt, e)))
+    .filter(x => x.pts >= MIN_PUNTOS && x.enTitulo > 0)
+    .sort((a,b) => b.pts - a.pts || b.enTitulo - a.enTitulo);
+  const res = todas.filter(x => x.e.g.r.indexOf(rolVista) >= 0);
+  if (!res.length) return { fuera: true, motivo: todas.length ? 'otro-rol' : 'sin-guia' };
+  // Si lo que mejor responde es algo que este rol no hace, no se muestra lo suyo a medias.
+  if (todas[0].pts > res[0].pts) return { fuera: true, motivo: 'otro-rol' };
+  const corte = Math.max(MIN_PUNTOS, res[0].pts / 2);
+  return { fuera: false, top: res[0].e.g, otras: res.slice(1, 3).filter(x => x.pts >= corte).map(x => x.e.g) };
+}
+
+/* ── UI ── */
+function montar(){
+  if ($('ayu-fab')) return;
+  const b = document.createElement('button');
+  b.id = 'ayu-fab'; b.className = 'ayu-fab'; b.type = 'button';
+  b.setAttribute('aria-label', 'Ayuda del portal'); b.title = 'Ayuda: ¿cómo hago…?';
+  b.textContent = '?'; b.onclick = abrir;
+  document.body.appendChild(b);
+  const p = document.createElement('div');
+  p.id = 'ayu-panel'; p.className = 'ayu-panel'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','Ayuda del portal');
+  p.innerHTML =
+    '<div class="ayu-head"><div class="ayu-q">?</div><div class="ayu-ht"><b>Ayuda del portal</b><span id="ayu-sub"></span></div>' +
+    '<button class="ayu-hb" id="ayu-hist-btn" type="button" onclick="AYU.historial()" title="Historial de consultas (solo Master)">🕘</button>' +
+    '<button class="ayu-hb" type="button" onclick="AYU.cerrar()" aria-label="Cerrar">×</button></div>' +
+    '<div class="ayu-body" id="ayu-body"></div>' +
+    '<form class="ayu-form" id="ayu-form" onsubmit="AYU.enviar(event)"><input id="ayu-in" type="text" autocomplete="off" maxlength="200" placeholder="Escribe qué necesitas hacer" enterkeyhint="send"><button type="submit" aria-label="Buscar">➤</button></form>';
+  document.body.appendChild(p);
+}
+function rolNombre(r){ return ({operaciones:'Operaciones', operaciones_master:'Jefe de Operaciones', admin:'Administración', contabilidad:'Contabilidad', master:'Master'})[r] || r; }
+function bienvenida(){
+  const body = $('ayu-body'); if (!body) return;
+  const frec = (FRECUENTES[rolVista] || []).filter(t => idx.some(e => e.g.t === t && e.g.r.indexOf(rolVista) >= 0));
+  body.innerHTML = '<div class="ayu-msg ayu-a">Escribe qué necesitas hacer, por ejemplo <i>“cómo marco no aplica”</i> o <i>“crear una tarea”</i>. Te muestro los pasos.</div>' +
+    (frec.length ? '<div class="ayu-chips">' + frec.map(t => '<button type="button" class="ayu-chip" onclick="AYU.preguntar(this.textContent)">' + esc(t) + '</button>').join('') + '</div>' : '');
+}
+function abrir(){
+  const p = $('ayu-panel'); if (!p) return;
+  $('ayu-sub').textContent = 'Lo que puede hacer ' + rolNombre(rolVista) + (verComo ? ' · Ver como' : '');
+  $('ayu-hist-btn').style.display = (esMasterReal && !verComo) ? '' : 'none';
+  if (!$('ayu-body').innerHTML) bienvenida();
+  p.classList.add('on'); $('ayu-fab').classList.add('off');
+  setTimeout(() => { try { $('ayu-in').focus(); } catch(e){} }, 50);
+}
+function cerrar(){ const p = $('ayu-panel'); if (p) p.classList.remove('on'); const f = $('ayu-fab'); if (f) f.classList.remove('off'); }
+
+function guiaHTML(g){
+  const tag = g.o ? 'ol' : 'ul';
+  return '<div class="ayu-mod">' + esc(g.m) + '</div><div class="ayu-tit">' + esc(g.t) + '</div>' +
+    '<' + tag + ' class="ayu-pasos">' + g.p.map(x => '<li>' + x + '</li>').join('') + '</' + tag + '>';
+}
+function agregar(cls, html){
+  const body = $('ayu-body'); if (!body) return;
+  if (body.querySelector('.ayu-hist')) bienvenida();
+  const d = document.createElement('div'); d.className = 'ayu-msg ' + cls; d.innerHTML = html;
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+  return d;
+}
+function preguntar(q){
+  q = String(q || '').trim(); if (!q) return;
+  agregar('ayu-u', esc(q));
+  const r = buscar(q);
+  if (r.fuera) {
+    agregar('ayu-x', esc(RESPUESTA_FIJA));
+  } else {
+    let h = guiaHTML(r.top);
+    if (r.otras.length) h += '<div class="ayu-mas">También puede servirte:</div>' +
+      r.otras.map(g => '<button type="button" class="ayu-chip" data-t="' + esc(g.t) + '" onclick="AYU.verGuia(this.dataset.t)">' + esc(g.t) + '</button>').join('');
+    agregar('ayu-a', h);
+  }
+  registrar(q, !r.fuera, r.fuera ? r.motivo : r.top.t);
+}
+function verGuia(t){
+  const g = (window.AYUDA_GUIAS || []).find(x => x.t === t && x.r.indexOf(rolVista) >= 0);
+  if (g) agregar('ayu-a', guiaHTML(g));
+}
+function enviar(ev){
+  if (ev) ev.preventDefault();
+  const i = $('ayu-in'); const q = i.value; i.value = '';
+  preguntar(q);
+}
+
+/* ── Historial ── */
+function registrar(q, ok, g){
+  if (!me || verComo) return;
+  const reg = { u: me.id, n: me.name, r: me.role, q: String(q).slice(0, 200), ok: !!ok, ts: firebase.database.ServerValue.TIMESTAMP };
+  if (g) reg.g = String(g).slice(0, 120);
+  try { db().ref(FB + '/' + isoDe(new Date())).push(reg).catch(function(){}); } catch(e){}
+}
+function historial(){
+  if (!esMasterReal || verComo) return;
+  const body = $('ayu-body'); if (!body) return;
+  body.innerHTML = '<div class="ayu-hist"><div class="ayu-tit">Consultas de los últimos 30 días</div><p class="ayu-nota">Cargando…</p></div>';
+  const d = new Date(); d.setDate(d.getDate() - 30);
+  db().ref(FB).orderByKey().startAt(isoDe(d)).once('value').then(function(s){
+    const regs = [];
+    s.forEach(function(dia){ dia.forEach(function(c){ const v = c.val(); if (v && v.q) regs.push(v); }); });
+    regs.sort((a,b) => (b.ts||0) - (a.ts||0));
+    const sin = regs.filter(r => !r.ok);
+    const fila = r => '<tr class="' + (r.ok ? '' : 'ayu-no') + '"><td>' + esc(new Date(r.ts).toLocaleString('es-EC',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.q) + '</td><td>' + (r.ok ? esc(r.g || '') : '<b>Sin respuesta</b>') + '</td></tr>';
+    body.innerHTML = '<div class="ayu-hist"><div class="ayu-tit">Consultas de los últimos 30 días</div>' +
+      '<p class="ayu-nota">' + regs.length + ' consultas · <b>' + sin.length + ' sin respuesta</b> (pistas de guías que faltan).</p>' +
+      (regs.length ? '<table class="ayu-tab"><tr><th>Fecha</th><th>Persona</th><th>Pregunta</th><th>Guía mostrada</th></tr>' + regs.slice(0, 300).map(fila).join('') + '</table>' : '<p class="ayu-nota">Todavía no hay consultas.</p>') +
+      '<button type="button" class="ayu-chip" onclick="AYU.volver()">← Volver a la ayuda</button></div>';
+    limpiarViejos();
+  }).catch(function(){
+    body.innerHTML = '<div class="ayu-hist"><p class="ayu-nota">No se pudo leer el historial (sin permiso o sin conexión).</p><button type="button" class="ayu-chip" onclick="AYU.volver()">← Volver a la ayuda</button></div>';
+  });
+}
+function limpiarViejos(){
+  const d = new Date(); d.setDate(d.getDate() - DIAS_GUARDA);
+  const corte = isoDe(d);
+  db().ref(FB).orderByKey().endAt(corte).once('value').then(function(s){
+    const upd = {}; s.forEach(function(c){ if (c.key < corte) upd[c.key] = null; });
+    if (Object.keys(upd).length) db().ref(FB).update(upd).catch(function(){});
+  }).catch(function(){});
+}
+
+/* Llamado desde portal.js al terminar el inicio de sesión. */
+function ocultar(){
+  cerrar(); me = null;
+  const f = $('ayu-fab'); if (f) f.style.display = 'none';
+  const b = $('ayu-body'); if (b) b.innerHTML = '';
+}
+function iniciar(realId){
+  try {
+    const real = AUTH.users[realId]; if (!real) return;
+    const sess = JSON.parse(sessionStorage.getItem('atuntro_session') || 'null');
+    const vista = (sess && AUTH.users[sess.id]) || real;
+    verComo = !!sessionStorage.getItem('atuntro_view_as');
+    esMasterReal = real.role === 'master';
+    me = { id: realId, name: real.name, role: real.role };
+    rolVista = vista.role;
+    if (VISIBLE_PARA.indexOf(real.role) < 0) { ocultar(); return; }
+    if (!listo) { construirIndice(); montar(); listo = true; }
+    $('ayu-fab').style.display = '';
+    const body = $('ayu-body'); if (body) body.innerHTML = '';
+  } catch(e) {}
+}
+
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') cerrar(); });
+
+return { iniciar: iniciar, ocultar: ocultar, cerrar: cerrar, enviar: enviar, preguntar: preguntar, verGuia: verGuia, historial: historial, volver: bienvenida, _buscar: q => buscar(q), _rol: r => { rolVista = r; if(!idx.length) construirIndice(); } };
 })();
 </script>
 <script>

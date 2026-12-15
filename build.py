@@ -1,5 +1,7 @@
 """Compila index-dev.html -> index.html y dist/index.html inlineando js/*.js.
 
+Antes regenera js/ayuda-guias.js desde guias/asistente-portal.md (buscador de Ayuda).
+
 También genera los archivos de la PWA (app instalable):
   pwa/sw.template.js  -> sw.js (con VERSION = hash de index.html)
   pwa/manifest.webmanifest, pwa/offline.html, pwa/icons/*  -> copiados junto a cada index.html
@@ -31,7 +33,15 @@ def escribir_pwa(carpeta, ver):
     shutil.copy2(PWA / "offline.html", carpeta / "offline.html")
     shutil.copytree(PWA / "icons", carpeta / "icons", dirs_exist_ok=True)
 
+def generar_ayuda():
+    """Regenera js/ayuda-guias.js desde guias/asistente-portal.md antes de compilar."""
+    gen = R / "guias" / "generar_ayuda.py"
+    if gen.is_file():
+        import runpy
+        runpy.run_path(str(gen), run_name="__main__")
+
 if __name__ == "__main__":
+    generar_ayuda()
     out = compilar()
     destinos = sys.argv[1:] or [R / "index.html", R / "dist" / "index.html"]
     ver = version(out) if PWA.is_dir() else None
