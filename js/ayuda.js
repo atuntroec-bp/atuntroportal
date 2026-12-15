@@ -12,7 +12,7 @@
 ════════════════════════════════════════════ */
 var AYU = (function () {
 
-const VISIBLE_PARA = ['master'];          // quién ve el botón "?" (fase de prueba)
+const VISIBLE_PARA = ['operaciones','operaciones_master','admin','contabilidad','master'];  // quién ve el botón "?"
 const FB = 'atuntro_ayuda';
 const DIAS_GUARDA = 90;
 const RESPUESTA_FIJA = 'Esa consulta está fuera de lo que puedo responder. Consulta con Administración.';
