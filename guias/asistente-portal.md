@@ -1,6 +1,6 @@
 # Guías del Asistente del Portal ATUNTRO
 
-Versión: 14 dic 2026
+Versión: 17 dic 2026
 
 ## Cómo funcionan estas guías
 
@@ -277,6 +277,14 @@ Aquí se registran los trabajos de mantenimiento de cada barco por viaje y área
 
 - Filtra por viaje y por área. El resumen de arriba muestra trabajos, pendientes y costo de lo filtrado.
 
+**Consultar si ya se hizo un trabajo** — Roles: Operaciones, Jefe de Operaciones, Administración, Master
+
+1. Pulsa el botón **?** de la esquina y escribe la pregunta, por ejemplo *“cuándo se cambió el último turbo”*.
+2. Agrega el barco si quieres solo uno: *“último turbo María Fátima”* (o MF / MG).
+3. La ayuda muestra la fecha del último registro de cada barco y los 5 trabajos más recientes con su área y viaje.
+4. Si no aparece, prueba con otra palabra (la pieza o el área) o pulsa **Abrir Mantenimientos** para buscar con filtros.
+5. Solo encuentra lo que está registrado en Mantenimientos; no muestra costos.
+
 **Importar el Excel de mantenimientos** — Roles: Administración, Master
 
 - Pulsa **Importar Excel**, elige el buque del archivo y el Excel (una hoja por área). No duplica lo ya cargado.
@@ -412,7 +420,7 @@ Cuando la pregunta no está en las guías del rol, el asistente responde exactam
 > Esa consulta está fuera de lo que puedo responder. Consulta con Administración.
 
 - Solo explica pasos; nunca hace acciones en el portal.
-- No da cifras, saldos ni datos de ningún módulo.
+- No da cifras, saldos ni datos de ningún módulo. La única excepción es la consulta de trabajos hechos en Mantenimientos (fecha, barco, área, viaje y texto; sin costos), solo para los roles que ven ese módulo.
 - No explica cómo saltarse un permiso ni cómo funciona por dentro el portal.
 - Si la guía dice que algo lo hace otro rol, lo dice y nombra a quién pedirlo (por ejemplo: "eso lo aprueba Administración").
 - Responde en español, corto y en pasos numerados.

@@ -9,6 +9,9 @@
      reciben la respuesta fija.
    - Historial de consultas en atuntro_ayuda/<YYYY-MM-DD>/<push>
      = {u, n, r, q, ok, g?, ts}. Solo el Master lo lee. "Ver como" no registra.
+   - Consulta de trabajos hechos ("¿cuándo se cambió el último turbo?"):
+     busca en mantenimientos_v1/trabajos (solo roles que ven Mantenimientos).
+     Muestra fecha, buque, área, viaje y texto; nunca el costo.
 ════════════════════════════════════════════ */
 var AYU = (function () {
 
@@ -60,6 +63,85 @@ const SINONIMOS = [
 ];
 /* Preguntas de datos (cifras) → siempre respuesta fija, salvo que pregunten "cómo" */
 const DATOS = /\b(cuant[oa]s?|saldos?|deudas?|debemos|debe|deben|adeuda|cobrar|pagad[oa]s?|totales?|cifras?|ganancias?|utilidad|rentabilidad|sueldos?|salarios?)\b/;
+
+/* ── Consulta de trabajos hechos (Mantenimientos) ── */
+const MANT_ROLES = ['operaciones','operaciones_master','admin','master'];
+const MANT_INTENCION = /\b(cuando|ultim[oa]s?|historial|veces|hecho|hizo|hicieron|realizad[oa]s?|realizo|cambiad[oa]s?|cambio|cambiaron|reparad[oa]s?|reparo|instalad[oa]s?|instalo)\b/;
+/* Acciones: cada grupo cuenta como una sola ("cambio" encuentra "reemplazo"). */
+const MANT_ACCION = [['cambi','reemplaz','sustitu','renov'],['repar','arregl','reconstru','rectific'],['instal','mont'],['limpi','lav'],['revis','inspecc','chequ','verific'],['overhaul'],['calibr','ajust','regul'],['pint'],['sold'],['desmont','retir'],['fabric'],['engras','lubric'],['fumig'],['certific']];
+const MANT_VACIAS = new Set(('cuando ultimo ultima ultimos ultimas historial veces vez hecho hizo hicieron realizado realizada realizados realizadas realizo trabajo trabajos mantenimiento mantenimientos barco buque embarcacion fecha fechas ves ver dime decir sabes cuantas cuantos han ha fue fueron sido vio').split(' '));
+const BUQUES = { fatima:'María Fátima', gracia:'María de Gracia' };
+let MANT_CACHE = null, MANT_TS = 0;
+
+function mantPregunta(q){
+  const n = norm(q);
+  if (/\b(como|donde)\b/.test(n)) return false;            // "¿cómo registro…?" es una guía
+  return MANT_INTENCION.test(n) || /\b(se|ya) (cambi|repar|hiz|instal|limpi)/.test(n);
+}
+function mantCargar(){
+  if (MANT_CACHE && Date.now() - MANT_TS < 120000) return Promise.resolve(MANT_CACHE);
+  return db().ref('mantenimientos_v1/trabajos').once('value').then(s => {
+    const out = [];
+    s.forEach(c => { const v = c.val(); if (v && v.desc) out.push({ buque: v.buque, area: v.area || '', fecha: v.fecha || '', viaje: v.viaje, desc: String(v.desc), pend: v.pend || '', w: norm(v.area + ' ' + v.desc).split(/\s+/).filter(Boolean) }); });
+    MANT_CACHE = out; MANT_TS = Date.now(); return out;
+  });
+}
+function mantTerminos(q){
+  const n = norm(q).replace(/\bmaria\b/g,' ').replace(/\bde gracia\b/g,' gracia ');
+  let buque = '';
+  if (/\b(fatima|mf)\b/.test(n)) buque = 'fatima';
+  if (/\b(gracia|mg)\b/.test(n)) buque = buque ? '' : 'gracia';
+  const ws = n.split(/\s+/).filter(w => w && w.length > 2 && !VACIAS.has(w) && !MANT_VACIAS.has(w) && !/^(fatima|gracia|mf|mg|de)$/.test(w));
+  const accion = [], cosa = [];
+  ws.forEach(w => { const a = MANT_ACCION.find(g => g.some(x => w.indexOf(x) === 0)); if (a) { if (accion.indexOf(a) < 0) accion.push(a); } else cosa.push(raiz(w)); });
+  return { buque: buque, accion: accion, cosa: Array.from(new Set(cosa)) };
+}
+function mantCoincide(r, raices){ return raices.every(x => r.w.some(w => w.indexOf(x) === 0 || (x.length >= 5 && w.indexOf(x) >= 0))); }
+function mantBuscar(lista, t){
+  let rs = lista.filter(r => (!t.buque || r.buque === t.buque) && mantCoincide(r, t.cosa));
+  let conAccion = rs.filter(r => t.accion.some(g => r.w.some(w => g.some(x => w.indexOf(x) === 0))));
+  const exacto = !t.accion.length || conAccion.length > 0;
+  if (t.accion.length && conAccion.length) rs = conAccion;
+  rs.sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+  return { rs: rs, exacto: exacto };
+}
+function fFecha(f){ const p = String(f||'').split('-'); return p.length === 3 ? p[2]+'/'+p[1]+'/'+p[0] : 'Sin fecha'; }
+function haceCuanto(f){
+  if (!f) return '';
+  const d = Math.floor((Date.now() - new Date(f + 'T00:00:00').getTime()) / 86400000);
+  if (d < 0) return ''; if (d < 1) return 'hoy'; if (d < 31) return 'hace ' + d + ' día' + (d === 1 ? '' : 's');
+  const m = Math.round(d / 30.4); if (m < 12) return 'hace ' + m + ' mes' + (m === 1 ? '' : 'es');
+  const y = Math.floor(d / 365); const mm = Math.round((d - y*365) / 30.4);
+  return 'hace ' + y + ' año' + (y === 1 ? '' : 's') + (mm ? ' y ' + mm + ' mes' + (mm === 1 ? '' : 'es') : '');
+}
+function mantItem(r){
+  const v = (r.viaje !== undefined && r.viaje !== null && r.viaje !== '') ? ' · Viaje ' + esc(r.viaje) : '';
+  const txt = r.desc.length > 260 ? r.desc.slice(0, 260) + '…' : r.desc;
+  return '<div class="ayu-trab"><div class="ayu-mod">' + esc(fFecha(r.fecha)) + ' · ' + esc(BUQUES[r.buque] || r.buque) + v + '</div>' +
+    '<div class="ayu-tarea">' + esc(r.area) + '</div><div>' + esc(txt) + '</div>' + (r.pend ? '<div class="ayu-pend">Pendiente: ' + esc(r.pend) + '</div>' : '') + '</div>';
+}
+function mantResponder(q){
+  const t = mantTerminos(q);
+  if (!t.cosa.length) { agregar('ayu-a', 'Dime qué trabajo o equipo buscas, por ejemplo <i>“cuándo se cambió el último turbo”</i> o <i>“limpieza del after cooler en María Fátima”</i>.'); registrar(q, false, 'mant-sin-termino'); return; }
+  const d = agregar('ayu-a', '<span class="ayu-nota">Buscando en Mantenimientos…</span>');
+  mantCargar().then(lista => {
+    const b = mantBuscar(lista, t);
+    if (!b.rs.length) {
+      d.innerHTML = 'No encontré trabajos registrados en Mantenimientos con <b>' + esc(t.cosa.join(' ')) + '</b>' + (t.buque ? ' en ' + esc(BUQUES[t.buque]) : '') + '. Prueba con otra palabra (por ejemplo la pieza o el área) o revisa el módulo.' + botonMant();
+      registrar(q, false, 'mant-sin-resultados'); return;
+    }
+    const porBuque = {}; b.rs.forEach(r => { if (!porBuque[r.buque]) porBuque[r.buque] = r; });
+    const ult = Object.keys(porBuque).map(k => porBuque[k]).sort((a,c) => String(c.fecha).localeCompare(String(a.fecha)));
+    let h = '<div class="ayu-mod">Mantenimientos</div><div class="ayu-tit">' + (b.exacto ? 'Último registro' : 'No encontré ese trabajo exacto; lo más cercano') + '</div>' +
+      ult.map(r => '<div class="ayu-nota"><b>' + esc(BUQUES[r.buque] || r.buque) + ':</b> ' + esc(fFecha(r.fecha)) + (haceCuanto(r.fecha) ? ' (' + esc(haceCuanto(r.fecha)) + ')' : '') + '</div>').join('') +
+      b.rs.slice(0, 5).map(mantItem).join('');
+    h += '<div class="ayu-mas">' + b.rs.length + ' registro' + (b.rs.length === 1 ? '' : 's') + ' en total' + (b.rs.length > 5 ? ' · se muestran los 5 más recientes' : '') + '.</div>' + botonMant();
+    d.innerHTML = h;
+    registrar(q, true, 'Mantenimientos: ' + b.rs.length + ' resultado' + (b.rs.length === 1 ? '' : 's'));
+  }).catch(() => { d.innerHTML = 'No pude leer Mantenimientos (sin permiso o sin conexión).'; registrar(q, false, 'mant-error'); });
+  const body = $('ayu-body'); if (body) body.scrollTop = body.scrollHeight;
+}
+function botonMant(){ return typeof openMantenimientos === 'function' ? '<div><button type="button" class="ayu-chip" onclick="AYU.cerrar();openMantenimientos()">Abrir Mantenimientos</button></div>' : ''; }
 
 let me = null, rolVista = '', esMasterReal = false, verComo = false, listo = false;
 let idx = [];
@@ -143,7 +225,7 @@ function rolNombre(r){ return ({operaciones:'Operaciones', operaciones_master:'J
 function bienvenida(){
   const body = $('ayu-body'); if (!body) return;
   const frec = (FRECUENTES[rolVista] || []).filter(t => idx.some(e => e.g.t === t && e.g.r.indexOf(rolVista) >= 0));
-  body.innerHTML = '<div class="ayu-msg ayu-a">Escribe qué necesitas hacer, por ejemplo <i>“cómo marco no aplica”</i> o <i>“crear una tarea”</i>. Te muestro los pasos.</div>' +
+  body.innerHTML = '<div class="ayu-msg ayu-a">Escribe qué necesitas hacer, por ejemplo <i>“cómo marco no aplica”</i> o <i>“crear una tarea”</i>. Te muestro los pasos.' + (MANT_ROLES.indexOf(rolVista) >= 0 ? ' También puedes preguntar por trabajos hechos en los barcos, por ejemplo <i>“cuándo se cambió el último turbo”</i>.' : '') + '</div>' +
     (frec.length ? '<div class="ayu-chips">' + frec.map(t => '<button type="button" class="ayu-chip" onclick="AYU.preguntar(this.textContent)">' + esc(t) + '</button>').join('') + '</div>' : '');
 }
 function abrir(){
@@ -171,6 +253,7 @@ function agregar(cls, html){
 function preguntar(q){
   q = String(q || '').trim(); if (!q) return;
   agregar('ayu-u', esc(q));
+  if (MANT_ROLES.indexOf(rolVista) >= 0 && MANT_ROLES.indexOf(me && me.role) >= 0 && mantPregunta(q)) { mantResponder(q); return; }
   const r = buscar(q);
   if (r.fuera) {
     agregar('ayu-x', esc(RESPUESTA_FIJA));
@@ -252,5 +335,5 @@ function iniciar(realId){
 
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') cerrar(); });
 
-return { iniciar: iniciar, ocultar: ocultar, cerrar: cerrar, enviar: enviar, preguntar: preguntar, verGuia: verGuia, historial: historial, volver: bienvenida, _buscar: q => buscar(q), _rol: r => { rolVista = r; if(!idx.length) construirIndice(); } };
+return { iniciar: iniciar, ocultar: ocultar, cerrar: cerrar, enviar: enviar, preguntar: preguntar, verGuia: verGuia, historial: historial, volver: bienvenida, _buscar: q => buscar(q), _mant: (lista, q) => mantBuscar(lista, mantTerminos(q)), _mantPregunta: q => mantPregunta(q), _norm: norm, _rol: r => { rolVista = r; if(!idx.length) construirIndice(); } };
 })();

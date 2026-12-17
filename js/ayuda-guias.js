@@ -638,6 +638,24 @@ var AYUDA_GUIAS = [
 },
 {
 "m": "Mantenimientos",
+"t": "Consultar si ya se hizo un trabajo",
+"r": [
+"operaciones",
+"operaciones_master",
+"admin",
+"master"
+],
+"p": [
+"Pulsa el botón <b>?</b> de la esquina y escribe la pregunta, por ejemplo *“cuándo se cambió el último turbo”*.",
+"Agrega el barco si quieres solo uno: *“último turbo María Fátima”* (o MF / MG).",
+"La ayuda muestra la fecha del último registro de cada barco y los 5 trabajos más recientes con su área y viaje.",
+"Si no aparece, prueba con otra palabra (la pieza o el área) o pulsa <b>Abrir Mantenimientos</b> para buscar con filtros.",
+"Solo encuentra lo que está registrado en Mantenimientos; no muestra costos."
+],
+"o": true
+},
+{
+"m": "Mantenimientos",
 "t": "Importar el Excel de mantenimientos",
 "r": [
 "admin",
