@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cotización · Atún Tropical</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy-dark:#0D2137;--navy:#1F4E79;--blue:#2E75B6;--accent:#F0A500;--g100:#F4F7FB;--g300:#C8D6E5;--g500:#5F7A94;--ink:#1a2b3c;--green:#2E7D32;--green-bg:#E8F5E9;--orange:#B84300;--orange-bg:#FFF3E0;--red:#B3261E;--red-bg:#FBE6E4;--blue-bg:#E6F1FB}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Arial,sans-serif;background:var(--g100);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
+button,input,select,textarea{font:inherit}
+.hd{background:linear-gradient(135deg,#0D2137,#1A3A5C);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.hd .lg{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.hd .lg img{width:34px}
+.hd h1{font-size:15px}.hd small{display:block;color:var(--g300);font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.hd .sp{flex:1}.hd .us{font-size:12px;color:var(--g300);text-align:right}
+.hd .us button{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:3px 8px;margin-left:6px;cursor:pointer;font-size:12px}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 90px}
+.card{background:#fff;border:1px solid #DCE5EF;border-radius:10px;padding:16px;margin-bottom:12px}
+.card h2{font-size:15px;color:var(--navy);margin-bottom:10px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.meta div{background:var(--g100);border-radius:8px;padding:8px 10px}.meta b{display:block;font-size:11px;color:var(--g500);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.vence{background:var(--orange-bg);color:var(--orange);font-weight:700;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px}
+label.l{display:block;font-size:12px;color:var(--g500);font-weight:700;margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--g300);border-radius:7px;background:#fff;font-size:15px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1.5px solid var(--g300);background:#fff;color:var(--navy);border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff;font-size:16px;padding:13px;width:100%}
+.btn.wa{background:#1E9E57;border-color:#1E9E57;color:#fff}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.tot{display:grid;grid-template-columns:1fr auto;gap:4px 16px;max-width:320px;margin-left:auto;font-size:14px}.tot .t{font-weight:800;font-size:17px;color:var(--navy)}
+.file{display:block;border:2px dashed var(--g300);border-radius:10px;padding:14px;text-align:center;color:var(--g500);cursor:pointer;background:var(--g100)}
+.nota{font-size:12px;color:var(--g500)}
+.err{color:var(--red);font-size:13px;font-weight:700;margin:8px 0}
+.msg{border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px}.msg.ok{background:var(--green-bg);color:var(--green)}.msg.err{background:var(--red-bg);color:var(--red)}.msg.warn{background:var(--orange-bg);color:var(--orange)}
+.done{text-align:center;padding:36px 16px}.done .ic{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.empty{text-align:center;padding:40px 16px;color:var(--g500)}
+.blq{border:1.5px solid var(--g300);border-radius:12px;margin-bottom:12px;overflow:hidden;background:#fff}
+.blq-h{background:#EEF3F9;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.blq-h select{font-weight:700;color:var(--navy);flex:1}
+.blq-h .x{border:0;background:none;color:var(--red);font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+.fl{padding:10px 12px;border-top:1px solid #EEF2F7}
+.fl:first-of-type{border-top:0}
+.fl .top{display:flex;gap:6px;align-items:center}
+.fl .del{border:0;background:none;color:var(--g500);font-size:18px;cursor:pointer;flex:none;padding:0 2px}
+.fl .q{display:grid;grid-template-columns:.7fr 1.1fr .9fr 1fr;gap:6px;margin-top:6px;align-items:end}
+.fl .q label{font-size:11px}
+.fl .q input,.fl .q select{padding:8px 6px}
+.fl .sb{font-weight:700;color:var(--navy);text-align:right;padding:9px 0}
+.rp{display:inline-flex;align-items:center;gap:7px;margin-top:7px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;border:1.5px solid var(--g300);border-radius:8px;padding:5px 10px;background:#fff;user-select:none}
+.rp input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.rp.on{background:#FFF7E0;border-color:var(--accent)}
+.fl.esrep{background:#FFFCF3}
+.blq-f{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#FAFBFD;border-top:1px solid #EEF2F7;gap:8px}
+.blq-f b{color:var(--navy)}
+.lst{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+.lst th{background:#E9EFF6;color:var(--navy);text-align:left;padding:7px 8px;font-size:12px}
+.lst td{padding:8px;border-top:1px solid #EEF2F7;vertical-align:top}
+.lst tr.click{cursor:pointer}.lst tr.click:hover td{background:#F7FAFD}
+.lst td.r,.lst th.r{text-align:right}
+.b{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.b-pend{background:var(--orange-bg);color:var(--orange)}.b-ok{background:var(--green-bg);color:var(--green)}.b-off{background:#ECEFF3;color:#56677A}
+.repT{font-size:10px;font-weight:700;background:#FFF0C2;color:#7A5200;border-radius:6px;padding:1px 6px;margin-left:6px}
+.linkbox{display:flex;gap:6px}.linkbox input{font-size:12px;font-family:monospace}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy-dark);color:#fff;padding:10px 16px;border-radius:8px;z-index:99;font-size:14px}
+@media (max-width:560px){.g2{grid-template-columns:1fr}.hide-m{display:none}}
+@media print{.hd .us,.no-print{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="hd"><div class="lg"><img src="icons/logo.png" alt="Atún Tropical"></div><div><h1>ATÚN TROPICAL ATUNTRO S.A.</h1><small id="hd-sub">Solicitud de cotización</small></div><div class="sp"></div><div class="us" id="hd-us" hidden></div></div>
+<div class="wrap" id="app"><div class="empty">Cargando…</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ════════════════════════════════════════════
+   COTIZACIONES DE TRABAJOS (cotizar.html)
+   - ?c=<token 48 hex>: el contratista llena su cotización (sin usuario).
+   - sin ?c: Admin/Master entran con su cuenta del portal, crean solicitudes,
+     envían el link (WhatsApp / correo) y ven las respuestas.
+   Firebase atuntro_cotizaciones:
+     s/<tk>/sol  = {prov, provId, ruc, buque, viaje, trabajo, vence(ms), contacto, creadoEn, creadoPor, anulada?}
+     s/<tk>/resp = {bloques:[{area, f:[{det,cant,pu,iva,rep}]}], cond:{entrega,validez,pago,quien,obs}, tot:{sub,rep,iva,total}, pdf?:{nombre,tam}, enviadoEn, veces}
+     pdf/<tk>    = {nombre, tam, data(base64)}   (solo Admin/Master leen)
+════════════════════════════════════════════ */
+var CQ=(function(){
+'use strict';
+var CFG={apiKey:"AIzaSyDT0hq4WYxcAxxKvGNmTlH9Ha2lp6fW3y0",authDomain:"atuntro-portal.firebaseapp.com",databaseURL:"https://atuntro-portal-default-rtdb.firebaseio.com",projectId:"atuntro-portal",storageBucket:"atuntro-portal.firebasestorage.app",messagingSenderId:"390090673795",appId:"1:390090673795:web:e01a5d03e5543c8dc415b6"};
+var ROOT='atuntro_cotizaciones',AUTH='atuntro_portal_auth_v2',TZ='America/Guayaquil',MAX_PDF=5*1024*1024;
+var AREAS=['SOLDADURA','TORNERÍA','HIDRÁULICO','MECÁNICO','LIMPIEZA Y PINTURA','CARPINTERÍA','GASFITERÍA','BUCEO','ELÉCTRICO','MOTORES FUERA DE BORDA','SISTEMA DE FRÍO','ELECTRÓNICO','RED DE PESCA'];
+var BUQUES={mf:'María Fátima',mg:'María de Gracia'};
+var app=document.getElementById('app'),db=null;
+var S={user:null,sols:{},provs:{},viajes:{},det:null,tk:null,sol:null,B:[],cond:{},pdf:null,pdfPrev:null};
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function usd(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function r2(n){return Math.round(n*100)/100}
+function fTs(t){return new Date(t).toLocaleString('es-EC',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+function fCorta(t){return new Date(t).toLocaleString('es-EC',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},3000)}
+function token(){var b=new Uint8Array(24);crypto.getRandomValues(b);return Array.prototype.map.call(b,function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+function linkDe(t){return location.origin+location.pathname+'?c='+t}
+function num(v){return parseFloat(String(v).replace(/\s/g,'').replace(/,(?=\d{1,2}$)/,'.').replace(/,/g,''))||0}
+function hoyISO(){return new Date().toLocaleDateString('en-CA',{timeZone:TZ})}
+function sumarDias(n){var d=new Date(Date.now()+n*864e5);return d.toLocaleDateString('en-CA',{timeZone:TZ})}
+function msgCard(t,m){app.innerHTML='<div class="card empty"><h2>'+esc(t)+'</h2><p>'+esc(m)+'</p></div>'}
+
+/* ═════════ CONTRATISTA ═════════ */
+function abrirProveedor(tk){
+  S.tk=tk;$('hd-sub').textContent='Solicitud de cotización';
+  db.ref(ROOT+'/s/'+tk).once('value').then(function(sn){
+    var D=sn.val();
+    if(!D||!D.sol)return msgCard('Enlace no válido','Este enlace no existe o fue copiado incompleto. Pide uno nuevo a Atún Tropical.');
+    S.sol=D.sol;
+    if(D.sol.anulada)return msgCard('Solicitud cerrada','Atún Tropical anuló esta solicitud de cotización.');
+    if(Date.now()>D.sol.vence)return msgCard('Plazo terminado','El plazo para enviar esta cotización terminó el '+fTs(D.sol.vence)+'. Comunícate con '+(D.sol.contacto||'Atún Tropical')+'.');
+    var r=D.resp;
+    S.B=r&&r.bloques?JSON.parse(JSON.stringify(r.bloques)):[{area:AREAS[0],f:[nueva()]}];
+    S.B.forEach(function(b){b.f=(b.f||[]).map(function(l){return{det:l.det||'',cant:l.cant||1,pu:l.pu||0,iva:l.iva==null?15:l.iva,rep:!!l.rep}});if(!b.f.length)b.f.push(nueva())});
+    S.cond=(r&&r.cond)||{};S.pdfPrev=r&&r.pdf||null;S.yaEnviada=!!r;
+    formProveedor();
+  }).catch(function(){msgCard('No se pudo abrir','Revisa tu conexión a internet e intenta otra vez.')});
+}
+function nueva(){return{det:'',cant:1,pu:0,iva:15,rep:false}}
+function formProveedor(){
+  var s=S.sol,c=S.cond;
+  app.innerHTML='<div class="card"><h2>Hola, '+esc(s.prov)+'</h2>'+
+   (S.yaEnviada?'<div class="msg ok">Ya recibimos su cotización. Puede corregirla y volver a enviarla hasta la fecha límite.</div>':'')+
+   '<p style="margin-bottom:10px">Le pedimos su cotización de trabajos. Elija el área del trabajo y escriba debajo todo lo que incluye: mano de obra, materiales y repuestos. Marque <b>Es repuesto</b> en las líneas que sean repuestos.</p>'+
+   '<div class="meta"><div><b>Embarcación</b>'+esc(BUQUES[s.buque]||s.buque)+'</div><div><b>Viaje</b>'+esc(s.viaje||'—')+'</div><div><b>Contacto</b>'+esc(s.contacto||'Atún Tropical')+'</div></div>'+
+   '<div class="vence">⏳ Fecha límite para responder: '+esc(fTs(s.vence))+'</div>'+
+   (s.trabajo?'<div class="card" style="margin:12px 0 0;background:var(--g100);border:0;white-space:pre-line"><b>Trabajo solicitado:</b> '+esc(s.trabajo)+'</div>':'')+'</div>'+
+   '<div class="card"><h2>Detalle de su cotización</h2><div id="bloques"></div><button class="btn" type="button" onclick="CQ.addB()">+ Agregar otra área de trabajo</button>'+
+   '<div style="border-top:1px solid #E4EBF3;margin-top:14px;padding-top:12px"><div class="tot"><span>Trabajos y materiales</span><span id="tTm"></span><span>Repuestos</span><span id="tRp"></span><span>Subtotal</span><span id="tSub"></span><span>IVA</span><span id="tIva"></span><span class="t">Total</span><span class="t" id="tTot"></span></div></div></div>'+
+   '<div class="card"><h2>Condiciones</h2><div class="g2">'+
+     '<div><label class="l" for="c-entrega">Tiempo de entrega o de ejecución</label><input id="c-entrega" maxlength="120" placeholder="3 días hábiles" value="'+esc(c.entrega||'')+'"></div>'+
+     '<div><label class="l" for="c-validez">Validez de la oferta</label><input id="c-validez" maxlength="60" placeholder="15 días" value="'+esc(c.validez||'')+'"></div>'+
+     '<div><label class="l" for="c-pago">Forma de pago</label><select id="c-pago">'+['Crédito 30 días','Crédito 15 días','Contado','50% anticipo','Otra (ver observaciones)'].map(function(o){return '<option'+(c.pago===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'+
+     '<div><label class="l" for="c-quien">Persona que cotiza (nombre y celular)</label><input id="c-quien" maxlength="120" value="'+esc(c.quien||'')+'"></div></div>'+
+   '<div style="margin-top:10px"><label class="l" for="c-obs">Observaciones</label><textarea id="c-obs" rows="2" maxlength="1000" placeholder="Garantía, marcas, condiciones especiales…">'+esc(c.obs||'')+'</textarea></div></div>'+
+   '<div class="card"><h2>Su proforma en PDF <span class="nota">(opcional)</span></h2><label class="file" for="pdf" id="pdfl">'+(S.pdfPrev?'📎 Ya enviada: '+esc(S.pdfPrev.nombre)+' · toque para reemplazarla':'📎 Toque para adjuntar su proforma (PDF, máx. 5 MB)')+'</label><input type="file" id="pdf" accept="application/pdf" hidden onchange="CQ.archivo(this)"></div>'+
+   '<div class="err" id="err" hidden></div><button class="btn ok" type="button" id="b-env" onclick="CQ.enviar()">'+(S.yaEnviada?'Enviar cotización corregida':'Enviar cotización')+'</button>'+
+   '<p class="nota" style="text-align:center;margin-top:8px">Al enviar, Atún Tropical recibe su cotización. Puede corregirla con este mismo link hasta la fecha límite.</p>';
+  drawB();
+}
+function drawB(){
+  var B=S.B;
+  $('bloques').innerHTML=B.map(function(b,i){
+    return '<div class="blq"><div class="blq-h"><select aria-label="Área del trabajo" onchange="CQ.setA('+i+',this.value)">'+AREAS.map(function(a){return '<option'+(b.area===a?' selected':'')+'>'+a+'</option>'}).join('')+'</select>'+(B.length>1?'<button class="x" type="button" onclick="CQ.delB('+i+')" aria-label="Quitar área">×</button>':'')+'</div>'+
+    b.f.map(function(l,j){return '<div class="fl'+(l.rep?' esrep':'')+'"><div class="top"><input class="d" maxlength="300" value="'+esc(l.det)+'" placeholder="Descripción: mano de obra, material o repuesto" oninput="CQ.setF('+i+','+j+',\'det\',this.value)">'+(b.f.length>1?'<button class="del" type="button" onclick="CQ.delF('+i+','+j+')" aria-label="Quitar línea">✕</button>':'')+'</div>'+
+      '<label class="rp'+(l.rep?' on':'')+'"><input type="checkbox"'+(l.rep?' checked':'')+' onchange="CQ.rep('+i+','+j+',this)"> Es repuesto</label>'+
+      '<div class="q"><div><label class="l">Cant.</label><input inputmode="decimal" value="'+l.cant+'" oninput="CQ.setF('+i+','+j+',\'cant\',this.value)"></div>'+
+      '<div><label class="l">Precio unit.</label><input inputmode="decimal" value="'+(l.pu||'')+'" placeholder="0.00" oninput="CQ.setF('+i+','+j+',\'pu\',this.value)"></div>'+
+      '<div><label class="l">IVA</label><select onchange="CQ.setF('+i+','+j+',\'iva\',this.value)"><option value="15"'+(l.iva==15?' selected':'')+'>15%</option><option value="0"'+(l.iva==0?' selected':'')+'>0%</option></select></div>'+
+      '<div class="sb" id="s'+i+'_'+j+'"></div></div></div>'}).join('')+
+    '<div class="blq-f"><button class="btn sm" type="button" onclick="CQ.addF('+i+')">+ Agregar línea</button><span>Total área: <b id="ta'+i+'"></b></span></div></div>'}).join('');
+  tot();
+}
+function calc(){var s=0,v=0,rp=0;S.B.forEach(function(b){b.f.forEach(function(l){var x=r2((+l.cant||0)*(+l.pu||0));s+=x;v+=x*(+l.iva||0)/100;if(l.rep)rp+=x})});return{sub:r2(s),rep:r2(rp),iva:r2(v),total:r2(s+v)}}
+function tot(){
+  S.B.forEach(function(b,i){var t=0;b.f.forEach(function(l,j){var x=(+l.cant||0)*(+l.pu||0);t+=x;var e=$('s'+i+'_'+j);if(e)e.textContent=usd(x)});var a=$('ta'+i);if(a)a.textContent=usd(t)});
+  var c=calc();$('tTm').textContent=usd(c.sub-c.rep);$('tRp').textContent=usd(c.rep);$('tSub').textContent=usd(c.sub);$('tIva').textContent=usd(c.iva);$('tTot').textContent=usd(c.total);
+}
+function setA(i,v){S.B[i].area=v}
+function setF(i,j,k,v){var l=S.B[i].f[j];if(k==='det')l.det=v;else if(k==='iva')l.iva=+v;else l[k]=num(v);if(k!=='det')tot()}
+function rep(i,j,c){S.B[i].f[j].rep=c.checked;c.parentNode.classList.toggle('on',c.checked);c.closest('.fl').classList.toggle('esrep',c.checked);tot()}
+function addF(i){S.B[i].f.push(nueva());drawB();var el=document.querySelectorAll('.blq')[i].querySelectorAll('input.d');el[el.length-1].focus()}
+function delF(i,j){S.B[i].f.splice(j,1);drawB()}
+function addB(){var u=S.B.map(function(b){return b.area});S.B.push({area:AREAS.filter(function(a){return u.indexOf(a)<0})[0]||AREAS[0],f:[nueva()]});drawB()}
+function delB(i){S.B.splice(i,1);drawB()}
+function archivo(inp){var f=inp.files[0],l=$('pdfl');S.pdf=null;if(!f)return;
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){l.textContent='Solo se acepta PDF. Toque para elegir otro archivo.';inp.value='';return}
+  if(f.size>MAX_PDF){l.textContent='El PDF pasa de 5 MB. Toque para elegir otro.';inp.value='';return}
+  S.pdf=f;l.textContent='📎 '+f.name+' · '+Math.round(f.size/1024)+' KB (toque para cambiar)'}
+function leerB64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=no;r.readAsDataURL(f)})}
+function enviar(){
+  var e=$('err'),msg='';
+  S.B.forEach(function(b){b.f.forEach(function(l,j){if(!msg&&(!String(l.det).trim()||!(l.pu>0)||!(l.cant>0)))msg='Complete la descripción, la cantidad y el precio de la línea '+(j+1)+' de '+b.area+'.'})});
+  var ar=S.B.map(function(b){return b.area});if(!msg&&ar.some(function(a,i){return ar.indexOf(a)!==i}))msg='Hay dos bloques con la misma área. Ponga esas líneas juntas en un solo bloque.';
+  if(!msg&&!$('c-quien').value.trim())msg='Escriba el nombre y celular de la persona que cotiza.';
+  if(msg){e.textContent=msg;e.hidden=false;e.scrollIntoView({block:'center'});return}
+  e.hidden=true;var b=$('b-env');b.disabled=true;b.textContent='Enviando…';
+  var bloques=S.B.map(function(x){return{area:x.area,f:x.f.map(function(l){return{det:String(l.det).trim().slice(0,300),cant:r2(+l.cant),pu:r2(+l.pu),iva:+l.iva,rep:!!l.rep}})}});
+  var resp={bloques:bloques,cond:{entrega:$('c-entrega').value.trim(),validez:$('c-validez').value.trim(),pago:$('c-pago').value,quien:$('c-quien').value.trim(),obs:$('c-obs').value.trim()},tot:calc(),enviadoEn:firebase.database.ServerValue.TIMESTAMP,veces:1,nav:navigator.userAgent.slice(0,200)};
+  var paso=Promise.resolve();
+  if(S.pdf){var f=S.pdf;paso=leerB64(f).then(function(d){return db.ref(ROOT+'/pdf/'+S.tk).set({nombre:f.name.slice(0,120),tam:f.size,data:d})}).then(function(){resp.pdf={nombre:f.name.slice(0,120),tam:f.size}})}
+  else if(S.pdfPrev)resp.pdf=S.pdfPrev;
+  paso.then(function(){return db.ref(ROOT+'/s/'+S.tk+'/resp/veces').once('value')}).then(function(v){resp.veces=(v.val()||0)+1;return db.ref(ROOT+'/s/'+S.tk+'/resp').set(resp)}).then(function(){
+    app.innerHTML='<div class="card done"><div class="ic">✓</div><h2>¡Cotización enviada!</h2><p>Gracias. Atún Tropical ya la recibió. Si necesita corregir algo, vuelva a abrir este link antes del '+esc(fTs(S.sol.vence))+'</p></div>';scrollTo(0,0);
+  }).catch(function(){b.disabled=false;b.textContent='Enviar cotización';e.textContent='No se pudo enviar. Revise su conexión e intente otra vez. Si el plazo ya terminó, comuníquese con Atún Tropical.';e.hidden=false});
+}
+
+/* ═════════ ADMIN / MASTER ═════════ */
+function vistaLogin(m){
+  $('hd-us').hidden=true;$('hd-sub').textContent='Cotizaciones de trabajos';
+  app.innerHTML='<form class="card" id="lg" style="max-width:400px;margin:30px auto"><h2>Ingresar</h2><p class="nota" style="margin-bottom:12px">Usa tu cuenta del Portal Operativo. Solo Master y Admin.</p>'+(m?'<div class="msg err">'+esc(m)+'</div>':'')+
+   '<label class="l" for="lg-e">Correo</label><input id="lg-e" type="email" autocomplete="username" style="margin-bottom:10px"><label class="l" for="lg-p">Contraseña</label><input id="lg-p" type="password" autocomplete="current-password" style="margin-bottom:14px"><button class="btn pri" style="width:100%">Entrar</button></form>';
+  $('lg').onsubmit=function(ev){ev.preventDefault();firebase.auth().signInWithEmailAndPassword($('lg-e').value.trim(),$('lg-p').value).catch(function(){vistaLogin('Correo o contraseña incorrectos.')})};
+}
+function resolver(u){
+  if(!u)return vistaLogin();
+  if(!u.emailVerified){firebase.auth().signOut();return vistaLogin('Verifica tu correo desde el Portal Operativo antes de entrar.')}
+  db.ref(AUTH+'/uids/'+u.uid).once('value').then(function(s){var id=s.val();if(!id)throw 0;return db.ref(AUTH+'/users/'+id).once('value')}).then(function(s){
+    var p=s.val();if(!p||(p.role!=='master'&&p.role!=='admin')){firebase.auth().signOut();return vistaLogin('Tu usuario no tiene acceso a Cotizaciones.')}
+    S.user=p;var us=$('hd-us');us.innerHTML=esc(p.name)+'<button onclick="CQ.salir()">Salir</button>';us.hidden=false;escuchar();
+  }).catch(function(){firebase.auth().signOut();vistaLogin('No se pudo validar tu usuario.')});
+}
+function salir(){firebase.auth().signOut().then(function(){location.reload()})}
+function escuchar(){
+  var pend=3;function listo(){if(pend>0)pend--;if(pend===0&&!enfocado())pintar()}
+  var err=function(){msgCard('Sin permiso','No se pudo leer Cotizaciones (sin permiso o sin conexión).')};
+  db.ref(ROOT+'/s').on('value',function(s){S.sols=s.val()||{};listo()},err);
+  db.ref('cuadro_salida_v1/proveedores').once('value').then(function(s){S.provs=s.val()||{};listo()}).catch(function(){S.provs={};listo()});
+  db.ref('viajes_v1').once('value').then(function(s){S.viajes=s.val()||{};listo()}).catch(function(){S.viajes={};listo()});
+}
+function enfocado(){var a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&app.contains(a)}
+function estado(D){var s=D.sol||{};if(s.anulada)return{k:'off',l:'Anulada'};if(D.resp)return{k:'ok',l:'Respondida'};if(Date.now()>s.vence)return{k:'off',l:'Vencida sin respuesta'};return{k:'pend',l:'Esperando respuesta'}}
+function pintar(){
+  if(S.det)return detalle(S.det);
+  var ks=Object.keys(S.sols).sort(function(a,b){return(S.sols[b].sol.creadoEn||0)-(S.sols[a].sol.creadoEn||0)});
+  var nR=ks.filter(function(k){return S.sols[k].resp&&!S.sols[k].sol.anulada}).length,nP=ks.filter(function(k){return estado(S.sols[k]).k==='pend'}).length;
+  app.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><div class="nota"><b style="color:var(--navy);font-size:14px">'+nR+' respondidas</b> · '+nP+' esperando respuesta</div><button class="btn pri" onclick="CQ.nueva()">+ Pedir cotización</button></div>'+
+   (ks.length?'<div class="card" style="padding:0;overflow:hidden"><table class="lst"><tr><th>Contratista</th><th class="hide-m">Barco · viaje</th><th>Estado</th><th class="r">Total</th></tr>'+
+   ks.map(function(k){var D=S.sols[k],e=estado(D);return '<tr class="click" onclick="CQ.ver(\''+k+'\')"><td><b>'+esc(D.sol.prov)+'</b><div class="nota">'+esc(String(D.sol.trabajo||'').slice(0,70))+'</div></td><td class="hide-m">'+esc(BUQUES[D.sol.buque]||'')+' · '+esc(D.sol.viaje||'—')+'</td><td><span class="b b-'+e.k+'">'+e.l+'</span><div class="nota">'+(D.resp?fCorta(D.resp.enviadoEn):'vence '+fCorta(D.sol.vence))+'</div></td><td class="r">'+(D.resp?usd(D.resp.tot&&D.resp.tot.total):'—')+'</td></tr>'}).join('')+'</table></div>'
+   :'<div class="card empty"><h2>Todavía no hay solicitudes</h2><p>Pulsa “+ Pedir cotización” para crear la primera y mandar el link al contratista.</p></div>');
+}
+function nuevaSol(){
+  S.det=null;var pv=Object.keys(S.provs).map(function(k){return{k:k,n:S.provs[k].nombre||''}}).filter(function(p){return p.n}).sort(function(a,b){return a.n.localeCompare(b.n)});
+  var va=function(b){var x=S.viajes[b==='mf'?'fatima':'gracia'];return x&&x.actual?x.actual:''};
+  app.innerHTML='<div class="card"><h2>Pedir cotización de trabajos</h2><div id="n-msg"></div>'+
+   '<label class="l" for="n-prov">Contratista</label><input id="n-prov" list="n-provs" placeholder="Escribe o elige del catálogo" autocomplete="off" style="margin-bottom:10px"><datalist id="n-provs">'+pv.map(function(p){return '<option value="'+esc(p.n)+'">'}).join('')+'</datalist>'+
+   '<div class="g2"><div><label class="l" for="n-buque">Barco</label><select id="n-buque" onchange="document.getElementById(\'n-viaje\').value=(CQ._va(this.value))"><option value="mf">María Fátima</option><option value="mg">María de Gracia</option></select></div>'+
+   '<div><label class="l" for="n-viaje">Viaje</label><input id="n-viaje" inputmode="numeric" value="'+esc(va('mf'))+'"></div>'+
+   '<div><label class="l" for="n-fecha">Responder hasta (día)</label><input id="n-fecha" type="date" value="'+sumarDias(2)+'"></div>'+
+   '<div><label class="l" for="n-hora">Hora</label><input id="n-hora" type="time" value="17:00"></div></div>'+
+   '<label class="l" for="n-trab" style="margin-top:10px">Trabajo solicitado</label><textarea id="n-trab" rows="3" maxlength="1500" placeholder="Qué necesitas que cotice: equipo, falla, alcance…"></textarea>'+
+   '<label class="l" for="n-cont" style="margin-top:10px">Contacto de Atún Tropical</label><input id="n-cont" maxlength="120" value="'+esc(S.user.name)+'">'+
+   '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="CQ.volver()">Cancelar</button><button class="btn pri" id="n-ok" onclick="CQ.crear()">Crear link</button></div></div>';
+}
+function crear(){
+  var p=$('n-prov').value.trim().toUpperCase(),tr=$('n-trab').value.trim(),f=$('n-fecha').value,h=$('n-hora').value||'17:00',m=$('n-msg');
+  var bad=function(t){m.innerHTML='<div class="msg err">'+esc(t)+'</div>'};
+  if(!p)return bad('Escribe el contratista.');if(!tr)return bad('Escribe qué trabajo necesitas que cotice.');if(!f)return bad('Elige hasta qué día puede responder.');
+  var vence=Date.parse(f+'T'+h+':00-05:00');if(!(vence>Date.now()))return bad('La fecha límite tiene que ser en el futuro.');
+  var pid=Object.keys(S.provs).filter(function(k){return(S.provs[k].nombre||'').toUpperCase()===p})[0]||'';
+  var sol={prov:p,provId:pid,ruc:pid?(S.provs[pid].ruc||''):'',buque:$('n-buque').value,viaje:$('n-viaje').value.trim(),trabajo:tr,vence:vence,contacto:$('n-cont').value.trim(),creadoEn:firebase.database.ServerValue.TIMESTAMP,creadoPor:S.user.name};
+  $('n-ok').disabled=true;var t=token();
+  db.ref(ROOT+'/s/'+t+'/sol').set(sol).then(function(){S.det=t;toast('Link creado');detalle(t)}).catch(function(){$('n-ok').disabled=false;bad('No se pudo guardar (sin permiso o sin conexión).')});
+}
+function mensaje(D){var s=D.sol;return 'Buen día, '+s.prov+'. Atún Tropical le solicita su cotización para '+(BUQUES[s.buque]||'')+(s.viaje?' (viaje '+s.viaje+')':'')+':\n'+s.trabajo+'\n\nPor favor llénela en este link hasta el '+fTs(s.vence)+':\n'+linkDe(S.det)+'\n\nGracias.\n'+(s.contacto||'Atún Tropical')}
+function detalle(t){
+  S.det=t;var D=S.sols[t];if(!D||!D.sol){app.innerHTML='<div class="empty">Cargando…</div>';return}
+  var s=D.sol,e=estado(D),r=D.resp,txt=mensaje(D);
+  var h='<button class="btn sm" onclick="CQ.volver()" style="margin-bottom:10px">← Todas las cotizaciones</button>'+
+   '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>'+esc(s.prov)+'</h2><span class="b b-'+e.k+'">'+e.l+'</span></div>'+
+   '<div class="meta"><div><b>Barco · viaje</b>'+esc(BUQUES[s.buque]||'')+' · '+esc(s.viaje||'—')+'</div><div><b>Responder hasta</b>'+esc(fCorta(s.vence))+'</div><div><b>Creada por</b>'+esc(s.creadoPor||'')+'</div></div>'+
+   '<p style="margin-top:10px;white-space:pre-line"><b>Trabajo solicitado:</b> '+esc(s.trabajo)+'</p></div>';
+  if(!s.anulada&&!r)h+='<div class="card no-print"><h2>Enviar al contratista</h2><div class="linkbox" style="margin-bottom:10px"><input id="d-link" readonly value="'+esc(linkDe(t))+'"><button class="btn sm" onclick="CQ.copiar()">Copiar</button></div>'+
+   '<div class="g2"><div><label class="l" for="d-tel">Celular (WhatsApp)</label><div class="linkbox"><input id="d-tel" inputmode="tel" placeholder="0991234567"><a class="btn wa sm" href="#" onclick="return CQ.wa()">WhatsApp</a></div></div>'+
+   '<div><label class="l" for="d-mail">Correo</label><div class="linkbox"><input id="d-mail" type="email" placeholder="proveedor@correo.com"><a class="btn sm" href="#" onclick="return CQ.mail()">Correo</a></div></div></div>'+
+   '<p class="nota" style="margin-top:8px">Puedes abrir el link tú mismo para probar cómo lo ve el contratista.</p></div>';
+  if(r){
+    var bl=r.bloques||[],c=r.cond||{},tt=r.tot||{};
+    h+='<div class="card"><h2>Cotización recibida <span class="nota">· '+esc(fTs(r.enviadoEn))+(r.veces>1?' · corregida '+(r.veces===2?'1 vez':(r.veces-1)+' veces'):'')+'</span></h2>'+
+     bl.map(function(b){var sb=0;return '<div class="blq"><div class="blq-h"><b style="color:var(--navy)">'+esc(b.area)+'</b></div><table class="lst"><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">P. unit.</th><th class="r hide-m">IVA</th><th class="r">Subtotal</th></tr>'+
+       (b.f||[]).map(function(l){var x=r2(l.cant*l.pu);sb+=x;return '<tr><td>'+esc(l.det)+(l.rep?'<span class="repT">REPUESTO</span>':'')+'</td><td class="r">'+l.cant+'</td><td class="r">'+usd(l.pu)+'</td><td class="r hide-m">'+l.iva+'%</td><td class="r">'+usd(x)+'</td></tr>'}).join('')+
+       '<tr><td colspan="4" class="r hide-m"><b>Total área</b></td><td class="r"><b>'+usd(sb)+'</b></td></tr></table></div>'}).join('')+
+     '<div class="tot"><span>Trabajos y materiales</span><span>'+usd(tt.sub-tt.rep)+'</span><span>Repuestos</span><span>'+usd(tt.rep)+'</span><span>Subtotal</span><span>'+usd(tt.sub)+'</span><span>IVA</span><span>'+usd(tt.iva)+'</span><span class="t">Total</span><span class="t">'+usd(tt.total)+'</span></div></div>'+
+     '<div class="card"><h2>Condiciones</h2><div class="meta"><div><b>Entrega / ejecución</b>'+esc(c.entrega||'—')+'</div><div><b>Validez</b>'+esc(c.validez||'—')+'</div><div><b>Forma de pago</b>'+esc(c.pago||'—')+'</div><div><b>Cotiza</b>'+esc(c.quien||'—')+'</div></div>'+(c.obs?'<p style="margin-top:10px;white-space:pre-line"><b>Observaciones:</b> '+esc(c.obs)+'</p>':'')+
+     (r.pdf?'<div style="margin-top:12px"><button class="btn" onclick="CQ.bajarPdf()">📎 Descargar '+esc(r.pdf.nombre)+'</button></div>':'')+'</div>';
+  }
+  if(!s.anulada)h+='<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">'+(r?'<button class="btn" onclick="window.print()">Imprimir / PDF</button>':'')+'<button class="btn" id="d-anu" onclick="CQ.anular()" style="color:var(--red)">'+(r?'Cerrar solicitud':'Anular solicitud')+'</button></div>';
+  app.innerHTML=h;
+}
+function copiar(){var i=$('d-link');i.select();try{navigator.clipboard.writeText(i.value).then(function(){toast('Link copiado')},function(){document.execCommand('copy');toast('Link copiado')})}catch(e){document.execCommand('copy');toast('Link copiado')}}
+function wa(){var D=S.sols[S.det],t=($('d-tel').value||'').replace(/\D/g,'');if(t.length===10&&t[0]==='0')t='593'+t.slice(1);var u=(t?'https://wa.me/'+t:'https://wa.me/')+'?text='+encodeURIComponent(mensaje(D));window.open(u,'_blank');return false}
+function mail(){var D=S.sols[S.det],m=($('d-mail').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast('Escribe un correo válido');return false}
+  window.location.href='mailto:'+m+'?subject='+encodeURIComponent('Solicitud de cotización — Atún Tropical — '+(BUQUES[D.sol.buque]||''))+'&body='+encodeURIComponent(mensaje(D));return false}
+function anular(){var b=$('d-anu');if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar';return}
+  db.ref(ROOT+'/s/'+S.det+'/sol/anulada').set(true).then(function(){toast('Solicitud cerrada')}).catch(function(){toast('No se pudo cerrar')})}
+function bajarPdf(){db.ref(ROOT+'/pdf/'+S.det).once('value').then(function(s){var p=s.val();if(!p||!p.data)return toast('No se encontró el PDF');
+  var bin=atob(p.data),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  var url=URL.createObjectURL(new Blob([a],{type:'application/pdf'})),l=document.createElement('a');l.href=url;l.download=p.nombre||'proforma.pdf';document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(url);l.remove()},1000)}).catch(function(){toast('No se pudo descargar')})}
+function ver(t){S.det=t;detalle(t);scrollTo(0,0)}
+function volver(){S.det=null;pintar();scrollTo(0,0)}
+
+/* ═════════ INICIO ═════════ */
+(function(){
+  try{if(!firebase.apps.length)firebase.initializeApp(CFG);db=firebase.database()}catch(e){return msgCard('No se pudo conectar','Revisa tu conexión e intenta otra vez.')}
+  var tk=new URLSearchParams(location.search).get('c');
+  if(tk){if(!/^[0-9a-f]{48}$/.test(tk))return msgCard('Enlace no válido','Este enlace no existe o fue copiado incompleto. Pide uno nuevo a Atún Tropical.');return abrirProveedor(tk)}
+  firebase.auth().onAuthStateChanged(resolver);
+})();
+
+return{addB:addB,delB:delB,addF:addF,delF:delF,setA:setA,setF:setF,rep:rep,archivo:archivo,enviar:enviar,salir:salir,nueva:nuevaSol,crear:crear,ver:ver,volver:volver,copiar:copiar,wa:wa,mail:mail,anular:anular,bajarPdf:bajarPdf,
+  _va:function(b){var x=S.viajes[b==='mf'?'fatima':'gracia'];return x&&x.actual?x.actual:''}};
+})();
+</script>
+</body>
+</html>
