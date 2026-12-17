@@ -14,7 +14,8 @@ var MANT_TERM = (function () {
 const CAMBIA = [
   ['aftercooler',   ['after cooler','after-cooler','aftercoller','after cooller','cooller']],
   ['cartucho',      ['cartridge']],
-  ['towline',       ['townline','tow line']],
+  ['topline',       ['towline','townline','tow line','top line']],
+  ['caperol',       ['caberol','claverol','caverol','cabirol']],
   ['o-ring',        ['oring','o ring']],
   ['kit de sellos', ['seal kit','sealkit']],
   ['rodamiento',    ['rulimán','rulimanes','rulemán','rulemanes','ruliman','ruleman']],
@@ -31,7 +32,7 @@ const CAMBIA = [
 /* Solo para buscar (no cambian el texto). */
 const BUSCA = [
   ['turbo','turbocargador','turbo cargador','turbocompresor','turboalimentador'],
-  ['caberol','claverol','caverol','cabirol','cabrestante'],
+  ['caperol','cabrestante'],
   ['cabezote','culata'],
   ['spool','carrete'],
   ['empaquetadura','empaque','junta'],

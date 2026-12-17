@@ -650,7 +650,7 @@ var AYUDA_GUIAS = [
 "Agrega el barco si quieres solo uno: *“último turbo María Fátima”* (o MF / MG).",
 "La ayuda muestra la fecha del último registro de cada barco y los 5 trabajos más recientes con su área y viaje.",
 "Si no aparece, prueba con otra palabra (la pieza o el área) o pulsa <b>Abrir Mantenimientos</b> para buscar con filtros.",
-"Entiende los nombres que usa la gente: *rines* = anillos, *lancha* = speed boat, *after cooler* = aftercooler, *rulimán* = rodamiento, *claverol* = caberol.",
+"Entiende los nombres que usa la gente: *rines* = anillos, *lancha* = speed boat, *after cooler* = aftercooler, *rulimán* = rodamiento, *caberol / claverol / caverol* = caperol, *towline* = topline.",
 "Solo encuentra lo que está registrado en Mantenimientos; no muestra costos."
 ],
 "o": true
