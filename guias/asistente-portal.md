@@ -283,11 +283,14 @@ Aquí se registran los trabajos de mantenimiento de cada barco por viaje y área
 2. Agrega el barco si quieres solo uno: *“último turbo María Fátima”* (o MF / MG).
 3. La ayuda muestra la fecha del último registro de cada barco y los 5 trabajos más recientes con su área y viaje.
 4. Si no aparece, prueba con otra palabra (la pieza o el área) o pulsa **Abrir Mantenimientos** para buscar con filtros.
-5. Solo encuentra lo que está registrado en Mantenimientos; no muestra costos.
+5. Entiende los nombres que usa la gente: *rines* = anillos, *lancha* = speed boat, *after cooler* = aftercooler, *rulimán* = rodamiento, *claverol* = caberol.
+6. Solo encuentra lo que está registrado en Mantenimientos; no muestra costos.
 
 **Importar el Excel de mantenimientos** — Roles: Administración, Master
 
 - Pulsa **Importar Excel**, elige el buque del archivo y el Excel (una hoja por área). No duplica lo ya cargado.
+
+Al guardar o importar un trabajo, el portal cambia solo algunas palabras por el nombre real de la pieza (por ejemplo *after cooler* → aftercooler, *rines* → anillos, *lancha* → speed boat). La lista está en `js/mant-terminos.js`.
 
 En María Fátima, Gen 1 es el generador de estribor y Gen 2 el de babor.
 

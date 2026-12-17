@@ -82,11 +82,22 @@ function mantCargar(){
   if (MANT_CACHE && Date.now() - MANT_TS < 120000) return Promise.resolve(MANT_CACHE);
   return db().ref('mantenimientos_v1/trabajos').once('value').then(s => {
     const out = [];
-    s.forEach(c => { const v = c.val(); if (v && v.desc) out.push({ buque: v.buque, area: v.area || '', fecha: v.fecha || '', viaje: v.viaje, desc: String(v.desc), pend: v.pend || '', w: norm(v.area + ' ' + v.desc).split(/\s+/).filter(Boolean) }); });
+    const T = typeof MANT_TERM !== 'undefined' ? MANT_TERM.normalizar : (x => x);
+    s.forEach(c => { const v = c.val(); if (v && v.desc) out.push({ buque: v.buque, area: v.area || '', fecha: v.fecha || '', viaje: v.viaje, desc: String(v.desc), pend: v.pend, a: norm(v.area).split(/\s+/).filter(Boolean), l: T(String(v.desc)).split(/\n|(?<=[.;])\s+/).map(x => norm(x).split(/\s+/).filter(Boolean)) }); });
     MANT_CACHE = out; MANT_TS = Date.now(); return out;
   });
 }
+/* Grupos de sinónimos de piezas (js/mant-terminos.js): cada palabra buscada
+   acepta cualquier palabra de su grupo. */
+let GRUPOS = null;
+function alternativas(x){
+  if (!GRUPOS) GRUPOS = (typeof MANT_TERM !== 'undefined' ? MANT_TERM.grupos() : []).map(g => g.map(w => w.replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/).join('')));
+  // Palabra de un grupo: se aceptan solo las palabras del grupo (exactas o en plural), con "$" al final.
+  const g = GRUPOS.find(g => g.some(w => w === x || raiz(w) === x || w + 's' === x || w + 'es' === x));
+  return g ? g.map(w => w + '$') : [x];
+}
 function mantTerminos(q){
+  if (typeof MANT_TERM !== 'undefined') q = MANT_TERM.normalizar(q);
   const n = norm(q).replace(/\bmaria\b/g,' ').replace(/\bde gracia\b/g,' gracia ');
   let buque = '';
   if (/\b(fatima|mf)\b/.test(n)) buque = 'fatima';
@@ -94,12 +105,23 @@ function mantTerminos(q){
   const ws = n.split(/\s+/).filter(w => w && w.length > 2 && !VACIAS.has(w) && !MANT_VACIAS.has(w) && !/^(fatima|gracia|mf|mg|de)$/.test(w));
   const accion = [], cosa = [];
   ws.forEach(w => { const a = MANT_ACCION.find(g => g.some(x => w.indexOf(x) === 0)); if (a) { if (accion.indexOf(a) < 0) accion.push(a); } else cosa.push(raiz(w)); });
-  return { buque: buque, accion: accion, cosa: Array.from(new Set(cosa)) };
+  return { buque: buque, accion: accion, cosa: Array.from(new Set(cosa)).map(alternativas) };
 }
-function mantCoincide(r, raices){ return raices.every(x => r.w.some(w => w.indexOf(x) === 0 || (x.length >= 5 && w.indexOf(x) >= 0))); }
+/* Todas las palabras buscadas deben estar en una misma línea del trabajo (o en su área). */
+function mantCoincide(r, grupos){
+  for (let i = 0; i < r.l.length; i++) if (lineaCoincide(r.a.concat(r.l[i]), grupos)) { r.hit = i; return true; }
+  return false;
+}
+function lineaCoincide(w0, grupos){
+  const ws = w0.concat(w0.slice(0, -1).map((w, i) => w + w0[i+1]));   // también palabras pegadas: "seal kit" = "sealkit"
+  return grupos.every(alt => alt.some(x => {
+    if (x.slice(-1) === '$') { const b = x.slice(0, -1); return ws.some(w => w === b || w === b + 's' || w === b + 'es'); }
+    return ws.some(w => w.indexOf(x) === 0 || (x.length >= 5 && w.indexOf(x) >= 0));
+  }));
+}
 function mantBuscar(lista, t){
   let rs = lista.filter(r => (!t.buque || r.buque === t.buque) && mantCoincide(r, t.cosa));
-  let conAccion = rs.filter(r => t.accion.some(g => r.w.some(w => g.some(x => w.indexOf(x) === 0))));
+  let conAccion = rs.filter(r => t.accion.some(g => r.l[r.hit].some(w => g.some(x => w.indexOf(x) === 0))));
   const exacto = !t.accion.length || conAccion.length > 0;
   if (t.accion.length && conAccion.length) rs = conAccion;
   rs.sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
@@ -116,9 +138,12 @@ function haceCuanto(f){
 }
 function mantItem(r){
   const v = (r.viaje !== undefined && r.viaje !== null && r.viaje !== '') ? ' · Viaje ' + esc(r.viaje) : '';
-  const txt = r.desc.length > 260 ? r.desc.slice(0, 260) + '…' : r.desc;
+  const ls = (typeof MANT_TERM !== 'undefined' ? MANT_TERM.normalizar(r.desc) : r.desc).split(/\n|(?<=[.;])\s+/);
+  let txt = ls[r.hit || 0] || r.desc;
+  if (txt.length > 260) txt = txt.slice(0, 260) + '…';
+  const mas = ls.length > 1 ? ' <span class="ayu-nota">(parte de un reporte con ' + ls.length + ' líneas)</span>' : '';
   return '<div class="ayu-trab"><div class="ayu-mod">' + esc(fFecha(r.fecha)) + ' · ' + esc(BUQUES[r.buque] || r.buque) + v + '</div>' +
-    '<div class="ayu-tarea">' + esc(r.area) + '</div><div>' + esc(txt) + '</div>' + (r.pend ? '<div class="ayu-pend">Pendiente: ' + esc(r.pend) + '</div>' : '') + '</div>';
+    '<div class="ayu-tarea">' + esc(r.area) + '</div><div>' + esc(txt) + mas + '</div>' + (r.pend ? '<div class="ayu-pend">' + (r.pend === true ? 'Quedó pendiente para el próximo viaje' : 'Pendiente: ' + esc(r.pend)) + '</div>' : '') + '</div>';
 }
 function mantResponder(q){
   const t = mantTerminos(q);
@@ -127,7 +152,7 @@ function mantResponder(q){
   mantCargar().then(lista => {
     const b = mantBuscar(lista, t);
     if (!b.rs.length) {
-      d.innerHTML = 'No encontré trabajos registrados en Mantenimientos con <b>' + esc(t.cosa.join(' ')) + '</b>' + (t.buque ? ' en ' + esc(BUQUES[t.buque]) : '') + '. Prueba con otra palabra (por ejemplo la pieza o el área) o revisa el módulo.' + botonMant();
+      d.innerHTML = 'No encontré trabajos registrados en Mantenimientos con <b>' + esc(t.cosa.map(a => a[0]).join(' ')) + '</b>' + (t.buque ? ' en ' + esc(BUQUES[t.buque]) : '') + '. Prueba con otra palabra (por ejemplo la pieza o el área) o revisa el módulo.' + botonMant();
       registrar(q, false, 'mant-sin-resultados'); return;
     }
     const porBuque = {}; b.rs.forEach(r => { if (!porBuque[r.buque]) porBuque[r.buque] = r; });

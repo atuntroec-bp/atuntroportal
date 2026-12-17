@@ -276,7 +276,7 @@ function guardar(){
   if (!$('mm-fecha').value) { $('mm-err').textContent = 'Pon la fecha del trabajo.'; return; }
   if (c && !/^\s*\d+([.,]\d+)?\s*$/.test(c)) { $('mm-err').textContent = 'El costo debe ser un número (ej.: 150,50).'; return; }
   const rec = { buque:$('mm-buque').value, area:$('mm-area').value, fecha:$('mm-fecha').value, viaje:$('mm-viaje').value ? +$('mm-viaje').value : '',
-    desc:d, tec:$('mm-tec').value.trim(), costo:c, pend:$('mm-pend').checked };
+    desc:(typeof MANT_TERM !== 'undefined' ? MANT_TERM.normalizar(d) : d), tec:$('mm-tec').value.trim(), costo:c, pend:$('mm-pend').checked };
   const id = st.edit || nid(), prev = DATA[id] || {};
   if (role() !== 'master') rec.viaje = st.edit ? (prev.viaje == null ? '' : prev.viaje) : (fijo(rec.buque) ? +fijo(rec.buque) : '');
   rec.cre = prev.cre || firmaIngreso(); if (st.edit) rec.mod = firma(); if (prev.imp) rec.imp = true;
@@ -315,7 +315,7 @@ function leerTabla(rows, buque){
     const v = cV >= 0 && r[cV] !== null && String(r[cV]).trim() !== '' ? parseInt(r[cV], 10) : '';
     out.push({ buque: /f[aá]tima/.test(nb) ? 'fatima' : /gracia/.test(nb) ? 'gracia' : buque,
       area: String(r[cA]||'Trabajos extra').trim(), fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '', viaje: isNaN(v) ? '' : v,
-      desc: d, tec: cT >= 0 ? String(r[cT]||'').trim() : '', costo: cC >= 0 && r[cC] != null ? String(r[cC]).trim() : '',
+      desc: (typeof MANT_TERM !== 'undefined' ? MANT_TERM.normalizar(d) : d), tec: cT >= 0 ? String(r[cT]||'').trim() : '', costo: cC >= 0 && r[cC] != null ? String(r[cC]).trim() : '',
       pend: cP >= 0 && /^s[ií]/i.test(String(r[cP]||'')) });
   });
   return out;
@@ -356,7 +356,7 @@ function leerLibro(wb, buque){
       if (cur && v != null && String(v).trim() !== '' && !horas) { const n = parseInt(String(v).trim(), 10); if (!isNaN(n)) cur.viaje = n; }
     }
     if (!area) return;
-    blocks.forEach(x => { if (x.lineas.length) out.push({ buque:buque, area:x.area, fecha:x.fecha, viaje:x.viaje, desc:x.lineas.join('\n'), tec:'', costo:'', pend:false }); });
+    blocks.forEach(x => { if (x.lineas.length) out.push({ buque:buque, area:x.area, fecha:x.fecha, viaje:x.viaje, desc:(typeof MANT_TERM !== 'undefined' ? MANT_TERM.normalizar(x.lineas.join('\n')) : x.lineas.join('\n')), tec:'', costo:'', pend:false }); });
   });
   // misma fecha = mismo viaje: completa los que no lo traen
   const mp = {};
