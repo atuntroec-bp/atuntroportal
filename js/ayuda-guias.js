@@ -508,6 +508,36 @@ var AYUDA_GUIAS = [
 },
 {
 "m": "Cuadro de Salida",
+"t": "Pedir una cotización a un contratista",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"En <b>Trabajos</b> pulsa <b>💬 Cotizar</b> en el título del área (por ejemplo Hidráulico).",
+"Escribe o elige el contratista, qué trabajo debe cotizar y hasta qué día y hora puede responder.",
+"Pulsa <b>Crear link</b> y mándalo con <b>WhatsApp</b> o <b>Correo</b>, o pulsa <b>Copiar</b>.",
+"El contratista llena su cotización en el link, sin usuario, hasta la fecha límite. Puede corregirla con el mismo link."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
+"t": "Revisar y pasar una cotización al cuadro",
+"r": [
+"admin",
+"master"
+],
+"p": [
+"Abre la pestaña <b>Cotizaciones</b>: muestra por área quién respondió y quién falta.",
+"Pulsa <b>Ver</b> para revisar líneas, condiciones y el PDF adjunto.",
+"Pulsa <b>Pasar al cuadro</b> y elige el proveedor del catálogo. Las líneas entran como Registrado: en Trabajos dentro de su área, y las marcadas como repuesto en Repuestos.",
+"Para cerrar una solicitud que ya no necesitas, pulsa <b>✕</b>: el link deja de aceptar respuestas."
+],
+"o": true
+},
+{
+"m": "Cuadro de Salida",
 "t": "Hacer un contrato con un proveedor",
 "r": [
 "admin",

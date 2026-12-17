@@ -222,6 +222,20 @@ Es el presupuesto de cada salida por barco y viaje, con pestañas **Resumen**, *
 
 - Pulsa **↩ Corregir** en la línea. Queda registrado para el indicador 2.
 
+**Pedir una cotización a un contratista** — Roles: Administración, Master
+
+1. En **Trabajos** pulsa **💬 Cotizar** en el título del área (por ejemplo Hidráulico).
+2. Escribe o elige el contratista, qué trabajo debe cotizar y hasta qué día y hora puede responder.
+3. Pulsa **Crear link** y mándalo con **WhatsApp** o **Correo**, o pulsa **Copiar**.
+4. El contratista llena su cotización en el link, sin usuario, hasta la fecha límite. Puede corregirla con el mismo link.
+
+**Revisar y pasar una cotización al cuadro** — Roles: Administración, Master
+
+1. Abre la pestaña **Cotizaciones**: muestra por área quién respondió y quién falta.
+2. Pulsa **Ver** para revisar líneas, condiciones y el PDF adjunto.
+3. Pulsa **Pasar al cuadro** y elige el proveedor del catálogo. Las líneas entran como Registrado: en Trabajos dentro de su área, y las marcadas como repuesto en Repuestos.
+4. Para cerrar una solicitud que ya no necesitas, pulsa **✕**: el link deja de aceptar respuestas.
+
 **Hacer un contrato con un proveedor** — Roles: Administración, Master
 
 1. En **Trabajos** pulsa **📄 Contrato** en la línea del proveedor.

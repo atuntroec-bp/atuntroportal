@@ -123,6 +123,67 @@ function abrirCT(qs, titulo){
   fr.src = CT_PAGE + qs + '&embed=1';
   o.classList.add('show'); document.body.style.overflow='hidden';
 }
+/* ── Cotizaciones de trabajos (cotizar.html) · solo Admin/Master ──
+   atuntro_cotizaciones/s/<tk>/{sol:{prov,provId,ruc,buque:'mf'|'mg',viaje,area,trabajo,vence,contacto,creadoEn,creadoPor,anulada?}, resp:{bloques,cond,tot,pdf?,enviadoEn,veces}}
+   "Pasar al cuadro" crea líneas con cot:<tk> (Trabajos en su área; las marcadas "Es repuesto" en Repuestos). */
+const COT_ROOT = 'atuntro_cotizaciones';
+const COT_PAGE = 'cotizar.html';
+let COT = {}, cotListening = false;
+function escucharCot(){
+  if (cotListening || !fbReady || !P.contrato(role())) return;
+  cotListening = true;
+  db.ref(COT_ROOT+'/s').on('value', function(snap){
+    COT = snap.val() || {};
+    if (modalAbierto() || hasFocusInside()) pendingRender = true; else render();
+  }, function(){ cotListening = false; COT = {}; });
+}
+const cotBuque = () => st.barco==='MF' ? 'mf' : 'mg';
+function cotsViaje(){
+  return Object.keys(COT).filter(tk => { const s = COT[tk] && COT[tk].sol; return s && s.buque===cotBuque() && String(s.viaje)===String(st.viaje); })
+    .sort((a,b)=>((COT[b].sol.creadoEn||0)-(COT[a].sol.creadoEn||0)));
+}
+const cotPasada = tk => its(cur()).some(i=>i.cot===tk);
+function cotEstado(tk){
+  const D = COT[tk]||{}, s = D.sol||{};
+  if (cotPasada(tk)) return {k:'ok', l:'Pasada al cuadro'};
+  if (s.anulada) return {k:'off', l:'Cerrada'};
+  if (D.resp) return {k:'resp', l:'Respondida'};
+  if (Date.now() > (s.vence||0)) return {k:'off', l:'Vencida sin respuesta'};
+  return {k:'pend', l:'Esperando respuesta'};
+}
+const cotLink = tk => location.origin + location.pathname.replace(/[^\/]*$/, '') + COT_PAGE + '?c=' + tk;
+function cotFecha(t){ return new Date(t).toLocaleString('es-EC',{timeZone:'America/Guayaquil',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }
+function cotMensaje(tk){
+  const s = COT[tk].sol;
+  return 'Buen día, '+s.prov+'. Atún Tropical le solicita su cotización de trabajos de '+(s.area||'')+' para '+BARCOS[st.barco]+' (viaje '+s.viaje+'):\n'+s.trabajo+
+    '\n\nPor favor llénela en este link hasta el '+cotFecha(s.vence)+':\n'+cotLink(tk)+'\n\nGracias.\n'+(s.contacto||'Atún Tropical');
+}
+function cotToken(){ const b=new Uint8Array(24); crypto.getRandomValues(b); return Array.prototype.map.call(b,x=>('0'+x.toString(16)).slice(-2)).join(''); }
+function vCot(){
+  const ks = cotsViaje();
+  let h = `<div class="csal-tool"><span class="csal-note">Cotizaciones de trabajos pedidas por link para este viaje. Pide una nueva con “💬 Cotizar” en el título de cada área de Trabajos.</span></div>`;
+  if (!ks.length) return h + `<div class="csal-card"><div class="csal-empty">Todavía no hay cotizaciones para el viaje ${esc(st.viaje)}.</div></div>`;
+  const porArea = {}; ks.forEach(tk=>{ const a=COT[tk].sol.area||'—'; (porArea[a]=porArea[a]||[]).push(tk); });
+  Object.keys(porArea).forEach(a=>{
+    h += `<div class="csal-card"><div class="csal-card-h"><h3>${esc(a)}<span class="meta">${porArea[a].length} solicitud${porArea[a].length>1?'es':''}</span></h3></div><div class="csal-scroll"><table class="csal-t"><tr><th>Contratista</th><th>Estado</th><th class="r">Total</th><th class="csal-hide-m">Entrega</th><th></th></tr>`;
+    porArea[a].forEach(tk=>{ const D=COT[tk], s=D.sol, r=D.resp, e=cotEstado(tk);
+      h += `<tr><td><b>${esc(s.prov)}</b><div class="csal-hist">${esc(String(s.trabajo||'').slice(0,90))}</div></td>
+        <td><span class="csal-cot cot-${e.k}">${e.l}</span><div class="csal-hist">${r?'recibida '+esc(new Date(r.enviadoEn).toLocaleString('es-EC',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'vence '+esc(new Date(s.vence).toLocaleString('es-EC',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</div></td>
+        <td class="r">${r&&r.tot?`<b>${$(r.tot.total)}</b>`:'—'}</td><td class="csal-hide-m" style="font-size:11px">${esc(r&&r.cond?r.cond.entrega||'':'')}</td>
+        <td><div class="csal-acts">${r?`<button class="csal-btn" onclick="CSAL.cotVer('${tk}')">Ver</button>`:''}${r&&!cotPasada(tk)&&editable()?`<button class="csal-btn ok" onclick="CSAL.cotPasar('${tk}')">Pasar al cuadro</button>`:''}${!r&&!s.anulada&&Date.now()<s.vence?`<button class="csal-btn" onclick="CSAL.cotEnviar('${tk}')">Enviar link</button>`:''}${!s.anulada&&!cotPasada(tk)?`<button class="csal-btn warn" title="Cerrar la solicitud: el link deja de aceptar respuestas" onclick="CSAL.cotAnular('${tk}')">✕</button>`:''}</div></td></tr>`; });
+    h += `</table></div></div>`;
+  });
+  return h;
+}
+function cotDetalleHtml(tk){
+  const D=COT[tk], s=D.sol, r=D.resp||{}, c=r.cond||{}, t=r.tot||{};
+  return `<div class="csal-note" style="margin-bottom:8px">${esc(s.area||'')} · recibida ${esc(cotFecha(r.enviadoEn))}${r.veces>1?' · corregida '+(r.veces-1)+(r.veces===2?' vez':' veces'):''}</div>` +
+    (r.bloques||[]).map(b=>`<div class="csal-card" style="margin-bottom:8px"><div class="csal-card-h"><h3>${esc(b.area)}</h3></div><div class="csal-scroll"><table class="csal-t"><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">P. unit.</th><th class="r">IVA</th><th class="r">Subtotal</th></tr>${(b.f||[]).map(l=>`<tr><td>${esc(l.det)}${l.rep?' <span class="csal-cot cot-rep">Repuesto</span>':''}</td><td class="r">${esc(l.cant)}</td><td class="r">${$(l.pu)}</td><td class="r">${esc(l.iva)}%</td><td class="r">${$(Math.round(l.cant*l.pu*100)/100)}</td></tr>`).join('')}</table></div></div>`).join('') +
+    `<div class="csal-calc"><span>Trabajos y materiales</span><b>${$((t.sub||0)-(t.rep||0))}</b><span>Repuestos</span><b>${$(t.rep)}</b><span>IVA</span><b>${$(t.iva)}</b><span>Total</span><b>${$(t.total)}</b></div>` +
+    `<div class="csal-note" style="margin-top:8px">Entrega: <b>${esc(c.entrega||'—')}</b> · Validez: <b>${esc(c.validez||'—')}</b> · Pago: <b>${esc(c.pago||'—')}</b> · Cotiza: <b>${esc(c.quien||'—')}</b>${c.obs?'<br>Observaciones: '+esc(c.obs):''}</div>` +
+    (r.pdf?`<div style="margin-top:8px"><button class="csal-btn" onclick="CSAL.cotPdf('${tk}')">📎 Descargar ${esc(r.pdf.nombre)}</button></div>`:'');
+}
+
 function fallo(e){
   const permiso = e && /permission/i.test(String(e.code||e.message||''));
   toast(permiso ? 'No se guardó: no tienes permiso para este cambio' : 'No se guardó: sin conexión', true);
@@ -190,10 +251,10 @@ function render(){
   const L = its(c);
   const cnt = b => L.filter(i=>i.bloque===b).length;
   const pend = L.filter(i=>i.estado==='registrado').length;
-  const tabs = [['resumen','Resumen'],['trab','Trabajos',cnt('trab')],['rep','Repuestos',cnt('rep')],['mat','Materiales y servicios',cnt('mat')],['aprob','Aprobación',pend],tabProv()];
+  const tabs = [['resumen','Resumen'],['trab','Trabajos',cnt('trab')],['rep','Repuestos',cnt('rep')],['mat','Materiales y servicios',cnt('mat')],['aprob','Aprobación',pend]].concat(P.contrato(role())?[['cot','Cotizaciones',(()=>{ const n=cotsViaje().filter(tk=>cotEstado(tk).k==='resp').length; return n||null; })()]]:[]).concat([tabProv()]);
   tabsEl.innerHTML = tabs.map(t=>`<button class="csal-tab ${st.tab===t[0]?'active':''}" onclick="CSAL.tab('${t[0]}')">${t[1]}${t[2]!=null?`<span class="n">${t[2]}</span>`:''}</button>`).join('');
   body.innerHTML = (cerrado()?`<div class="csal-lock">🔒 Cuadro cerrado${c.estadoPor?' por '+quien(c.estadoPor)+' · '+esc(c.estadoPor.f):''}. ${role()==='master'?'Como Master puedes seguir editando o reabrirlo.':'Solo el Master puede reabrirlo.'}</div>`:'') +
-    ({resumen:vResumen, trab:()=>vBloque('trab'), rep:()=>vBloque('rep'), mat:()=>vBloque('mat'), aprob:vAprob, prov:vProv})[st.tab]();
+    (({resumen:vResumen, trab:()=>vBloque('trab'), rep:()=>vBloque('rep'), mat:()=>vBloque('mat'), aprob:vAprob, prov:vProv, cot:vCot})[st.tab] || vResumen)();
 }
 
 function vBar(c){
@@ -294,7 +355,8 @@ function tablaGrupo(titulo, L, b, key, ix){
     if (naInfo) naG = `<span class="csal-na" title="Marcado por ${esc(quienTxt(naInfo))} · ${esc(naInfo.f||'')}">No aplica</span>${canNA?`<button class="csal-btn" title="Volver a esperar trabajos en esta área" onclick="event.stopPropagation();CSAL.areaNA(${ix},false)">↺</button>`:''}`;
     else if (vacia && canNA) naG = `<button class="csal-btn" title="Este viaje no tiene trabajos de ${esc(titulo)}" onclick="event.stopPropagation();CSAL.areaNA(${ix},true)">No aplica</button>`;
   }
-  let h = `<div class="csal-card"><div class="csal-card-h" data-k="${esc(k)}" onclick="CSAL.toggle(this.dataset.k)"><h3>${open?'▾':'▸'} ${esc(titulo)}<span class="meta">${L.length} líneas</span></h3><span class="csal-tool-r">${naInfo?'':addG}${naG}<span class="t">${$(t)}</span></span></div>`;
+  const cotG = b==='trab' && P.contrato(role()) && editable() && !naInfo ? `<button class="csal-btn" title="Pedir cotización por link a un contratista" onclick="event.stopPropagation();CSAL.cotNueva(${ix})">💬 Cotizar</button>` : '';
+  let h = `<div class="csal-card"><div class="csal-card-h" data-k="${esc(k)}" onclick="CSAL.toggle(this.dataset.k)"><h3>${open?'▾':'▸'} ${esc(titulo)}<span class="meta">${L.length} líneas</span></h3><span class="csal-tool-r">${cotG}${naInfo?'':addG}${naG}<span class="t">${$(t)}</span></span></div>`;
   if (!open) return h+'</div>';
   if (!L.length) return h+`<div class="csal-empty" style="padding:9px 14px;text-align:left">${naInfo?`No aplica en este viaje · marcado por ${quien(naInfo)} · ${esc(naInfo.f||'')}`:`Sin ${b==='mat'?'rubros':'trabajos en esta área'}.`}</div></div>`;
   h += `<div class="csal-scroll"><table class="csal-t"><tr><th>Detalle</th><th>Proveedor</th><th class="r">Subtotal</th><th class="r">IVA</th><th class="r">Total</th><th class="r csal-hide-m">A pagar</th><th>Estado</th><th class="csal-hide-m">Observación</th><th></th></tr>`;
@@ -524,7 +586,7 @@ const api = {
       if (scr) scr.addEventListener('focusout', ()=>setTimeout(()=>{ if (pendingRender && !hasFocusInside() && !modalAbierto()) render(); }, 150));
       initFirebase();
     }
-    escucharContratos();
+    escucharContratos(); escucharCot();
     elegirViaje(); render();
   },
   setBarco(b){ st.barco=b; st.viaje=null; elegirViaje(); render(); },
@@ -873,6 +935,96 @@ const api = {
     o.classList.remove('show'); document.body.style.overflow='';
     const fr = document.getElementById('csal-ctfr'); if (fr) fr.src = 'about:blank';
     render();
+  },
+  cotNueva(ix){
+    if (!P.contrato(role())) return;
+    const a = areaLista()[ix]; if (!a) return;
+    const d = new Date(Date.now()+2*864e5).toLocaleDateString('en-CA',{timeZone:'America/Guayaquil'});
+    openM(`<h4>💬 Pedir cotización · ${esc(a)}</h4>
+      <p class="csal-note" style="margin-bottom:10px">${BARCOS[st.barco]} · viaje ${esc(st.viaje)}. Se crea un link para que el contratista llene su cotización de ${esc(a)}.</p>
+      <div class="csal-row"><label>Contratista</label><input id="csm-cprov" list="csm-cprovs" placeholder="Escribe o elige del catálogo" autocomplete="off"><datalist id="csm-cprovs">${provs().sort((x,y)=>String(x.nombre).localeCompare(y.nombre)).map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist></div>
+      <div class="csal-row"><label>Trabajo que debe cotizar</label><textarea id="csm-ctrab" rows="3" maxlength="1500" placeholder="Equipo, falla, alcance…"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="csal-row"><label>Responder hasta</label><input id="csm-cdia" type="date" value="${d}"></div><div class="csal-row"><label>Hora</label><input id="csm-chora" type="time" value="17:00"></div></div>
+      <div class="csal-row"><label>Contacto de Atún Tropical</label><input id="csm-ccont" maxlength="120" value="${esc(user.name)}"></div>
+      <div class="csal-mact"><button class="csal-btn" onclick="CSAL.close()">Cancelar</button><button class="csal-btn pri" id="csm-cok" onclick="CSAL.cotCrear(${ix})">Crear link</button></div>`);
+  },
+  cotCrear(ix){
+    const a = areaLista()[ix];
+    const nom = (document.getElementById('csm-cprov').value||'').trim().toUpperCase();
+    const tr = (document.getElementById('csm-ctrab').value||'').trim();
+    const dia = document.getElementById('csm-cdia').value, hora = document.getElementById('csm-chora').value||'17:00';
+    if (!nom) return toast('Escribe el contratista', true);
+    if (!tr) return toast('Escribe qué trabajo debe cotizar', true);
+    const vence = Date.parse(dia+'T'+hora+':00-05:00');
+    if (!(vence > Date.now())) return toast('La fecha límite tiene que ser en el futuro', true);
+    const p = provs().find(x=>norm(x.nombre)===norm(nom));
+    const sol = {prov:nom, provId:p?p.id:'', ruc:p?(p.ruc||''):'', buque:cotBuque(), viaje:String(st.viaje), area:a, trabajo:tr, vence:vence,
+      contacto:(document.getElementById('csm-ccont').value||'').trim(), creadoEn:firebase.database.ServerValue.TIMESTAMP, creadoPor:user.name};
+    const tk = cotToken(); const b = document.getElementById('csm-cok'); if (b) b.disabled = true;
+    db.ref(COT_ROOT+'/s/'+tk+'/sol').set(sol).then(()=>{
+      COT[tk] = Object.assign({}, COT[tk], {sol:Object.assign({}, sol, {creadoEn:Date.now()})});
+      api.cotEnviar(tk);
+    }).catch(e=>{ if (b) b.disabled = false; fallo(e); });
+  },
+  cotEnviar(tk){
+    const D = COT[tk]; if (!D) return;
+    const s = D.sol;
+    openM(`<h4>Enviar a ${esc(s.prov)}</h4>
+      <p class="csal-note" style="margin-bottom:10px">${esc(s.area)} · responde hasta ${esc(cotFecha(s.vence))}. El contratista llena todo en el link; su respuesta aparece en la pestaña Cotizaciones.</p>
+      <div class="csal-row"><label>Link</label><div style="display:flex;gap:6px"><input id="csm-clink" readonly value="${esc(cotLink(tk))}" style="font-size:12px"><button class="csal-btn" onclick="CSAL.cotCopiar()">Copiar</button></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="csal-row"><label>Celular (WhatsApp)</label><div style="display:flex;gap:6px"><input id="csm-ctel" inputmode="tel" placeholder="0991234567"><button class="csal-btn ok" onclick="CSAL.cotWa('${tk}')">WhatsApp</button></div></div>
+      <div class="csal-row"><label>Correo</label><div style="display:flex;gap:6px"><input id="csm-cmail" type="email" placeholder="proveedor@correo.com"><button class="csal-btn" onclick="CSAL.cotMail('${tk}')">Correo</button></div></div></div>
+      <div class="csal-mact"><button class="csal-btn pri" onclick="CSAL.close();CSAL.tab('cot')">Listo</button></div>`);
+  },
+  cotCopiar(){ const i=document.getElementById('csm-clink'); i.select(); const ok=()=>toast('Link copiado'); try{ navigator.clipboard.writeText(i.value).then(ok,()=>{document.execCommand('copy');ok();}); }catch(e){ document.execCommand('copy'); ok(); } },
+  cotWa(tk){ let t=(document.getElementById('csm-ctel').value||'').replace(/\D/g,''); if(t.length===10&&t[0]==='0') t='593'+t.slice(1);
+    window.open((t?'https://wa.me/'+t:'https://wa.me/')+'?text='+encodeURIComponent(cotMensaje(tk)),'_blank'); },
+  cotMail(tk){ const m=(document.getElementById('csm-cmail').value||'').trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return toast('Escribe un correo válido', true);
+    window.location.href='mailto:'+m+'?subject='+encodeURIComponent('Solicitud de cotización — Atún Tropical — '+BARCOS[st.barco])+'&body='+encodeURIComponent(cotMensaje(tk)); },
+  cotVer(tk){
+    const D=COT[tk]; if(!D||!D.resp) return;
+    openM(`<h4>Cotización · ${esc(D.sol.prov)}</h4>${cotDetalleHtml(tk)}
+      <div class="csal-mact"><button class="csal-btn" onclick="CSAL.close()">Cerrar</button>${!cotPasada(tk)&&editable()?`<button class="csal-btn ok" onclick="CSAL.cotPasar('${tk}')">Pasar al cuadro</button>`:''}</div>`, true);
+  },
+  cotPasar(tk){
+    if (!P.aprobar(role()) || !editable()) return;
+    const D=COT[tk]; if(!D||!D.resp) return;
+    if (cotPasada(tk)) return toast('Esta cotización ya está en el cuadro', true);
+    const s=D.sol, n=(D.resp.bloques||[]).reduce((x,b)=>x+(b.f||[]).length,0), nr=(D.resp.bloques||[]).reduce((x,b)=>x+(b.f||[]).filter(l=>l.rep).length,0);
+    const p = s.provId && DATA.proveedores[s.provId] ? s.provId : (provs().find(x=>norm(x.nombre)===norm(s.prov))||{}).id || '';
+    openM(`<h4>Pasar al cuadro · ${esc(s.prov)}</h4>
+      <p class="csal-note" style="margin-bottom:10px">Entran ${n} línea${n>1?'s':''} como <b>Registrado</b>: ${n-nr} en Trabajos (en su área) y ${nr} en Repuestos. Después siguen la aprobación normal.</p>
+      <div class="csal-row"><label>Proveedor del catálogo (para sus retenciones)</label><select id="csm-cpv"><option value="">— Elegir —</option>${provOptions(p)}</select></div>
+      ${p?'':'<div class="csal-lock">Este contratista no está en el catálogo. Créalo en la pestaña Proveedores y vuelve, o elige el que corresponde.</div>'}
+      <div class="csal-mact"><button class="csal-btn" onclick="CSAL.close()">Cancelar</button><button class="csal-btn ok" onclick="CSAL.cotPasarOk('${tk}')">Pasar ${n} líneas</button></div>`);
+  },
+  cotPasarOk(tk){
+    const D=COT[tk]; const pv=document.getElementById('csm-cpv').value;
+    if (!pv) return toast('Elige el proveedor del catálogo', true);
+    if (cotPasada(tk)) { closeM(); return toast('Esta cotización ya está en el cuadro', true); }
+    const base=Date.now(); let ix=0; const list=[];
+    (D.resp.bloques||[]).forEach(b=>(b.f||[]).forEach(l=>{
+      const cant=Number(l.cant)||1, pu=Number(l.pu)||0;
+      list.push({ id:nid(), ts:base+(ix++), bloque:l.rep?'rep':'trab', area:b.area, detalle:String(l.det||'')+(cant!==1?' ('+cant+' × '+$(pu)+')':''),
+        prov:pv, sub:Math.round(cant*pu*100)/100, iva:Number(l.iva)||0, obs:'Cotización por link · '+(D.resp.cond&&D.resp.cond.entrega?'entrega '+D.resp.cond.entrega:''),
+        estado:'registrado', cot:tk, hist:[firma('Registrado desde cotización de '+D.sol.prov)] });
+    }));
+    const c=cur(); const ex=(c.areasExtra||[]).slice(); let nuevaArea=false;
+    list.forEach(i=>{ if (AREAS_TRAB.indexOf(i.area)<0 && ex.indexOf(i.area)<0) { ex.push(i.area); nuevaArea=true; } });
+    if (nuevaArea) wMeta({areasExtra:ex});
+    wItems(list); closeM(); toast(list.length+' líneas pasadas al cuadro'); render();
+  },
+  cotAnular(tk){
+    const D=COT[tk]; if(!D) return;
+    pedirMotivo('Cerrar la solicitud de '+D.sol.prov, 'El link deja de aceptar respuestas. Lo ya recibido se conserva.', ()=>{
+      escribir(db.ref(COT_ROOT+'/s/'+tk+'/sol/anulada').set(true));
+    });
+  },
+  cotPdf(tk){
+    db.ref(COT_ROOT+'/pdf/'+tk).once('value').then(sn=>{ const p=sn.val(); if(!p||!p.data) return toast('No se encontró el PDF', true);
+      const bin=atob(p.data), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+      const url=URL.createObjectURL(new Blob([a],{type:'application/pdf'})), l=document.createElement('a'); l.href=url; l.download=p.nombre||'proforma.pdf'; document.body.appendChild(l); l.click();
+      setTimeout(()=>{URL.revokeObjectURL(url); l.remove();},1000); }).catch(()=>toast('No se pudo descargar el PDF', true));
   },
   close: closeM,
   avanceDe: avanceDe
