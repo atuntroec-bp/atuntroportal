@@ -105,11 +105,11 @@ async function cargar() {
   admin.initializeApp({ credential: admin.credential.cert(cred), databaseURL: DATABASE_URL });
   db = admin.database();
   const leer = async (p) => (await db.ref(p).once('value')).val();
-  const [users, push, gestor, reuItems, reuIdx, eventos, docs, ckF, ckG, ckThr] = await Promise.all([
+  const [users, push, gestor, reuItems, reuIdx, eventos, docs, ckF, ckG, ckThr, cots] = await Promise.all([
     leer('atuntro_portal_auth_v2/users'), leer('atuntro_push'), leer('atuntro_gestor/data'),
     leer('atuntro_reuniones/items'), leer('atuntro_reuniones/porUsuario'), leer('atuntro_agenda/eventos'),
     leer('atuntro_documentos/data'), leer('checklist_ops_v3/fatima'), leer('checklist_ops_v3/gracia'),
-    leer('checklist_ops_v3/thresholds'),
+    leer('checklist_ops_v3/thresholds'), leer('atuntro_cotizaciones/s'),
   ]);
   return {
     users: users || {}, tokens: (push && push.tokens) || {}, vinculos: (push && push.vinculos) || {},
@@ -118,6 +118,7 @@ async function cargar() {
     gestor: gestor || {}, reuniones: { items: reuItems || {}, porUsuario: reuIdx || {} },
     eventos: eventos || {}, docs: (docs && docs.rows) || [],
     checklist: { fatima: ckF || {}, gracia: ckG || {} }, thresholds: ckThr || {},
+    cotizaciones: cots || {},
   };
 }
 
@@ -287,6 +288,22 @@ function generar(d, cfg) {
             o.propios === o.total ? 'cuerpo' : 'cuerpoSupervisor');
         });
       });
+    });
+  }
+
+  // 6) Cotización recibida por el link de cotizar.html (también cuando el contratista la corrige)
+  if (T.cotizacion && T.cotizacion.activo) {
+    const dest = conRoles(T.cotizacion.roles);
+    Object.keys(d.cotizaciones || {}).forEach((tk) => {
+      const D = d.cotizaciones[tk], s = D && D.sol, r = D && D.resp;
+      if (!s || !r || !r.enviadoEn || s.anulada) return;
+      if (AHORA.getTime() - r.enviadoEn > 7 * 864e5) return;           // no avisar respuestas viejas
+      const total = Number((r.tot && r.tot.total) || 0);
+      const campos = { contratista: corto(s.prov || 'Contratista', 50), area: s.area || '', viaje: s.viaje || '',
+        buque: s.buque === 'mg' ? 'María de Gracia' : 'María Fátima',
+        total: '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
+      const id = String(tk).slice(0, 16);
+      dest.forEach((u) => add('cotizacion', { usuario: u, claves: [`cot:${id}:${r.enviadoEn}:${u}`], tag: `cot-${id}`, siempre: !!T.cotizacion.ignoraHorario }, campos));
     });
   }
 

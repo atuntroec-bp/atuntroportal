@@ -71,6 +71,14 @@ var NOTIF_PLANTILLAS = {
       "cuerpo": "Tienes {puntos} en \"{area}\" (límite {limite})",
       "cuerpoSupervisor": "{puntos} en \"{area}\" (límite {limite}) · {sin_responsable} sin responsable",
       "roles": ["master"]
+    },
+    "cotizacion": {
+      "nombre": "Cotización recibida",
+      "activo": true,
+      "titulo": "💬 Cotización de {contratista}",
+      "cuerpo": "{area} · {buque} · viaje {viaje} · {total}",
+      "roles": ["master"],
+      "ignoraHorario": false
     }
   },
   "campos": {
@@ -82,6 +90,7 @@ var NOTIF_PLANTILLAS = {
     "evento": { "evento": "Arribo María de Gracia", "cuando": "Mañana", "area": "Operaciones", "fecha": "10/11" },
     "documento": { "documento": "Permiso de pesca", "buque": "María Fátima", "fecha": "16/11", "plazo": "en 7 días" },
     "checklist": { "buque": "María Fátima", "area": "Antes del Zarpe", "puntos": "3 puntos pendientes", "limite": "08/11", "sin_responsable": "2" },
+    "cotizacion": { "contratista": "SUMINISTROS INDUSTRIALES SIFF", "area": "HIDRÁULICO", "buque": "María Fátima", "viaje": "81", "total": "$1,128.15" },
     "resumen": { "n": "6", "lista": "Nueva tarea asignada · Mañana: Arribo María de Gracia · Vence en 7 días · …" }
   }
 };

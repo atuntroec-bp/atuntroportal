@@ -266,7 +266,7 @@ var NOTIF = (function () {
   var P_CONFIG = 'atuntro_push/config';
   var P_PRUEBAS = 'atuntro_push/pruebas';
   var ED = { cfg: null, foco: null, cambios: false };
-  var ORDEN = ['tareaAsignada', 'tareaPorVencer', 'tareaVencida', 'reunionConvocada', 'reunionProxima', 'evento', 'documento', 'checklist'];
+  var ORDEN = ['tareaAsignada', 'tareaPorVencer', 'tareaVencida', 'reunionConvocada', 'reunionProxima', 'evento', 'documento', 'checklist', 'cotizacion'];
   var DEST_FIJO = {
     tareaAsignada: 'Siempre al responsable de la tarea.',
     tareaPorVencer: 'Siempre al responsable de la tarea.',
@@ -283,7 +283,8 @@ var NOTIF = (function () {
     reunionProxima: 'Antes de que empiece la reunión.',
     evento: 'El día anterior al evento (o el mismo día si se creó tarde).',
     documento: 'Cuando faltan los días indicados para que venza.',
-    checklist: 'Una vez por viaje, cuando pasa el límite del área. Agrupa los puntos pendientes.'
+    checklist: 'Una vez por viaje, cuando pasa el límite del área. Agrupa los puntos pendientes.',
+    cotizacion: 'Cuando un contratista envía (o corrige) su cotización por el link del Cuadro de Salida.'
   };
 
   function fabrica() { return JSON.parse(JSON.stringify(NOTIF_PLANTILLAS)); }
@@ -371,6 +372,8 @@ var NOTIF = (function () {
       '<input class="notif-ed-dias" type="text" data-tipo="' + tipo + '" data-campo="dias" value="' + esc(aLista(t.dias).join(', ')) + '"></div>' +
       '<label class="notif-ed-lbl">¿Quién lo recibe?</label>' + chkRoles(tipo, 'roles', t.roles, true);
     if (tipo === 'checklist') extra = '<label class="notif-ed-lbl">Supervisores (reciben todos los puntos vencidos)</label>' + chkRoles(tipo, 'roles', t.roles, true);
+    if (tipo === 'cotizacion') extra = '<label class="notif-ed-lbl">¿Quién lo recibe?</label>' + chkRoles(tipo, 'roles', t.roles, true) +
+      '<label class="notif-ed-chk"><input type="checkbox" data-tipo="' + tipo + '" data-campo="ignoraHorario"' + (t.ignoraHorario ? ' checked' : '') + '> Enviar aunque sea fuera del horario</label>';
     return '<div class="notif-ed-card' + (t.activo ? '' : ' off') + '" data-card="' + tipo + '">' +
       '<div class="notif-ed-card-head"><label class="notif-ed-switch"><input type="checkbox" data-tipo="' + tipo + '" data-campo="activo"' + (t.activo ? ' checked' : '') + '><span></span></label>' +
       '<div><b>' + esc(t.nombre) + '</b><small>' + esc(AYUDA[tipo] || '') + '</small></div></div>' +
