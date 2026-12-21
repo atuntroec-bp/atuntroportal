@@ -422,15 +422,15 @@ function vPegar(){
 const n3 = v => Number(v).toLocaleString('es-EC', { minimumFractionDigits:3, maximumFractionDigits:3 });
 const pct = v => Number(v).toLocaleString('es-EC', { minimumFractionDigits:2, maximumFractionDigits:2 })+'%';
 function vMareas(b, n, S, C){
-  const L = salidas(b), costo = k => { const c = contDe(b, k), t = L.filter(x => x.n === k).reduce((q, x) => q + x.tm, 0); return c.tc && t ? usd(c.tc/t) : '—'; };
+  const L = salidas(b), costo = k => { const c = contDe(b, k), t = L.filter(x => x.n === k).reduce((q, x) => q + x.tm, 0), si = c.tc && t; return [si ? usd(c.tc/t) : '—', si ? (c.tr ? usd((c.tc+c.tr)/t) : '<small>falta el rol</small>') : '—']; };
   if (PV.ed) return PV.ed.map((x, i) => '<div class="cm-edf"><label>Zarpe<input type="date" data-ed="'+i+'|z" value="'+esc(x.z)+'"></label><label>Arribo<input type="date" data-ed="'+i+'|a" value="'+esc(x.a)+'"></label><label>Toneladas<input type="number" step="0.001" min="0" inputmode="decimal" data-ed="'+i+'|tm" value="'+esc(x.tm||'')+'"></label>'+(PV.ed.length > 1 ? '<button class="cm-btn no" data-cm="edq" data-i="'+i+'">Quitar</button>' : '')+'</div>').join('')+
     '<div class="cm-acts cm-edb"><button class="cm-btn ok" data-cm="edg">Guardar</button><button class="cm-btn cm-todo" data-cm="edm">+ Otra salida</button><button class="cm-btn cm-todo" data-cm="edc">Cancelar</button></div>';
   const fila = x => [esc(x.n)+(x.p ? ' '+esc(x.p) : ''), fFecha(x.z)+(x.zr ? '' : '<small>previsto</small>'), x.a ? fFecha(x.a)+(x.ar ? '' : '<small>previsto</small>') : '—', x.dias == null ? '—' : x.dias, x.puerto == null ? '—' : x.puerto, x.tm ? n3(x.tm) : '—', x.r == null ? '—' : pct(x.r)];
-  const H = ['Viaje','Zarpe','Arribo','>Días de marea','>Días en puerto','>Toneladas','>Rendimiento'], con = L.filter(x => x.tm), T = con.reduce((t, x) => t + x.tm, 0), nv = Object.keys(con.reduce((o, x) => (o[x.n] = 1, o), {})).length;
-  return (S.length ? tabla(H.concat(['>Costo por TM']), S.map(x => fila(x).concat([costo(x.n)]))) : vacio('Este viaje no tiene zarpe, arribo ni toneladas. Las fechas salen de 🚢 Viaje nuevo.'))+
+  const CT = ['>Costo por TM sin rol','>Costo por TM con rol'], H = ['Viaje','Zarpe','Arribo','>Días de marea','>Días en puerto','>Toneladas','>Rendimiento'], con = L.filter(x => x.tm), T = con.reduce((t, x) => t + x.tm, 0), nv = Object.keys(con.reduce((o, x) => (o[x.n] = 1, o), {})).length;
+  return (S.length ? tabla(H.concat(CT), S.map(x => fila(x).concat(costo(x.n)))) : vacio('Este viaje no tiene zarpe, arribo ni toneladas. Las fechas salen de 🚢 Viaje nuevo.'))+
     '<div class="cm-acts cm-edb"><button class="cm-btn cm-todo" data-cm="ede">✏️ '+(S.length ? 'Editar' : 'Escribir')+' este viaje</button>'+(L.filter(x => x.tm).length > 2 ? '' : '<button class="cm-btn cm-todo" data-cm="pegar">📋 Pegar cuadro de Excel (carga inicial)</button>')+(L.length > S.length ? '<button class="cm-btn cm-todo" data-cm="todos">'+(PV.todos ? 'Ocultar los demás viajes' : 'Ver todos los viajes')+'</button>' : '')+'</div>'+
-    (PV.todos && L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(['>Costo por TM']), L.slice().reverse().map(x => fila(x).concat([costo(x.n)])), T ? ['Total','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),'',n3(T),pct(T/(CAP[b]*nv)*100),''] : null)+
-      '<div class="cm-nota">Rendimiento = toneladas entre '+CAP[b]+' TM de bodega. El total divide para el número de viajes, contando A y B como uno. Zarpe y arribo salen de los viajes creados en el portal; las toneladas se escriben aquí. Costo por TM: costos de Tucán sin el rol.</div>' : '');
+    (PV.todos && L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(CT), L.slice().reverse().map(x => fila(x).concat(costo(x.n))), T ? ['Total','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),'',n3(T),pct(T/(CAP[b]*nv)*100),'',''] : null)+
+      '<div class="cm-nota">Rendimiento = toneladas entre '+CAP[b]+' TM de bodega. El total divide para el número de viajes, contando A y B como uno. Zarpe y arribo salen de los viajes creados en el portal; las toneladas se escriben aquí. Costo por TM: costo de salida según Tucán, sin y con el rol de la tripulación; con salidas A y B es el promedio del viaje.</div>' : '');
 }
 function vViaje(){
   const b = PV.b, L = listaViajes(b);
@@ -463,8 +463,9 @@ function vViaje(){
     '<div class="cm-kpis cm-k5">'+
       kp('Captura', tm ? n1(tm)+' TM' : pend, tm ? (S.length > 1 ? S.filter(x => x.tm).map(x => (x.p||'')+' '+pct(x.r)).join(' · ') : 'Rendimiento '+pct(tm/CAP[b]*100)) : 'Sin toneladas')+
       kp('Ventas', okC && C.ventas.length ? usd(C.tv) : pend, !okC ? 'Sin datos de Tucán' : C.ventas.length ? (C.cxc > 0.005 ? usd(C.cxc)+' por cobrar' : 'Sin saldo por cobrar')+dif(C.tv, P && P.tv) : 'Aún sin ventas')+
-      kp('Costos', okC && C.tc ? usd(C.tc) : pend, okC && C.tc ? (tm ? usd(C.tc/tm)+' por TM · ' : '')+'sin el rol'+dif(C.tc, P && P.tc) : 'Aún sin costos')+
+      kp('Costo de salida', okC && C.tc ? usd(C.tc) : pend, okC && C.tc ? (tm ? usd(C.tc/tm)+' por TM' : 'Según Tucán')+dif(C.tc, P && P.tc) : 'Aún sin costos')+
       kp('Rol tripulación', okC && C.roles.length ? usd(C.tr) : pend, okC && C.roles.length ? uno(C.roles.reduce((t, x) => t + num(x.personas), 0), 'persona', 'personas') : 'Aún sin rol')+
+      kp('Costo total', okC && C.tc && C.tr ? usd(C.tc+C.tr) : pend, 'Costo de salida + rol'+(okC && C.tc && !C.tr ? ' · falta el rol' : ''))+
       kp('Resultado', okC && C.hay && !C.abierto ? '<span class="'+(C.res<0?'cm-bad':'')+'">'+usd(C.res)+'</span>' : pend, okC && C.hay && !C.abierto ? 'Margen '+(C.tv ? n1(C.res/C.tv*100)+'%' : '—')+(C.roles.length ? '' : ' · falta el rol') : 'Se calcula cuando el viaje cierre', okC && C.hay && !C.abierto ? (C.res >= 0 ? 'k-ok' : 'k-bad') : '')+
       kp('Reparaciones', carg.mant && !err.mant ? M.length : pend, mp ? uno(mp, 'pendiente', 'pendientes') : 'Motor principal: '+(mp0 && mp0.h !== null ? n1(mp0.h)+' h' : 'sin horas'))+
     '</div>';
