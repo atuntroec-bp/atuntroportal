@@ -27,6 +27,10 @@ admin.initializeApp({ credential: admin.credential.cert(cred), databaseURL: DATA
 const leer = async p => (await admin.database().ref(p).once('value')).val() || {};
 const [uids, users] = await Promise.all([leer('atuntro_portal_auth_v2/uids'), leer('atuntro_portal_auth_v2/users')]);
 
+// Si la lectura llega vacía (error, base cambiada), no tocar nada: si no, se le quitaría la marca a todos.
+const conRolPortal = Object.keys(uids).filter(k => users[uids[k]] && users[uids[k]].role).length;
+if (!conRolPortal) { console.error('No se encontró ningún usuario con rol en el portal: no se cambia nada.'); process.exit(1); }
+
 const rolDe = uid => {
   const id = uids[uid];
   const u = id != null ? users[id] : null;

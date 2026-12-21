@@ -2,9 +2,15 @@ name: Permisos Supabase
 
 # Pone en cada usuario de Firebase las marcas que Supabase necesita para aceptar
 # su sesión (role: authenticated) y su rol del portal (portal_rol).
-# Corre cada hora y se puede correr a mano (Actions → Permisos Supabase → Run workflow)
+# Corre al terminar cada ejecución de las notificaciones (cada ~10 min), que es lo que da un
+# ritmo confiable: el reloj propio de GitHub se retrasa horas y queda solo como respaldo.
+# También se puede correr a mano (Actions → Permisos Supabase → Run workflow)
 # después de crear un usuario o cambiarle el rol. Ver supabase-permisos/permisos.mjs.
 on:
+  workflow_run:
+    workflows: ['Notificaciones del portal']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '27 * * * *'
   workflow_dispatch:
