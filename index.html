@@ -21777,6 +21777,7 @@ return {
 .cm-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
 .cm-pill.mar{background:#E6F1FB;color:#042C53}.cm-pill.puerto{background:#FAEEDA;color:#412402}.cm-pill.mute{background:#EFEFED;color:#4A4A47}
 .cm-fechas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px}
+.cm-vh .cm-fechas{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:700px){.cm-vh .cm-fechas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cm-fechas span{display:block;font-size:10px;color:#7A96B2;text-transform:uppercase;letter-spacing:.4px}.cm-fechas b{font-size:13px}
 .cm-tabs,.cm-seg{display:flex;gap:4px;background:#dfe6ee;border-radius:10px;padding:4px}
 .cm-tabs{margin:8px 0 4px;width:max-content}
@@ -21795,6 +21796,7 @@ return {
 .cm-t{width:100%;border-collapse:collapse;font-size:13px}
 .cm-t th{text-align:left;font-size:11px;color:#5a7a99;padding:8px 14px;background:#F4F7FB;white-space:nowrap}
 .cm-t td{padding:8px 14px;border-top:1px solid #f0f3f7;vertical-align:top;line-height:1.4;min-width:90px}
+.cm-mar .cm-t th{white-space:normal;vertical-align:bottom;padding:8px 9px}.cm-mar .cm-t td{padding:8px 9px;min-width:72px}
 .cm-t small{display:block;font-size:11px;color:#7A96B2}.cm-t .r{text-align:right;white-space:nowrap}
 .cm-t .tot td{font-weight:700;color:#1F4E79;border-top:2px solid #C8D6E5}
 .cm-sub{font-size:12px;font-weight:700;color:#1F4E79;padding:12px 14px 6px}
@@ -21866,7 +21868,7 @@ return {
      · Por viaje             (barco + número): ventas, costos, rol, cuadro y retenciones, reparaciones, horas, checklist y tareas
    Escribe solo: líneas aprobadas/anuladas en cuadro_salida_v1/viajes, el zarpe real en viajes_v1/<barco>/zarpo
    (más zarpes/<n>, que conserva el de cada viaje)
-   y toneladas (y fechas de la carga inicial de Excel) en viajes_v1/<barco>/ficha/<n> = {s:[{p,z,a,tm}], f, u, k, ts}.
+   y toneladas (y fechas de la carga inicial de Excel) en viajes_v1/<barco>/ficha/<n> = {s:[{p,z,a,d,tm}], f, u, k, ts}.
    Lo normal: zarpe y arribo salen solos de 🚢 Viaje nuevo (el arribo del viaje N es el que se pone al crear el N+1).
    Las cifras nunca van en el código: el repositorio es público.
 ════════════════════════════════════════════ */
@@ -21953,8 +21955,8 @@ const real = (fecha, f) => !!fecha && fecha <= f;
 // Fechas de un viaje según los viajes creados en el portal
 function delPortal(b, n){
   const d = datosV(b), H = d.hist || {}, de = k => mismo(d.actual, k) ? d : H[Object.keys(H).find(x => mismo(x, k))] || {};
-  const zc = (d.zarpes || {})[n] || (d.zarpo && mismo(d.zarpo.n, n) ? d.zarpo.f : ''), a = de(Number(n)+1).arribo || '', ar = real(a, hoy());
-  return { z:zc || de(n).zarpe || '', zr:!!zc || ar, a:a, ar:ar };
+  const zc = (d.zarpes || {})[n] || (d.zarpo && mismo(d.zarpo.n, n) ? d.zarpo.f : ''), sg = de(Number(n)+1), a = sg.arribo || '', ar = real(a, hoy());
+  return { z:zc || de(n).zarpe || '', zr:!!zc || ar, a:a, ar:ar, d:sg.descarga || '' };
 }
 function salidas(b){   // todas las salidas del barco en orden, con días de marea y en puerto
   const d = datosV(b), F = d.ficha || {}, K = {}, L = [];
@@ -21963,9 +21965,10 @@ function salidas(b){   // todas las salidas del barco en orden, con días de mar
     const p = delPortal(b, n), fi = F[n], S = fi ? arr(fi.s) : []; if (!S.length) S.push({});
     S.slice().sort((x, y) => String(x.z||'').localeCompare(String(y.z||''))).forEach((x, i, T) => {
       // lo guardado en la ficha manda si ya era un hecho; una previsión cede ante lo que diga el portal
-      const o = { n:n, p:x.p||'', tm:num(x.tm), z:x.z||'', zr:real(x.z, fi && fi.f), a:x.a||'', ar:real(x.a, fi && fi.f) };
+      const o = { n:n, p:x.p||'', tm:num(x.tm), z:x.z||'', zr:real(x.z, fi && fi.f), a:x.a||'', ar:real(x.a, fi && fi.f), d:x.d||'' };
       if (i === 0 && !o.zr && p.z) { o.z = p.z; o.zr = p.zr; }
       if (i === T.length-1 && !o.ar && p.a && p.a >= o.z) { o.a = p.a; o.ar = p.ar; if (p.ar) o.zr = true; }
+      if (i === T.length-1 && !o.d && p.d && p.d >= (o.a || o.z)) o.d = p.d;   // la descarga también se pone al crear el viaje siguiente
       if (o.z || o.tm) L.push(o);
     });
   });
@@ -22263,7 +22266,7 @@ function leeCuadro(txt){
 }
 function guardarFichas(l){
   const upd = {}, g = {};
-  l.forEach(x => { const k = x.b+'/ficha/'+clave(x.n); (g[k] = g[k] || []).push(Object.assign({}, x.z ? { z:x.z } : {}, x.p ? { p:x.p } : {}, x.a ? { a:x.a } : {}, x.tm ? { tm:x.tm } : {})); });
+  l.forEach(x => { const k = x.b+'/ficha/'+clave(x.n); (g[k] = g[k] || []).push(Object.assign({}, x.z ? { z:x.z } : {}, x.p ? { p:x.p } : {}, x.a ? { a:x.a } : {}, x.d ? { d:x.d } : {}, x.tm ? { tm:x.tm } : {})); });
   Object.keys(g).forEach(k => { upd[k] = { s:g[k], f:hoy(), u:user.name, k:user.key, ts:firebase.database.ServerValue.TIMESTAMP }; });
   const n = Object.keys(g).length;
   return db.ref('viajes_v1').update(upd).then(() => { PV.pega = false; PV.txt = ''; PV.ed = null; toast(n+(n === 1 ? ' viaje guardado' : ' viajes guardados')); render(true); })
@@ -22279,15 +22282,16 @@ function vPegar(){
 }
 const n3 = v => Number(v).toLocaleString('es-EC', { minimumFractionDigits:3, maximumFractionDigits:3 });
 const pct = v => Number(v).toLocaleString('es-EC', { minimumFractionDigits:2, maximumFractionDigits:2 })+'%';
-function vMareas(b, n, S, C){
+function vMareas(b, n, S, C){ return '<div class="cm-mar">'+vMareas0(b, n, S, C)+'</div>'; }
+function vMareas0(b, n, S, C){
   const L = salidas(b), costo = k => { const c = contDe(b, k), t = L.filter(x => x.n === k).reduce((q, x) => q + x.tm, 0), si = c.tc && t; return [si ? usd(c.tc/t) : '—', si ? (c.tr ? usd((c.tc+c.tr)/t) : '<small>falta el rol</small>') : '—']; };
-  if (PV.ed) return PV.ed.map((x, i) => '<div class="cm-edf"><label>Zarpe<input type="date" data-ed="'+i+'|z" value="'+esc(x.z)+'"></label><label>Arribo<input type="date" data-ed="'+i+'|a" value="'+esc(x.a)+'"></label><label>Toneladas<input type="number" step="0.001" min="0" inputmode="decimal" data-ed="'+i+'|tm" value="'+esc(x.tm||'')+'"></label>'+(PV.ed.length > 1 ? '<button class="cm-btn no" data-cm="edq" data-i="'+i+'">Quitar</button>' : '')+'</div>').join('')+
+  if (PV.ed) return PV.ed.map((x, i) => '<div class="cm-edf"><label>Zarpe<input type="date" data-ed="'+i+'|z" value="'+esc(x.z)+'"></label><label>Arribo<input type="date" data-ed="'+i+'|a" value="'+esc(x.a)+'"></label><label>Descarga<input type="date" data-ed="'+i+'|d" value="'+esc(x.d||'')+'"></label><label>Toneladas<input type="number" step="0.001" min="0" inputmode="decimal" data-ed="'+i+'|tm" value="'+esc(x.tm||'')+'"></label>'+(PV.ed.length > 1 ? '<button class="cm-btn no" data-cm="edq" data-i="'+i+'">Quitar</button>' : '')+'</div>').join('')+
     '<div class="cm-acts cm-edb"><button class="cm-btn ok" data-cm="edg">Guardar</button><button class="cm-btn cm-todo" data-cm="edm">+ Otra salida</button><button class="cm-btn cm-todo" data-cm="edc">Cancelar</button></div>';
-  const fila = x => [esc(x.n)+(x.p ? ' '+esc(x.p) : ''), fFecha(x.z)+(x.zr ? '' : '<small>previsto</small>'), x.a ? fFecha(x.a)+(x.ar ? '' : '<small>previsto</small>') : '—', x.dias == null ? '—' : x.dias, x.puerto == null ? '—' : x.puerto, x.tm ? n3(x.tm) : '—', x.r == null ? '—' : pct(x.r)];
-  const CT = ['>Costo por TM sin rol','>Costo por TM con rol'], H = ['Viaje','Zarpe','Arribo','>Días de marea','>Días en puerto','>Toneladas','>Rendimiento'], con = L.filter(x => x.tm), T = con.reduce((t, x) => t + x.tm, 0), nv = Object.keys(con.reduce((o, x) => (o[x.n] = 1, o), {})).length;
+  const fila = x => [esc(x.n)+(x.p ? ' '+esc(x.p) : ''), fFecha(x.z)+(x.zr ? '' : '<small>previsto</small>'), x.a ? fFecha(x.a)+(x.ar ? '' : '<small>previsto</small>') : '—', x.puerto == null ? '—' : x.puerto, x.d ? fFecha(x.d)+(x.d > hoy() ? '<small>previsto</small>' : '') : '—', x.dias == null ? '—' : x.dias, x.tm ? n3(x.tm) : '—', x.r == null ? '—' : pct(x.r)];
+  const CT = ['>Costo por TM sin rol','>Costo por TM con rol'], H = ['Viaje','Zarpe','Arribo','>Días en puerto','Fecha de descarga','>Días de marea','>Toneladas','>Rendimiento'], con = L.filter(x => x.tm), T = con.reduce((t, x) => t + x.tm, 0), nv = Object.keys(con.reduce((o, x) => (o[x.n] = 1, o), {})).length;
   return (S.length ? tabla(H.concat(CT), S.map(x => fila(x).concat(costo(x.n)))) : vacio('Este viaje no tiene zarpe, arribo ni toneladas. Las fechas salen de 🚢 Viaje nuevo.'))+
     '<div class="cm-acts cm-edb"><button class="cm-btn cm-todo" data-cm="ede">✏️ '+(S.length ? 'Editar' : 'Escribir')+' este viaje</button>'+(L.filter(x => x.tm).length > 2 ? '' : '<button class="cm-btn cm-todo" data-cm="pegar">📋 Pegar cuadro de Excel (carga inicial)</button>')+(L.length > S.length ? '<button class="cm-btn cm-todo" data-cm="todos">'+(PV.todos ? 'Ocultar los demás viajes' : 'Ver todos los viajes')+'</button>' : '')+'</div>'+
-    (PV.todos && L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(CT), L.slice().reverse().map(x => fila(x).concat(costo(x.n))), T ? ['Total','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),'',n3(T),pct(T/(CAP[b]*nv)*100),'',''] : null)+
+    (PV.todos && L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(CT), L.slice().reverse().map(x => fila(x).concat(costo(x.n))), T ? ['Total','','','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),n3(T),pct(T/(CAP[b]*nv)*100),'',''] : null)+
       '<div class="cm-nota">Rendimiento = toneladas entre '+CAP[b]+' TM de bodega. El total divide para el número de viajes, contando A y B como uno. Zarpe y arribo salen de los viajes creados en el portal; las toneladas se escriben aquí. Costo por TM: costo de salida según Tucán, sin y con el rol de la tripulación; con salidas A y B es el promedio del viaje.</div>' : '');
 }
 function vViaje(){
@@ -22317,7 +22321,7 @@ function vViaje(){
   const okC = carg.cont && !err.cont;
   let h = sel+(PV.pega ? vPegar() : '')+
     '<div class="cm-boat cm-vh"><div class="cm-boat-t"><div><h3>'+BARCOS[b]+' · viaje '+esc(n)+'</h3><p>'+(F.actual ? esc(situacion(b).txt) : C.abierto ? 'Abierto en Tucán' : 'Viaje anterior')+'</p></div></div>'+
-      '<div class="cm-fechas"><div><span>Zarpe</span><b>'+fFecha(S.length ? S[0].z : F.real || F.zarpe)+'</b></div><div><span>'+(uS && uS.a && !uS.ar ? 'Arribo previsto' : 'Arribo')+'</span><b>'+fFecha(arr2)+'</b></div><div><span>Días de marea</span><b>'+(dm || '—')+(S.length > 1 ? ' en '+S.length+' salidas' : '')+'</b></div></div></div>'+
+      '<div class="cm-fechas"><div><span>Zarpe</span><b>'+fFecha(S.length ? S[0].z : F.real || F.zarpe)+'</b></div><div><span>'+(uS && uS.a && !uS.ar ? 'Arribo previsto' : 'Arribo')+'</span><b>'+fFecha(arr2)+'</b></div><div><span>Días en puerto</span><b>'+(S.map(x => x.puerto).filter(x => x != null).join(' y ') || '—')+'</b></div><div><span>Fecha de descarga</span><b>'+fFecha(uS && uS.d)+(uS && uS.d > hoy() ? ' (prevista)' : '')+'</b></div><div><span>Días de marea</span><b>'+(dm || '—')+(S.length > 1 ? ' en '+S.length+' salidas' : '')+'</b></div></div></div>'+
     '<div class="cm-kpis cm-k5">'+
       kp('Captura', tm ? n1(tm)+' TM' : pend, tm ? (S.length > 1 ? S.filter(x => x.tm).map(x => (x.p||'')+' '+pct(x.r)).join(' · ') : 'Rendimiento '+pct(tm/CAP[b]*100)) : 'Sin toneladas')+
       kp('Ventas', okC && C.ventas.length ? usd(C.tv) : pend, !okC ? 'Sin datos de Tucán' : C.ventas.length ? (C.cxc > 0.005 ? usd(C.cxc)+' por cobrar' : 'Sin saldo por cobrar')+dif(C.tv, P && P.tv) : 'Aún sin ventas')+
@@ -22401,16 +22405,18 @@ function clic(e){
   if (acc === 'pegar') { PV.pega = !PV.pega; PV.txt = ''; render(true); if (PV.pega) window.scrollTo(0,0); return; }
   if (acc === 'gpega') { const R = leeCuadro(PV.txt); if (R.l.length) guardarFichas(R.l); return; }
   if (acc === 'todos') { PV.todos = !PV.todos; render(true); return; }
-  if (acc === 'ede') { const F = salidas(PV.b).filter(x => mismo(x.n, PV.n)); PV.ed = F.length ? F.map(x => ({ p:x.p, z:x.z, a:x.a, tm:x.tm||'' })) : [{ p:'', z:'', a:'', tm:'' }]; render(true); return; }
+  if (acc === 'ede') { const F = salidas(PV.b).filter(x => mismo(x.n, PV.n)); PV.ed = F.length ? F.map(x => ({ p:x.p, z:x.z, a:x.a, d:x.d, tm:x.tm||'' })) : [{ p:'', z:'', a:'', tm:'' }]; render(true); return; }
   if (acc === 'edm') { PV.ed.push({ p:'', z:'', a:'', tm:'' }); render(true); return; }
   if (acc === 'edq') { PV.ed.splice(Number(b.dataset.i), 1); render(true); return; }
   if (acc === 'edc') { PV.ed = null; render(true); return; }
   if (acc === 'edg') { const l = PV.ed.filter(x => x.z || x.a || num(x.tm));
     if (!l.length || l.some(x => !x.z)) { toast('Pon la fecha de zarpe', true); return; }
     if (l.some(x => x.a && x.a < x.z)) { toast('El arribo no puede ser antes del zarpe', true); return; }
+    if (l.some(x => x.d && x.d < (x.a || x.z))) { toast('La descarga no puede ser antes del arribo', true); return; }
     // si las fechas son las del portal, se guardan solo las toneladas y las fechas siguen saliendo del viaje
-    const P0 = delPortal(PV.b, PV.n); if (l.length === 1 && l[0].z === P0.z && (l[0].a||'') === P0.a) { l[0].z = ''; l[0].a = ''; }
-    l.sort((x, y) => x.z.localeCompare(y.z)); guardarFichas(l.map((x, i) => ({ b:PV.b, n:PV.n, p:l.length > 1 ? 'ABCDEFGH'[i]||'' : '', z:x.z, a:x.a, tm:num(x.tm) }))); return; }
+    const P0 = delPortal(PV.b, PV.n); l.sort((x, y) => x.z.localeCompare(y.z)); if (l[l.length-1].d === P0.d) l[l.length-1].d = '';
+    if (l.length === 1 && l[0].z === P0.z && (l[0].a||'') === P0.a) { l[0].z = ''; l[0].a = ''; }
+    guardarFichas(l.map((x, i) => ({ b:PV.b, n:PV.n, p:l.length > 1 ? 'ABCDEFGH'[i]||'' : '', z:x.z, a:x.a, d:x.d, tm:num(x.tm) }))); return; }
   if (acc === 'abre') { PV.ab[b.dataset.id] = !PV.ab[b.dataset.id]; render(); return; }
   if (acc === 'abretodo') { const ab = Object.keys(PV.ab).some(k => PV.ab[k]); PV.ab = {}; if (!ab) ['mareas','ventas','costos','rol','salida','ret','rep','horas','ck'].forEach(k => { PV.ab[k] = true; }); render(); return; }
   if (acc === 'zarpo') { const q = b.dataset.b, f = fZarpo[q] || fechas(q).zarpe;
