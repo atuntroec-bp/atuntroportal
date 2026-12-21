@@ -6,6 +6,7 @@
      · Alertas cruzadas      (Control de Equipos, Cuadro, Checklist, Control Documental, Gestor, Contable)
      · Aprobaciones          (líneas del Cuadro de Salida en Registrado, con valor) → escribe igual que el Cuadro
      · Resumen contable      (atuntro_contable, mismos cálculos del Dashboard Contable)
+     · Por viaje             (barco + número): ventas, costos, rol, cuadro y retenciones, reparaciones, horas, checklist y tareas
    Escribe solo: líneas aprobadas/anuladas en cuadro_salida_v1/viajes y el zarpe real en viajes_v1/<barco>/zarpo.
 ════════════════════════════════════════════ */
 var CM = (function () {
@@ -16,7 +17,8 @@ const BLOQ = { trab:'Trabajos', rep:'Repuestos', mat:'Materiales y servicios' };
 const DIAS_DOCS = 30;
 
 let user = null, db = null, subs = [], vivo = false;
-let D = { csal:{}, prov:{}, ck:{}, eq:null, docs:[], tareas:[], cont:null };
+let D = { csal:{}, prov:{}, ck:{}, eq:null, docs:[], tareas:[], cont:null, mant:{}, cortes:{} };
+let PV = { on:false, b:'fatima', n:'', ab:{} };   // vista Por viaje: barco, número y secciones abiertas
 let carg = {}, err = {};
 let fZarpo = {};              // fecha escrita al confirmar el zarpe, por barco (sobrevive al redibujado)
 let confirmar = '';          // id del botón que espera la segunda pulsación (anular / aprobar todas)
@@ -30,8 +32,8 @@ function sumaDias(f, n){ const d = new Date(f+'T00:00:00'); d.setDate(d.getDate(
 function difDias(a, b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/864e5); }
 function fFecha(f){ if(!f) return '—'; const p=String(f).slice(0,10).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : f; }
 function ahora(){ const d=new Date(); return iso(d)+' '+z(d.getHours())+':'+z(d.getMinutes()); }
-const usd = n => '$' + (Number(n)||0).toLocaleString('es-EC',{minimumFractionDigits:0,maximumFractionDigits:0});
-const usd2 = n => '$' + (Number(n)||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd = n => (Number(n) < 0 ? '−$' : '$') + Math.abs(Number(n)||0).toLocaleString('es-EC',{minimumFractionDigits:0,maximumFractionDigits:0});
+const usd2 = n => (Number(n) < 0 ? '−$' : '$') + Math.abs(Number(n)||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const arr = v => !v ? [] : Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).map(k => v[k]).filter(Boolean);
 function clave(id){ const s = String(id == null ? '' : id).trim(); if (!s) return ''; const m = s.match(/\d+/); return m ? String(Number(m[0])) : s; }
@@ -47,7 +49,7 @@ function escuchar(ruta, fn, k){
   const ref = db.ref(ruta);
   const h = s => { fn(s.val()); carg[k] = true; err[k] = false; render(); };
   ref.on('value', h, () => { carg[k] = true; err[k] = true; render(); });
-  subs.push({ ref:ref, h:h });
+  subs.push({ ref:ref, h:h, k:k });
 }
 function iniciar(){
   if (vivo) return; vivo = true;
@@ -60,8 +62,15 @@ function iniciar(){
     escuchar('atuntro_documentos/data', v => { D.docs = v && v.rows ? arr(v.rows) : []; }, 'docs');
     escuchar('atuntro_gestor/data/tasks', v => { D.tareas = arr(v); }, 'tareas');
     escuchar('atuntro_contable', v => { D.cont = v || null; }, 'cont');
+    if (PV.on) escucharViaje();
     if (window.VIAJES && !iniciar._vj) { iniciar._vj = true; VIAJES.alCambiar(() => { if (vivo) render(); }); }
   } catch(e){ toast('Sin conexión con la base', true); }
+}
+// Mantenimientos y checklists guardados solo se leen al abrir la vista Por viaje
+function escucharViaje(){
+  if (subs.some(x => x.k === 'mant')) return;
+  escuchar('mantenimientos_v1/trabajos', v => { D.mant = v || {}; }, 'mant');
+  escuchar('checklist_ops_cortes', v => { D.cortes = v || {}; }, 'cortes');
 }
 function apagar(){ subs.forEach(s => { try { s.ref.off('value', s.h); } catch(e){} }); subs = []; vivo = false; }
 
@@ -121,7 +130,7 @@ function vBarco(b){
   const ckh = !v ? '' : !ck ? '<div class="cm-row"><span>Checklist Operativo</span><b>—</b></div>' :
     '<div class="cm-row"><span>Checklist Operativo</span><b>'+ck.pct+'%'+(ck.venc ? ' · <span class="cm-bad">'+ck.venc+' vencido'+(ck.venc>1?'s':'')+'</span>' : '')+'</b></div>'+barra(ck.pct, ck.venc?'bad':ck.pct>=100?'ok':'');
   return '<div class="cm-boat">'+
-    '<div class="cm-boat-t"><div><h3>'+BARCOS[b]+'</h3><p>'+(v ? 'Viaje '+esc(v) : 'Sin viaje')+'</p></div><span class="cm-pill '+s.cls+'">'+esc(s.txt)+'</span></div>'+
+    '<div class="cm-boat-t"><div><h3>'+BARCOS[b]+'</h3><p>'+(v ? 'Viaje '+esc(v)+' · <button class="cm-link cm-vt" data-cm="ver" data-b="'+b+'">Ver todo el viaje ›</button>' : 'Sin viaje')+'</p></div><span class="cm-pill '+s.cls+'">'+esc(s.txt)+'</span></div>'+
     '<div class="cm-boat-s">'+esc(s.sub)+'</div>'+
     (v ? '<div class="cm-fechas"><div><span>Arribo</span><b>'+fFecha(f.arribo)+'</b></div><div><span>Descarga</span><b>'+fFecha(f.descarga)+'</b></div><div><span>Zarpe</span><b>'+fFecha(f.zarpe)+'</b></div></div>' : '')+
     cu + ckh +
@@ -267,15 +276,131 @@ function vCont(){
     '</div><div class="cm-note">Corte de Tucán: '+fFecha(R.corte)+' · se actualiza con /actualizar-tucan. Toca un indicador para abrir el Dashboard Contable.</div>';
 }
 
+/* ══ Por viaje: todo lo de un barco + número en una pantalla ══ */
+const mismo = (x, n) => clave(x) === String(n);
+function listaViajes(b){
+  const S = {}, cod = COD[b], add = x => { const k = clave(x); if (/^\d+$/.test(k) && k !== '0' && k !== '999') S[k] = 1; };
+  const vj = (window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {};
+  add(vj.actual); Object.keys(vj.hist || {}).forEach(add);
+  Object.keys(D.csal[cod] || {}).forEach(add);
+  const C = D.cont || {};
+  ['costos_viaje','facturacion','roles'].forEach(k => arr(C[k]).forEach(x => { if (x.barco === cod && x.viaje != null) add(x.viaje); }));
+  arr(D.mant).forEach(x => { if (x.buque === b) add(x.viaje); });
+  arr(((D.eq || {})[b] || {}).viajes).forEach(x => add(x.id));
+  arr(D.cortes[b]).forEach(x => add(x.trip && x.trip.id));
+  return Object.keys(S).map(Number).sort((a, c) => c - a);
+}
+function corteCk(b, n){ return arr(D.cortes[b]).filter(x => mismo(x.trip && x.trip.id, n)).sort((a, c) => (c.ts||0) - (a.ts||0))[0] || null; }
+function fechasDe(b, n){
+  if (mismo(viajeActual(b), n)) return Object.assign({}, fechas(b), { real:zarpo(b), actual:true });
+  const vj = (window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {}, k = Object.keys(vj.hist || {}).find(x => mismo(x, n)), c = corteCk(b, n);
+  const t = Object.assign({}, c && c.trip, k && vj.hist[k]);
+  return { arribo:t.arribo, descarga:t.descarga, zarpe:t.zarpe };
+}
+function contDe(b, n){
+  const C = D.cont || {}, cod = COD[b], f = k => arr(C[k]).filter(x => x.barco === cod && x.viaje != null && mismo(x.viaje, n)), sum = l => l.reduce((t, x) => t + num(x.valor), 0);
+  const ventas = f('facturacion'), costos = f('costos_viaje'), roles = f('roles').filter(x => x.tipo === 'tripulacion'), est = (f('viajes')[0] || {}).estado, cat = {};
+  costos.forEach(x => { const k = x.categoria || 'Otros'; cat[k] = (cat[k]||0) + num(x.valor); });
+  const o = { ventas:ventas, roles:roles, cat:cat, tv:sum(ventas), tc:sum(costos), tr:sum(roles), cxc:f('cxc').reduce((t, x) => t + num(x.saldo), 0) };
+  o.res = o.tv - o.tc - o.tr; o.hay = ventas.length + costos.length + roles.length > 0;
+  o.abierto = est ? (est === 'en_curso' || est === 'preparacion') : (o.tv <= 0 && o.tc > 0);   // mismo criterio del Dashboard Contable
+  return o;
+}
+// Mismo cálculo del Cuadro de Salida: tasas del proveedor; las líneas anuladas no suman
+function calcLinea(i){
+  const p = D.prov[i.prov] || {}, sub = num(i.sub), iva = sub*num(i.iva)/100, rf = sub*num(p.rf), ri = iva*num(p.ri);
+  return { sub:sub, iva:iva, rf:rf, ri:ri, pagar:sub-rf+iva-ri };
+}
+function sumaL(L){ return L.reduce((t, i) => { const c = calcLinea(i); Object.keys(t).forEach(k => { t[k] += c[k]; }); return t; }, { sub:0, iva:0, rf:0, ri:0, pagar:0 }); }
+function horasDe(b, n){
+  const ve = (D.eq || {})[b] || {}, ids = arr(ve.viajes).map(x => x.id).filter(x => mismo(x, n));
+  const val = o => { const v = ids.map(i => (o||{})[i]).filter(x => x !== undefined && x !== '' && x !== null); return v.length ? v.reduce((t, x) => t + num(x), 0) : null; };
+  const out = [];
+  arr(ve.categorias).forEach(c => arr(c.equipos).forEach(e => { const h = val(e.horas); if (h !== null) out.push({ g:c.nombre, n:e.nombre, h:h, tot:num(e.hist)+sumObj(e.horas), st:estadoEq(e) }); }));
+  arr(ve.winches).forEach(w => { const h = val(w.horas), l = val(w.lances); if (h !== null || l !== null) out.push({ g:'WINCHES', n:w.nombre, h:h, l:l }); });
+  arr(ve.cables).forEach(c => { const l = val(c.lances); if (l !== null) out.push({ g:'CABLES', n:(c.funcion||'')+' '+(c.esp||''), l:l, st:estadoCable(c) }); });
+  return { ids:ids, l:out };
+}
+const n1 = v => Number(v).toLocaleString('es-EC', { maximumFractionDigits:1 });
+const vacio = t => '<div class="cm-empty">'+t+'</div>';
+const tabla = (h, f, pie) => '<div class="cm-tw"><table class="cm-t"><thead><tr>'+h.map(x => '<th'+(x[0]==='>'?' class="r"':'')+'>'+x.replace(/^>/,'')+'</th>').join('')+'</tr></thead><tbody>'+
+  f.map(x => '<tr>'+x.map((c, i) => '<td'+(h[i][0]==='>'?' class="r"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+(pie ? '<tr class="tot">'+pie.map((c, i) => '<td'+(h[i][0]==='>'?' class="r"':'')+'>'+c+'</td>').join('')+'</tr>' : '')+'</tbody></table></div>';
+function seccion(id, tit, res, cuerpo, k, go){
+  const ab = !!PV.ab[id], ks = [].concat(k);
+  if (ks.some(x => !carg[x])) { res = 'Cargando…'; cuerpo = vacio('Cargando…'); }
+  else if (ks.some(x => err[x])) { res = '<span class="cm-bad">No se pudo leer</span>'; cuerpo = vacio('No se pudo leer (sin permiso o sin conexión).'); }
+  return '<div class="cm-card cm-sv"><button class="cm-sv-h" data-cm="abre" data-id="'+id+'" aria-expanded="'+ab+'"><b>'+tit+'</b><span>'+res+'</span><i>'+(ab?'▾':'▸')+'</i></button>'+
+    (ab ? cuerpo+(go ? '<button class="cm-link cm-ir" onclick="'+go+'">Abrir el módulo ›</button>' : '') : '')+'</div>';
+}
+function vViaje(){
+  const b = PV.b, L = listaViajes(b);
+  if (!PV.n || !L.some(x => mismo(x, PV.n))) PV.n = L.some(x => mismo(viajeActual(b), x)) ? clave(viajeActual(b)) : String(L[0] || '');
+  const n = PV.n, act = clave(viajeActual(b));
+  const sel = '<div class="cm-sel"><div class="cm-seg">'+Object.keys(BARCOS).map(k => '<button data-cm="barco" data-b="'+k+'" class="'+(k===b?'on':'')+'">'+BARCOS[k]+'</button>').join('')+'</div>'+
+    '<select id="cm-viaje" aria-label="Viaje">'+L.map(x => '<option value="'+x+'"'+(mismo(x, n)?' selected':'')+'>Viaje '+x+(String(x)===act?' (actual)':'')+'</option>').join('')+'</select>'+
+    '<button class="cm-btn cm-todo" data-cm="abretodo">'+(Object.keys(PV.ab).some(k => PV.ab[k]) ? 'Cerrar todo' : 'Abrir todo')+'</button></div>';
+  if (!n) return sel+'<div class="cm-card">'+vacio(['csal','eq','cont','mant','cortes'].every(k => carg[k]) ? 'No hay viajes registrados de este barco.' : 'Cargando…')+'</div>';
+
+  const F = fechasDe(b, n), C = contDe(b, n), prev = L.find(x => x < Number(n)), P = prev ? contDe(b, prev) : null;
+  const dif = (a, c) => P && P.hay && !P.abierto && !C.abierto && c ? '<br>'+(a >= c ? '▲ ' : '▼ ')+n1(Math.abs(a-c)/Math.abs(c)*100)+'% frente al viaje '+prev : '';
+  const pend = '<span class="cm-mute">—</span>';
+  // cuadro de salida
+  const cs = D.csal[COD[b]] || {}, ck0 = Object.keys(cs).find(x => mismo(x, n)), Q = ck0 ? cs[ck0] : null;
+  const it = Q ? arr(Q.items).filter(i => i.estado !== 'rechazado' && num(i.sub) > 0 && !i.na).sort((x, y) => (x.ts||0)-(y.ts||0)) : [], T = sumaL(it), av = Q ? avance(Q) : null;
+  // reparaciones
+  const M = arr(D.mant).filter(x => x.buque === b && mismo(x.viaje, n)).sort((x, y) => String(x.area).localeCompare(String(y.area)) || String(x.fecha).localeCompare(String(y.fecha))), mc = M.reduce((t, x) => t + num(x.costo), 0), mp = M.filter(x => x.pend).length;
+  const H = horasDe(b, n), mp0 = H.l.find(x => /principal/i.test(x.n||''));
+  const uno = (x, s, p) => x+' '+(x === 1 ? s : p);
+  const falta = { ventas:'Tucán no tiene ventas de este viaje en el último corte.', costos:'Tucán no tiene costos de este viaje en el último corte.' };
+
+  const kp = (l, v, s, c) => '<div class="cm-kpi fijo '+(c||'')+'"><div class="cm-kpi-l">'+l+'</div><div class="cm-kpi-v">'+v+'</div><div class="cm-kpi-s">'+s+'</div></div>';
+  const okC = carg.cont && !err.cont;
+  let h = sel+
+    '<div class="cm-boat cm-vh"><div class="cm-boat-t"><div><h3>'+BARCOS[b]+' · viaje '+esc(n)+'</h3><p>'+(F.actual ? esc(situacion(b).txt) : C.abierto ? 'Abierto en Tucán' : 'Viaje anterior')+'</p></div></div>'+
+      '<div class="cm-fechas"><div><span>Arribo</span><b>'+fFecha(F.arribo)+'</b></div><div><span>Descarga</span><b>'+fFecha(F.descarga)+'</b></div><div><span>'+(F.real ? 'Zarpe real' : 'Zarpe')+'</span><b>'+fFecha(F.real || F.zarpe)+'</b></div></div></div>'+
+    '<div class="cm-kpis cm-k5">'+
+      kp('Ventas', okC && C.ventas.length ? usd(C.tv) : pend, !okC ? 'Sin datos de Tucán' : C.ventas.length ? (C.cxc > 0.005 ? usd(C.cxc)+' por cobrar' : 'Sin saldo por cobrar')+dif(C.tv, P && P.tv) : 'Aún sin ventas')+
+      kp('Costos', okC && C.tc ? usd(C.tc) : pend, okC && C.tc ? 'Sin el rol'+dif(C.tc, P && P.tc) : 'Aún sin costos')+
+      kp('Rol tripulación', okC && C.roles.length ? usd(C.tr) : pend, okC && C.roles.length ? uno(C.roles.reduce((t, x) => t + num(x.personas), 0), 'persona', 'personas') : 'Aún sin rol')+
+      kp('Resultado', okC && C.hay && !C.abierto ? '<span class="'+(C.res<0?'cm-bad':'')+'">'+usd(C.res)+'</span>' : pend, okC && C.hay && !C.abierto ? 'Margen '+(C.tv ? n1(C.res/C.tv*100)+'%' : '—')+(C.roles.length ? '' : ' · falta el rol') : 'Se calcula cuando el viaje cierre', okC && C.hay && !C.abierto ? (C.res >= 0 ? 'k-ok' : 'k-bad') : '')+
+      kp('Reparaciones', carg.mant && !err.mant ? M.length : pend, mp ? uno(mp, 'pendiente', 'pendientes') : 'Motor principal: '+(mp0 && mp0.h !== null ? n1(mp0.h)+' h' : 'sin horas'))+
+    '</div>';
+
+  h += seccion('ventas', 'Ventas', C.ventas.length ? usd2(C.tv) : 'Sin datos', C.ventas.length ? tabla(['Fecha','Cliente','Documento','Detalle','>Valor'],
+      C.ventas.slice().sort((x, y) => String(x.fecha||'').localeCompare(String(y.fecha||''))).map(x => [x.fecha ? fFecha(x.fecha) : esc(x.periodo||'—'), esc(x.cliente||'—'), esc(x.documento||'—'), esc(x.detalle||'—'), usd2(x.valor)]), ['Total','','','',usd2(C.tv)]) : vacio(falta.ventas), 'cont', 'openContable()');
+  const cats = Object.keys(C.cat).sort((x, y) => C.cat[y]-C.cat[x]);
+  h += seccion('costos', 'Costos del viaje (Tucán)', C.tc ? usd2(C.tc) : 'Sin datos', cats.length ? tabla(['Categoría','>Valor','>%'].concat(P && P.hay ? ['>Viaje '+prev] : []),
+      cats.map(k => [esc(k), usd2(C.cat[k]), C.tc ? n1(C.cat[k]/C.tc*100)+'%' : '—'].concat(P && P.hay ? [P.cat[k] ? usd2(P.cat[k]) : '—'] : [])), ['Total', usd2(C.tc), ''].concat(P && P.hay ? [usd2(P.tc)] : [])) : vacio(falta.costos), 'cont', 'openContable()');
+  h += seccion('rol', 'Rol de pagos', C.roles.length ? usd2(C.tr) : 'Sin datos', C.roles.length ? tabla(['Concepto','>Personas','>Valor'], C.roles.map(x => [esc(x.concepto||'Rol tripulación'), num(x.personas)||'—', usd2(x.valor)]))+'<div class="cm-nota">Solo el total del viaje: el valor de cada tripulante no está en el portal.</div>' : vacio('El rol de este viaje aún no está en el corte de Tucán.'), 'cont', 'openContable()');
+  h += seccion('salida', 'Costos de salida (cuadro)', Q ? usd2(T.sub+T.iva)+' con IVA'+(av && Q.estado !== 'cerrado' ? ' · '+av.pct+'%' : '') : 'Sin cuadro', !Q ? vacio('Este viaje no tiene cuadro de salida en el portal.') : !it.length ? vacio('El cuadro todavía no tiene valores.') :
+      Object.keys(BLOQ).map(k => { const l = it.filter(i => i.bloque === k), t = sumaL(l); return !l.length ? '' : '<div class="cm-sub">'+BLOQ[k]+'</div>'+tabla(['Detalle','Proveedor','Estado','>Con IVA'],
+        l.map(i => [esc(i.detalle||'—')+(i.area ? '<small>'+esc(i.area)+'</small>' : ''), esc(nomProv(i.prov)), i.estado === 'aprobado' ? 'Aprobado' : 'Registrado', usd2(num(i.sub)*(1+num(i.iva)/100))]), ['Subtotal','','',usd2(t.sub+t.iva)]); }).join('')+'<div class="cm-nota">Es el presupuesto de la salida. Lo facturado está en Costos del viaje; no se suman entre sí.</div>', ['csal','prov'], 'openCuadro()');
+  const pp = {}; it.forEach(i => { (pp[i.prov||''] = pp[i.prov||''] || []).push(i); });
+  const rt = Object.keys(pp).map(k => ({ k:k, t:sumaL(pp[k]) })).filter(x => x.t.rf + x.t.ri > 0.005).sort((x, y) => (y.t.rf+y.t.ri)-(x.t.rf+x.t.ri));
+  h += seccion('ret', 'Retenciones a proveedores', Q ? usd2(T.rf+T.ri) : 'Sin cuadro', rt.length ? tabla(['Proveedor','>Base','>Fuente','>IVA','>Neto a pagar'], rt.map(x => [esc(nomProv(x.k)), usd2(x.t.sub), usd2(x.t.rf), usd2(x.t.ri), usd2(x.t.pagar)]), ['Total','',usd2(T.rf),usd2(T.ri),''])+
+      '<div class="cm-nota">Calculadas con las tasas de cada proveedor sobre el cuadro de salida. No son los comprobantes emitidos en Tucán, y no incluyen lo que te retienen los clientes.</div>' : vacio(Q ? 'No hay retenciones calculadas en este cuadro.' : 'Se calculan desde el cuadro de salida, y este viaje no tiene.'), ['csal','prov'], 'openCuadro()');
+  h += seccion('rep', 'Reparaciones y mantenimientos', M.length ? uno(M.length, 'trabajo', 'trabajos')+(mc ? ' · '+usd2(mc) : '') : 'Sin registros', M.length ? tabla(['Fecha','Área','Trabajo','Técnico o proveedor','>Costo'],
+      M.map(x => [fFecha(x.fecha), esc(x.area||'—'), esc(x.desc||'').replace(/\n/g,'<br>')+(x.pend ? ' <span class="cm-pill puerto">Pendiente</span>' : ''), esc(x.tec||'—'), num(x.costo) ? usd2(x.costo) : '—'])) : vacio('No hay trabajos registrados con este número de viaje.'), 'mant', 'openMantenimientos()');
+  h += seccion('horas', 'Horas de trabajo de los equipos', H.l.length ? uno(H.l.length, 'equipo', 'equipos')+(H.ids.length > 1 ? ' · suma '+H.ids.map(esc).join(' + ') : '') : 'Sin registros', H.l.length ? tabla(['Equipo','>Horas del viaje','>Lances','>Total acumulado','Estado hoy'],
+      H.l.map(x => [esc(x.n||'—')+'<small>'+esc(x.g||'')+'</small>', x.h != null ? n1(x.h) : '—', x.l != null ? n1(x.l) : '—', x.tot != null ? n1(x.tot)+' h' : '—', { OK:'OK', ATENCION:'<span class="cm-warnt">Atención</span>', MANTENIMIENTO:'<span class="cm-bad">Mantenimiento</span>', BAJA:'De baja' }[x.st] || '—'])) : vacio('No hay horas ni lances de este viaje en Control de Equipos.'), 'eq', 'openEquipos()');
+  const cc = F.actual ? null : corteCk(b, n), ckv = F.actual ? checklist(b) : cc && cc.total ? { hechos:cc.hechos||0, total:cc.total, pct:Math.round((cc.hechos||0)/cc.total*100), venc:0 } : null;
+  const tar = D.tareas.filter(t => t.viaje && mismo(t.viaje, n) && (t.buque === COD[b] || t.buque === 'AMBOS')), th = tar.filter(t => t.estado === 'COMPLETO').length;
+  h += seccion('ck', 'Checklist y tareas', (ckv ? 'Checklist '+ckv.pct+'%' : 'Sin checklist')+(tar.length ? ' · tareas '+th+' de '+tar.length : ''), (ckv ? '<div class="cm-nota">Checklist Operativo: '+ckv.hechos+' de '+ckv.total+' puntos'+(ckv.venc ? ' · <span class="cm-bad">'+uno(ckv.venc,'vencido','vencidos')+'</span>' : '')+'</div>' : vacio('No hay Checklist guardado de este viaje.'))+
+      (tar.length ? tabla(['Tarea','Responsable','Vence','Estado'], tar.sort((x, y) => String(x.vence||'').localeCompare(String(y.vence||''))).map(t => [esc(t.tarea||'—'), esc(t.resp||'—'), fFecha(t.vence), esc(t.estado||'—')])) : ''), ['ck','cortes','tareas'], 'openChecklistOps()');
+  return h+'<div class="cm-note">Ventas, costos y rol: corte de Tucán del '+fFecha(D.cont && D.cont.meta && D.cont.meta.corte)+'. Lo demás está en vivo.</div>';
+}
+
 /* ── Render ── */
 const COL = { 3:'#C0392B', 2:'#BA7517', 1:'#2E75B6' };
 function render(){
   const root = $('cm-root'); if (!root || !user || !$('screen-centro').classList.contains('active')) return;
+  const tabs = '<div class="cm-tabs"><button data-cm="vista" data-v="" class="'+(PV.on?'':'on')+'">Hoy</button><button data-cm="vista" data-v="1" class="'+(PV.on?'on':'')+'">Por viaje</button></div>';
+  if (PV.on) { root.innerHTML = tabs+vViaje(); return; }
   const base = ['csal','ck','eq','docs','tareas','cont'];
   const NOM = { csal:'Cuadro de Salida', ck:'Checklist', eq:'Control de Equipos', docs:'Documentos', tareas:'Gestor de Tareas', cont:'Dashboard Contable' };
   const fallos = base.filter(k => err[k]).map(k => NOM[k]);
   const al = base.every(k => carg[k]) ? alertas() : null;
-  root.innerHTML =
+  root.innerHTML = tabs+
     '<div class="cm-sec">Flota hoy</div>'+
     '<div class="cm-boats">'+vBarco('fatima')+vBarco('gracia')+'</div>'+
     '<div class="cm-cols">'+
@@ -297,6 +422,10 @@ function guardarZarpo(b, v, ok){
 function clic(e){
   const b = e.target.closest('[data-cm]'); if (!b) return;
   const acc = b.dataset.cm, cod = b.dataset.cod, vk = b.dataset.vk;
+  if (acc === 'vista' || acc === 'ver') { PV.on = acc === 'ver' || !!b.dataset.v; if (acc === 'ver') { PV.b = b.dataset.b; PV.n = clave(viajeActual(PV.b)); } confirmar = ''; if (PV.on) escucharViaje(); render(); window.scrollTo(0,0); return; }
+  if (acc === 'barco') { if (PV.b !== b.dataset.b) { PV.b = b.dataset.b; PV.n = ''; } render(); return; }
+  if (acc === 'abre') { PV.ab[b.dataset.id] = !PV.ab[b.dataset.id]; render(); return; }
+  if (acc === 'abretodo') { const ab = Object.keys(PV.ab).some(k => PV.ab[k]); PV.ab = {}; if (!ab) ['ventas','costos','rol','salida','ret','rep','horas','ck'].forEach(k => { PV.ab[k] = true; }); render(); return; }
   if (acc === 'zarpo') { const q = b.dataset.b, f = fZarpo[q] || fechas(q).zarpe;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f||'') || f > hoy()) { toast('Pon una fecha de zarpe válida, de hoy o anterior', true); return; }
     guardarZarpo(q, { n:viajeActual(q), f:f, u:user.name, k:user.key, ts:firebase.database.ServerValue.TIMESTAMP }, 'Zarpe confirmado: '+fFecha(f)); return; }
@@ -319,7 +448,7 @@ return {
     user = { name:u.name, key:u.key, role:u.role };
     if (user.role !== 'master') return;
     const r = $('cm-root');
-    if (r && !r._cm) { r._cm = true; r.addEventListener('click', clic); r.addEventListener('change', e => { const q = e.target.dataset && e.target.dataset.zf; if (q) fZarpo[q] = e.target.value; }); }
+    if (r && !r._cm) { r._cm = true; r.addEventListener('click', clic); r.addEventListener('change', e => { const q = e.target.dataset && e.target.dataset.zf; if (q) fZarpo[q] = e.target.value; if (e.target.id === 'cm-viaje') { PV.n = e.target.value; render(); } }); }
     apagar(); iniciar(); render();   // reconecta siempre: tras cerrar sesión Firebase corta las lecturas
   },
   salir: function(){ confirmar = ''; apagar(); }
