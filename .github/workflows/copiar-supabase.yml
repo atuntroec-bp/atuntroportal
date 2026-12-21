@@ -1,0 +1,36 @@
+name: Copiar a Supabase (fase 1)
+
+# Solo a mano. Sin marcar "escribir" es una prueba: cuenta y no guarda nada.
+on:
+  workflow_dispatch:
+    inputs:
+      escribir:
+        description: 'Copiar de verdad (sin marcar: solo prueba)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: copiar-supabase
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar
+        working-directory: supabase-permisos
+        run: npm install --no-audit --no-fund --loglevel=error
+      - name: Copiar
+        working-directory: supabase-permisos
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node copiar-fase1.mjs ${{ inputs.escribir && '--escribir' || '' }}
