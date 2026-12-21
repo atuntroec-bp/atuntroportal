@@ -56,4 +56,6 @@ do {
 } while (page);
 
 console.log(`${DRY ? '[prueba] ' : ''}Cuentas: ${total} · con rol del portal: ${conRol} · marcadas/actualizadas: ${cambiados} · marcas quitadas: ${quitados} · sin cambios: ${sinCambio} · errores: ${errores}`);
-if (errores) process.exit(1);
+// Cerrar la conexión a la base: si queda abierta, la tarea no termina y GitHub la cancela a los 5 minutos.
+await admin.app().delete();
+process.exit(errores ? 1 : 0);
