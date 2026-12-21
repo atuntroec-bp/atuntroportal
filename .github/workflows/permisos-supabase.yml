@@ -1,0 +1,40 @@
+name: Permisos Supabase
+
+# Pone en cada usuario de Firebase las marcas que Supabase necesita para aceptar
+# su sesión (role: authenticated) y su rol del portal (portal_rol).
+# Corre cada hora y se puede correr a mano (Actions → Permisos Supabase → Run workflow)
+# después de crear un usuario o cambiarle el rol. Ver supabase-permisos/permisos.mjs.
+on:
+  schedule:
+    - cron: '27 * * * *'
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: 'Solo contar lo que cambiaría (no escribe)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: permisos-supabase
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  permisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar
+        working-directory: supabase-permisos
+        run: npm install --no-audit --no-fund --loglevel=error
+      - name: Marcar usuarios
+        working-directory: supabase-permisos
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node permisos.mjs ${{ inputs.prueba && '--dry' || '' }}

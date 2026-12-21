@@ -1,0 +1,8 @@
+{
+  "name": "atuntro-supabase-permisos",
+  "private": true,
+  "type": "module",
+  "description": "Pone en cada usuario de Firebase las marcas que Supabase necesita (role + portal_rol). GitHub Actions.",
+  "scripts": { "permisos": "node permisos.mjs" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}
