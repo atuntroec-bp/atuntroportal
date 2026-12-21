@@ -7,7 +7,9 @@
      · Aprobaciones          (líneas del Cuadro de Salida en Registrado, con valor) → escribe igual que el Cuadro
      · Resumen contable      (atuntro_contable, mismos cálculos del Dashboard Contable)
      · Por viaje             (barco + número): ventas, costos, rol, cuadro y retenciones, reparaciones, horas, checklist y tareas
-   Escribe solo: líneas aprobadas/anuladas en cuadro_salida_v1/viajes y el zarpe real en viajes_v1/<barco>/zarpo.
+   Escribe solo: líneas aprobadas/anuladas en cuadro_salida_v1/viajes, el zarpe real en viajes_v1/<barco>/zarpo
+   y zarpes, arribos y toneladas en viajes_v1/<barco>/ficha/<n> = {s:[{p,z,a,tm}], f, u, k, ts}.
+   Las cifras nunca van en el código: el repositorio es público.
 ════════════════════════════════════════════ */
 var CM = (function () {
 
@@ -15,10 +17,11 @@ const BARCOS = { fatima:'María Fátima', gracia:'María de Gracia' };
 const COD = { fatima:'MF', gracia:'MG' };
 const BLOQ = { trab:'Trabajos', rep:'Repuestos', mat:'Materiales y servicios' };
 const DIAS_DOCS = 30;
+const CAP = { fatima:180, gracia:215 };   // TM de bodega, para el rendimiento
 
 let user = null, db = null, subs = [], vivo = false;
 let D = { csal:{}, prov:{}, ck:{}, eq:null, docs:[], tareas:[], cont:null, mant:{}, cortes:{} };
-let PV = { on:false, b:'fatima', n:'', ab:{} };   // vista Por viaje: barco, número y secciones abiertas
+let PV = { on:false, b:'fatima', n:'', ab:{}, pega:false, txt:'', ed:null };   // vista Por viaje: barco, número y secciones abiertas
 let carg = {}, err = {};
 let fZarpo = {};              // fecha escrita al confirmar el zarpe, por barco (sobrevive al redibujado)
 let confirmar = '';          // id del botón que espera la segunda pulsación (anular / aprobar todas)
@@ -83,10 +86,27 @@ function zarpo(b){
   const d = (window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {}, x = d.zarpo;
   return x && x.f && clave(x.n) === clave(viajeActual(b)) ? x.f : '';
 }
+// Ficha del viaje: una o más salidas (74 A, 74 B…). z = zarpe, a = arribo al regresar, tm = toneladas.
+// Una fecha es real si ya había pasado el día en que se guardó (f); si no, era una previsión.
+function ficha(b, n){
+  const d = (window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {}, x = (d.ficha || {})[clave(n)];
+  return x ? { f:x.f || '', s:arr(x.s).slice().sort((p, q) => String(p.z||'').localeCompare(String(q.z||''))) } : null;
+}
+const real = (fecha, f) => !!fecha && fecha <= f;
+function salidas(b){   // todas las salidas del barco en orden, con días de marea y en puerto
+  const d = ((window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {}).ficha || {}, L = [];
+  Object.keys(d).forEach(n => { const F = ficha(b, n); F.s.forEach(x => { if (x.z) L.push({ n:n, p:x.p||'', z:x.z, a:x.a||'', tm:num(x.tm), f:F.f }); }); });
+  L.sort((x, y) => x.z.localeCompare(y.z));
+  L.forEach((x, i) => { x.dias = x.a ? difDias(x.z, x.a) : null; const q = L[i-1]; x.puerto = q && q.a && q.a <= x.z ? difDias(q.a, x.z) : null; x.r = x.tm ? x.tm/CAP[b]*100 : null; });
+  return L;
+}
 function situacion(b){
-  const f = fechas(b), h = hoy(), real = zarpo(b);
+  const f = fechas(b), h = hoy(), conf = zarpo(b);
   if (!viajeActual(b)) return { cls:'mute', txt:'Sin viaje definido', sub:'Defínelo con 🚢 Viaje nuevo' };
-  if (real) return { cls:'mar', txt:'En faena · día '+(difDias(real, h)+1), sub:'Zarpó el '+fFecha(real)+(f.zarpe && real > f.zarpe ? ' · '+difDias(f.zarpe, real)+' día(s) después de lo previsto' : ''), faena:true };
+  const fi = ficha(b, viajeActual(b)), ul = fi && fi.s[fi.s.length-1];
+  if (ul && real(ul.a, fi.f)) return { cls:'puerto', txt:'Arribó', sub:'Regresó el '+fFecha(ul.a)+(ul.tm ? ' · '+n1(ul.tm)+' TM' : '') };
+  if (!conf && ul && real(ul.z, fi.f)) return { cls:'mar', txt:'En faena · día '+(difDias(ul.z, h)+1), sub:'Zarpó el '+fFecha(ul.z)+(ul.a ? ' · arribo previsto '+fFecha(ul.a) : ''), faena:true, ficha:true };
+  if (conf) return { cls:'mar', txt:'En faena · día '+(difDias(conf, h)+1), sub:'Zarpó el '+fFecha(conf)+(f.zarpe && conf > f.zarpe ? ' · '+difDias(f.zarpe, conf)+' día(s) después de lo previsto' : ''), faena:true };
   if (f.arribo && h < f.arribo) return { cls:'mar', txt:'Navegando a puerto', sub:'Arribo en '+difDias(h, f.arribo)+' día(s) · '+fFecha(f.arribo) };
   if (f.zarpe && h >= f.zarpe) return { cls:'puerto', txt:'Zarpe sin confirmar', sub:'Previsto para el '+fFecha(f.zarpe)+(h > f.zarpe ? ' · hace '+difDias(f.zarpe, h)+' día(s)' : ' · hoy'), dz:difDias(h, f.zarpe), porConfirmar:true };
   if (f.zarpe) return { cls:'puerto', txt:'En puerto', sub:'Zarpe en '+difDias(h, f.zarpe)+' día(s) · '+fFecha(f.zarpe), dz:difDias(h, f.zarpe) };
@@ -136,7 +156,7 @@ function vBarco(b){
     cu + ckh +
     (s.porConfirmar ? '<div class="cm-zarpo"><label>¿Ya zarpó? Fecha real <input type="date" data-zf="'+b+'" max="'+hoy()+'" value="'+esc(fZarpo[b] || f.zarpe)+'"></label>'+
       '<button class="cm-btn ok" data-cm="zarpo" data-b="'+b+'">Sí, zarpó</button></div><div class="cm-boat-s">Si aún no sale, cambia la fecha en el Panel de Indicadores → ✏️ Editar viaje.</div>' : '')+
-    (s.faena ? '<button class="cm-link" data-cm="nozarpo" data-b="'+b+'" id="nz-'+b+'">'+(confirmar==='nz-'+b?'¿Seguro? Toca otra vez para quitar el zarpe':'Corregir zarpe')+'</button>' : '')+
+    (s.faena && !s.ficha ? '<button class="cm-link" data-cm="nozarpo" data-b="'+b+'" id="nz-'+b+'">'+(confirmar==='nz-'+b?'¿Seguro? Toca otra vez para quitar el zarpe':'Corregir zarpe')+'</button>' : '')+
     '</div>';
 }
 
@@ -281,7 +301,7 @@ const mismo = (x, n) => clave(x) === String(n);
 function listaViajes(b){
   const S = {}, cod = COD[b], add = x => { const k = clave(x); if (/^\d+$/.test(k) && k !== '0' && k !== '999') S[k] = 1; };
   const vj = (window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {};
-  add(vj.actual); Object.keys(vj.hist || {}).forEach(add);
+  add(vj.actual); Object.keys(vj.hist || {}).forEach(add); Object.keys(vj.ficha || {}).forEach(add);
   Object.keys(D.csal[cod] || {}).forEach(add);
   const C = D.cont || {};
   ['costos_viaje','facturacion','roles'].forEach(k => arr(C[k]).forEach(x => { if (x.barco === cod && x.viaje != null) add(x.viaje); }));
@@ -332,6 +352,69 @@ function seccion(id, tit, res, cuerpo, k, go){
   return '<div class="cm-card cm-sv"><button class="cm-sv-h" data-cm="abre" data-id="'+id+'" aria-expanded="'+ab+'"><b>'+tit+'</b><span>'+res+'</span><i>'+(ab?'▾':'▸')+'</i></button>'+
     (ab ? cuerpo+(go ? '<button class="cm-link cm-ir" onclick="'+go+'">Abrir el módulo ›</button>' : '') : '')+'</div>';
 }
+const MESN = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
+function leeFecha(t, anio){
+  t = String(t||'').trim().toLowerCase().replace(/\./g,'');
+  let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return m[1]+'-'+z(m[2])+'-'+z(m[3]);
+  m = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/); if (m) return (m[3].length === 2 ? '20'+m[3] : m[3])+'-'+z(m[2])+'-'+z(m[1]);
+  m = t.match(/^(\d{1,2})[\s\/-]+([a-zñ]{3,})(?:[\s\/-]+(\d{2,4}))?$/);
+  if (m && MESN[m[2].slice(0,3)]) return (m[3] ? (m[3].length === 2 ? '20'+m[3] : m[3]) : anio)+'-'+z(MESN[m[2].slice(0,3)])+'-'+z(m[1]);
+  return '';
+}
+function leeNum(t){
+  t = String(t||'').replace(/[^\d.,-]/g,'');
+  if (t.indexOf(',') >= 0) t = t.indexOf('.') < 0 && t.split(',').length === 2 ? t.replace(',','.') : t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,'');
+  const n = parseFloat(t); return isFinite(n) ? n : 0;
+}
+// Lee el cuadro copiado de Excel: un título por barco ("MARIA FATIMA 2026" + encabezados) y filas "VIAJE2 (74) A"
+function leeCuadro(txt){
+  const out = [], avisos = []; let b = '', anio = String(new Date().getFullYear()), cz = 1, ca = 2, ct = 6;
+  const sin = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+  String(txt||'').split(/\r?\n/).forEach(l => {
+    const c = l.split('\t'), t = sin(c[0]);
+    if (/ZARPE/.test(sin(l)) && /ARRIBO/.test(sin(l))) {
+      b = /FATIMA/.test(t) ? 'fatima' : /GRACIA/.test(t) ? 'gracia' : ''; const y = t.match(/20\d\d/); if (y) anio = y[0];
+      const H = c.map(x => sin(x).replace(/ /g,'')); cz = H.findIndex(x => /ZARPE/.test(x)); ca = H.findIndex(x => /ARRIBO/.test(x)); ct = H.findIndex(x => /TONELADA/.test(x)); return;
+    }
+    const m = t.match(/^VIAJE.*\((\d+)\)?\s*([A-Z])?$/); if (!m || !b) return;
+    const zz = leeFecha(c[cz], anio); let a = leeFecha(c[ca], anio); const tm = ct >= 0 ? leeNum(c[ct]) : 0, nom = BARCOS[b]+' '+m[1]+(m[2]?' '+m[2]:'');
+    if (!zz) { if (tm) avisos.push(nom+': sin fecha de zarpe, no se carga'); return; }
+    if (a && a < zz) a = (Number(a.slice(0,4))+1)+a.slice(4);
+    if (a && difDias(zz, a) > 120) avisos.push(nom+': más de 120 días de marea, revisa las fechas');
+    if (tm > CAP[b]*1.1) avisos.push(nom+': '+n1(tm)+' TM supera la bodega');
+    out.push({ b:b, n:m[1], p:m[2]||'', z:zz, a:a, tm:tm });
+  });
+  return { l:out, avisos:avisos };
+}
+function guardarFichas(l){
+  const upd = {}, g = {};
+  l.forEach(x => { const k = x.b+'/ficha/'+clave(x.n); (g[k] = g[k] || []).push(Object.assign({ z:x.z }, x.p ? { p:x.p } : {}, x.a ? { a:x.a } : {}, x.tm ? { tm:x.tm } : {})); });
+  Object.keys(g).forEach(k => { upd[k] = { s:g[k], f:hoy(), u:user.name, k:user.key, ts:firebase.database.ServerValue.TIMESTAMP }; });
+  const n = Object.keys(g).length;
+  return db.ref('viajes_v1').update(upd).then(() => { PV.pega = false; PV.txt = ''; PV.ed = null; toast(n+(n === 1 ? ' viaje guardado' : ' viajes guardados')); render(true); })
+    .catch(() => toast('No se pudo guardar (sin permiso o sin conexión)', true));
+}
+function vPegar(){
+  const R = PV.txt ? leeCuadro(PV.txt) : null;
+  return '<div class="cm-card cm-pega"><b>Cargar el cuadro de Excel</b><p>En Excel selecciona desde el título del barco (MARIA FATIMA 2026) hasta el último viaje, cópialo y pégalo aquí. Puedes pegar los dos barcos juntos.</p>'+
+    '<textarea id="cm-txt" rows="5" placeholder="Pega aquí el cuadro">'+esc(PV.txt)+'</textarea>'+
+    (R ? (R.l.length ? tabla(['Barco','Viaje','Zarpe','Arribo','>Toneladas','>Rendimiento'], R.l.map(x => [BARCOS[x.b], x.n+(x.p?' '+x.p:''), fFecha(x.z), x.a ? fFecha(x.a)+(x.a > hoy() ? '<small>previsto</small>' : '') : '—', x.tm ? n3(x.tm) : '—', x.tm ? pct(x.tm/CAP[x.b]*100) : '—'])) : '<p class="cm-bad">No encontré viajes. Incluye la fila del título con los encabezados.</p>')+
+      R.avisos.map(a => '<p class="cm-bad">'+esc(a)+'</p>').join('') : '')+
+    '<div class="cm-acts">'+(R && R.l.length ? '<button class="cm-btn ok" data-cm="gpega">Guardar '+R.l.length+' salida'+(R.l.length>1?'s':'')+'</button>' : '')+'<button class="cm-btn cm-todo" data-cm="pegar">Cancelar</button></div></div>';
+}
+const n3 = v => Number(v).toLocaleString('es-EC', { minimumFractionDigits:3, maximumFractionDigits:3 });
+const pct = v => Number(v).toLocaleString('es-EC', { minimumFractionDigits:2, maximumFractionDigits:2 })+'%';
+function vMareas(b, n, S, C){
+  const L = salidas(b), costo = k => { const c = contDe(b, k), t = L.filter(x => x.n === k).reduce((q, x) => q + x.tm, 0); return c.tc && t ? usd(c.tc/t) : '—'; };
+  if (PV.ed) return PV.ed.map((x, i) => '<div class="cm-edf"><label>Zarpe<input type="date" data-ed="'+i+'|z" value="'+esc(x.z)+'"></label><label>Arribo<input type="date" data-ed="'+i+'|a" value="'+esc(x.a)+'"></label><label>Toneladas<input type="number" step="0.001" min="0" inputmode="decimal" data-ed="'+i+'|tm" value="'+esc(x.tm||'')+'"></label>'+(PV.ed.length > 1 ? '<button class="cm-btn no" data-cm="edq" data-i="'+i+'">Quitar</button>' : '')+'</div>').join('')+
+    '<div class="cm-acts cm-edb"><button class="cm-btn ok" data-cm="edg">Guardar</button><button class="cm-btn cm-todo" data-cm="edm">+ Otra salida</button><button class="cm-btn cm-todo" data-cm="edc">Cancelar</button></div>';
+  const fila = x => [esc(x.n)+(x.p ? ' '+esc(x.p) : ''), fFecha(x.z)+(real(x.z, x.f) ? '' : '<small>previsto</small>'), x.a ? fFecha(x.a)+(real(x.a, x.f) ? '' : '<small>previsto</small>') : '—', x.dias == null ? '—' : x.dias, x.puerto == null ? '—' : x.puerto, x.tm ? n3(x.tm) : '—', x.r == null ? '—' : pct(x.r)];
+  const H = ['Viaje','Zarpe','Arribo','>Días de marea','>Días en puerto','>Toneladas','>Rendimiento'], con = L.filter(x => x.tm), T = con.reduce((t, x) => t + x.tm, 0), nv = Object.keys(con.reduce((o, x) => (o[x.n] = 1, o), {})).length;
+  return (S.length ? tabla(H, S.map(fila)) : vacio('Este viaje no tiene zarpe, arribo ni toneladas. Pega el cuadro de Excel o escríbelos a mano.'))+
+    '<div class="cm-acts cm-edb"><button class="cm-btn cm-todo" data-cm="ede">✏️ '+(S.length ? 'Editar' : 'Escribir')+' este viaje</button><button class="cm-btn cm-todo" data-cm="pegar">📋 Pegar cuadro de Excel</button></div>'+
+    (L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(['>Costo por TM']), L.slice().reverse().map(x => fila(x).concat([costo(x.n)])), T ? ['Total','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),'',n3(T),pct(T/(CAP[b]*nv)*100),''] : null)+
+      '<div class="cm-nota">Rendimiento = toneladas entre '+CAP[b]+' TM de bodega. El total divide para el número de viajes, contando A y B como uno. Costo por TM: costos de Tucán sin el rol.</div>' : '');
+}
 function vViaje(){
   const b = PV.b, L = listaViajes(b);
   if (!PV.n || !L.some(x => mismo(x, PV.n))) PV.n = L.some(x => mismo(viajeActual(b), x)) ? clave(viajeActual(b)) : String(L[0] || '');
@@ -350,22 +433,27 @@ function vViaje(){
   // reparaciones
   const M = arr(D.mant).filter(x => x.buque === b && mismo(x.viaje, n)).sort((x, y) => String(x.area).localeCompare(String(y.area)) || String(x.fecha).localeCompare(String(y.fecha))), mc = M.reduce((t, x) => t + num(x.costo), 0), mp = M.filter(x => x.pend).length;
   const H = horasDe(b, n), mp0 = H.l.find(x => /principal/i.test(x.n||''));
+  const S = salidas(b).filter(x => mismo(x.n, n)), tm = S.reduce((t, x) => t + x.tm, 0), uS = S[S.length-1], dm = S.reduce((t, x) => t + (x.dias||0), 0);
+  // sin ficha: el arribo de regreso es el que el portal registra al abrir el viaje siguiente
+  const sig = fechasDe(b, Number(n)+1), arr2 = uS ? uS.a : sig.arribo;
   const uno = (x, s, p) => x+' '+(x === 1 ? s : p);
   const falta = { ventas:'Tucán no tiene ventas de este viaje en el último corte.', costos:'Tucán no tiene costos de este viaje en el último corte.' };
 
   const kp = (l, v, s, c) => '<div class="cm-kpi fijo '+(c||'')+'"><div class="cm-kpi-l">'+l+'</div><div class="cm-kpi-v">'+v+'</div><div class="cm-kpi-s">'+s+'</div></div>';
   const okC = carg.cont && !err.cont;
-  let h = sel+
+  let h = sel+(PV.pega ? vPegar() : '')+
     '<div class="cm-boat cm-vh"><div class="cm-boat-t"><div><h3>'+BARCOS[b]+' · viaje '+esc(n)+'</h3><p>'+(F.actual ? esc(situacion(b).txt) : C.abierto ? 'Abierto en Tucán' : 'Viaje anterior')+'</p></div></div>'+
-      '<div class="cm-fechas"><div><span>Arribo</span><b>'+fFecha(F.arribo)+'</b></div><div><span>Descarga</span><b>'+fFecha(F.descarga)+'</b></div><div><span>'+(F.real ? 'Zarpe real' : 'Zarpe')+'</span><b>'+fFecha(F.real || F.zarpe)+'</b></div></div></div>'+
+      '<div class="cm-fechas"><div><span>Zarpe</span><b>'+fFecha(S.length ? S[0].z : F.real || F.zarpe)+'</b></div><div><span>'+(uS && uS.a && !real(uS.a, uS.f) ? 'Arribo previsto' : 'Arribo')+'</span><b>'+fFecha(arr2)+'</b></div><div><span>Días de marea</span><b>'+(dm || '—')+(S.length > 1 ? ' en '+S.length+' salidas' : '')+'</b></div></div></div>'+
     '<div class="cm-kpis cm-k5">'+
+      kp('Captura', tm ? n1(tm)+' TM' : pend, tm ? (S.length > 1 ? S.filter(x => x.tm).map(x => (x.p||'')+' '+pct(x.r)).join(' · ') : 'Rendimiento '+pct(tm/CAP[b]*100)) : 'Sin toneladas')+
       kp('Ventas', okC && C.ventas.length ? usd(C.tv) : pend, !okC ? 'Sin datos de Tucán' : C.ventas.length ? (C.cxc > 0.005 ? usd(C.cxc)+' por cobrar' : 'Sin saldo por cobrar')+dif(C.tv, P && P.tv) : 'Aún sin ventas')+
-      kp('Costos', okC && C.tc ? usd(C.tc) : pend, okC && C.tc ? 'Sin el rol'+dif(C.tc, P && P.tc) : 'Aún sin costos')+
+      kp('Costos', okC && C.tc ? usd(C.tc) : pend, okC && C.tc ? (tm ? usd(C.tc/tm)+' por TM · ' : '')+'sin el rol'+dif(C.tc, P && P.tc) : 'Aún sin costos')+
       kp('Rol tripulación', okC && C.roles.length ? usd(C.tr) : pend, okC && C.roles.length ? uno(C.roles.reduce((t, x) => t + num(x.personas), 0), 'persona', 'personas') : 'Aún sin rol')+
       kp('Resultado', okC && C.hay && !C.abierto ? '<span class="'+(C.res<0?'cm-bad':'')+'">'+usd(C.res)+'</span>' : pend, okC && C.hay && !C.abierto ? 'Margen '+(C.tv ? n1(C.res/C.tv*100)+'%' : '—')+(C.roles.length ? '' : ' · falta el rol') : 'Se calcula cuando el viaje cierre', okC && C.hay && !C.abierto ? (C.res >= 0 ? 'k-ok' : 'k-bad') : '')+
       kp('Reparaciones', carg.mant && !err.mant ? M.length : pend, mp ? uno(mp, 'pendiente', 'pendientes') : 'Motor principal: '+(mp0 && mp0.h !== null ? n1(mp0.h)+' h' : 'sin horas'))+
     '</div>';
 
+  h += seccion('mareas', 'Zarpes, arribos y captura', tm ? n3(tm)+' TM'+(S.length === 1 ? ' · '+pct(tm/CAP[b]*100) : '') : S.length ? 'Sin toneladas' : 'Sin datos', vMareas(b, n, S, C), 'cont');
   h += seccion('ventas', 'Ventas', C.ventas.length ? usd2(C.tv) : 'Sin datos', C.ventas.length ? tabla(['Fecha','Cliente','Documento','Detalle','>Valor'],
       C.ventas.slice().sort((x, y) => String(x.fecha||'').localeCompare(String(y.fecha||''))).map(x => [x.fecha ? fFecha(x.fecha) : esc(x.periodo||'—'), esc(x.cliente||'—'), esc(x.documento||'—'), esc(x.detalle||'—'), usd2(x.valor)]), ['Total','','','',usd2(C.tv)]) : vacio(falta.ventas), 'cont', 'openContable()');
   const cats = Object.keys(C.cat).sort((x, y) => C.cat[y]-C.cat[x]);
@@ -392,8 +480,12 @@ function vViaje(){
 
 /* ── Render ── */
 const COL = { 3:'#C0392B', 2:'#BA7517', 1:'#2E75B6' };
-function render(){
+let pendR = false;
+function render(forzar){
   const root = $('cm-root'); if (!root || !user || !$('screen-centro').classList.contains('active')) return;
+  // si está escribiendo, un cambio de la base no le borra lo escrito: se redibuja al salir del campo
+  const ac = document.activeElement; if (!forzar && ac && root.contains(ac) && /^(TEXTAREA|INPUT)$/.test(ac.tagName)) { pendR = true; return; }
+  pendR = false;
   const tabs = '<div class="cm-tabs"><button data-cm="vista" data-v="" class="'+(PV.on?'':'on')+'">Hoy</button><button data-cm="vista" data-v="1" class="'+(PV.on?'on':'')+'">Por viaje</button></div>';
   if (PV.on) { root.innerHTML = tabs+vViaje(); return; }
   const base = ['csal','ck','eq','docs','tareas','cont'];
@@ -423,9 +515,19 @@ function clic(e){
   const b = e.target.closest('[data-cm]'); if (!b) return;
   const acc = b.dataset.cm, cod = b.dataset.cod, vk = b.dataset.vk;
   if (acc === 'vista' || acc === 'ver') { PV.on = acc === 'ver' || !!b.dataset.v; if (acc === 'ver') { PV.b = b.dataset.b; PV.n = clave(viajeActual(PV.b)); } confirmar = ''; if (PV.on) escucharViaje(); render(); window.scrollTo(0,0); return; }
-  if (acc === 'barco') { if (PV.b !== b.dataset.b) { PV.b = b.dataset.b; PV.n = ''; } render(); return; }
+  if (acc === 'barco') { if (PV.b !== b.dataset.b) { PV.b = b.dataset.b; PV.n = ''; PV.ed = null; } render(true); return; }
+  if (acc === 'pegar') { PV.pega = !PV.pega; PV.txt = ''; render(true); if (PV.pega) window.scrollTo(0,0); return; }
+  if (acc === 'gpega') { const R = leeCuadro(PV.txt); if (R.l.length) guardarFichas(R.l); return; }
+  if (acc === 'ede') { const F = ficha(PV.b, PV.n); PV.ed = F && F.s.length ? F.s.map(x => ({ p:x.p||'', z:x.z||'', a:x.a||'', tm:x.tm||'' })) : [{ p:'', z:zarpo(PV.b) && mismo(viajeActual(PV.b), PV.n) ? zarpo(PV.b) : '', a:'', tm:'' }]; render(true); return; }
+  if (acc === 'edm') { PV.ed.push({ p:'', z:'', a:'', tm:'' }); render(true); return; }
+  if (acc === 'edq') { PV.ed.splice(Number(b.dataset.i), 1); render(true); return; }
+  if (acc === 'edc') { PV.ed = null; render(true); return; }
+  if (acc === 'edg') { const l = PV.ed.filter(x => x.z || x.a || num(x.tm));
+    if (!l.length || l.some(x => !x.z)) { toast('Pon la fecha de zarpe', true); return; }
+    if (l.some(x => x.a && x.a < x.z)) { toast('El arribo no puede ser antes del zarpe', true); return; }
+    l.sort((x, y) => x.z.localeCompare(y.z)); guardarFichas(l.map((x, i) => ({ b:PV.b, n:PV.n, p:l.length > 1 ? 'ABCDEFGH'[i]||'' : '', z:x.z, a:x.a, tm:num(x.tm) }))); return; }
   if (acc === 'abre') { PV.ab[b.dataset.id] = !PV.ab[b.dataset.id]; render(); return; }
-  if (acc === 'abretodo') { const ab = Object.keys(PV.ab).some(k => PV.ab[k]); PV.ab = {}; if (!ab) ['ventas','costos','rol','salida','ret','rep','horas','ck'].forEach(k => { PV.ab[k] = true; }); render(); return; }
+  if (acc === 'abretodo') { const ab = Object.keys(PV.ab).some(k => PV.ab[k]); PV.ab = {}; if (!ab) ['mareas','ventas','costos','rol','salida','ret','rep','horas','ck'].forEach(k => { PV.ab[k] = true; }); render(); return; }
   if (acc === 'zarpo') { const q = b.dataset.b, f = fZarpo[q] || fechas(q).zarpe;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f||'') || f > hoy()) { toast('Pon una fecha de zarpe válida, de hoy o anterior', true); return; }
     guardarZarpo(q, { n:viajeActual(q), f:f, u:user.name, k:user.key, ts:firebase.database.ServerValue.TIMESTAMP }, 'Zarpe confirmado: '+fFecha(f)); return; }
@@ -448,7 +550,9 @@ return {
     user = { name:u.name, key:u.key, role:u.role };
     if (user.role !== 'master') return;
     const r = $('cm-root');
-    if (r && !r._cm) { r._cm = true; r.addEventListener('click', clic); r.addEventListener('change', e => { const q = e.target.dataset && e.target.dataset.zf; if (q) fZarpo[q] = e.target.value; if (e.target.id === 'cm-viaje') { PV.n = e.target.value; render(); } }); }
+    if (r && !r._cm) { r._cm = true; r.addEventListener('click', clic); r.addEventListener('change', e => { const q = e.target.dataset && e.target.dataset.zf; if (q) fZarpo[q] = e.target.value; if (e.target.id === 'cm-viaje') { PV.n = e.target.value; PV.ed = null; render(); } });
+      r.addEventListener('input', e => { const t = e.target; if (t.id === 'cm-txt') { PV.txt = t.value; const q = t.selectionStart; render(true); const x = $('cm-txt'); if (x) { x.focus(); x.setSelectionRange(q, q); } } const d = t.dataset && t.dataset.ed; if (d && PV.ed) { const k = d.split('|'); PV.ed[k[0]][k[1]] = t.value; } });
+      r.addEventListener('focusout', () => setTimeout(() => { if (pendR) render(); }, 150)); }
     apagar(); iniciar(); render();   // reconecta siempre: tras cerrar sesión Firebase corta las lecturas
   },
   salir: function(){ confirmar = ''; apagar(); }
