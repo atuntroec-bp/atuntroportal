@@ -21874,6 +21874,7 @@ var CM = (function () {
 
 const BARCOS = { fatima:'María Fátima', gracia:'María de Gracia' };
 const COD = { fatima:'MF', gracia:'MG' };
+const REAL_CON_IVA = false;   // ¿los costos de Tucán incluyen el IVA? El estimado se compara en la misma base
 const BLOQ = { trab:'Trabajos', rep:'Repuestos', mat:'Materiales y servicios' };
 const DIAS_DOCS = 30;
 const CAP = { fatima:180, gracia:215 };   // TM de bodega, para el rendimiento
@@ -22330,13 +22331,19 @@ function vViaje(){
   h += seccion('mareas', 'Zarpes, arribos y captura', tm ? n3(tm)+' TM'+(S.length === 1 ? ' · '+pct(tm/CAP[b]*100) : '') : S.length ? 'Sin toneladas' : 'Sin datos', vMareas(b, n, S, C), 'cont');
   h += seccion('ventas', 'Ventas', C.ventas.length ? usd2(C.tv) : 'Sin datos', C.ventas.length ? tabla(['Fecha','Cliente','Documento','Detalle','>Valor'],
       C.ventas.slice().sort((x, y) => String(x.fecha||'').localeCompare(String(y.fecha||''))).map(x => [x.fecha ? fFecha(x.fecha) : esc(x.periodo||'—'), esc(x.cliente||'—'), esc(x.documento||'—'), esc(x.detalle||'—'), usd2(x.valor)]), ['Total','','','',usd2(C.tv)]) : vacio(falta.ventas), 'cont', 'openContable()');
+  // Estimado (cuadro) contra real (Tucán): solo si el viaje tiene los dos
+  const est = T.sub+(REAL_CON_IVA ? T.iva : 0), df = C.tc-est, prov = [C.abierto ? 'el viaje sigue abierto' : '', av && av.pct < 100 && Q.estado !== 'cerrado' ? 'el cuadro está al '+av.pct+'%' : ''].filter(Boolean);
+  const comp = !(okC && C.tc && est > 0) ? '' : '<div class="cm-sub">Estimado y real</div>'+tabla(['','>Valor','>%'], [
+      ['Cuadro de salida (estimado, '+(REAL_CON_IVA ? 'con' : 'sin')+' IVA)', usd2(est), '100,0%'], ['Costo de salida (real)', usd2(C.tc), n1(C.tc/est*100)+'%']],
+      ['Diferencia'+(Math.abs(df) < 0.005 ? '' : df > 0 ? ' · se gastó más' : ' · se gastó menos'), '<span class="'+(df > 0.005 ? 'cm-bad' : '')+'">'+(df > 0.005 ? '+' : '')+usd2(df)+'</span>', (df > 0.005 ? '+' : '')+n1(df/est*100)+'%'])+
+    (prov.length ? '<div class="cm-nota">Provisional: '+prov.join(' y ')+'.</div>' : '');
   const cats = Object.keys(C.cat).sort((x, y) => C.cat[y]-C.cat[x]);
-  h += seccion('costos', 'Costo de salida (real)', C.tc ? usd2(C.tc) : 'Sin datos', cats.length ? tabla(['Categoría','>Valor','>%'].concat(P && P.hay ? ['>Viaje '+prev] : []),
-      cats.map(k => [esc(k), usd2(C.cat[k]), C.tc ? n1(C.cat[k]/C.tc*100)+'%' : '—'].concat(P && P.hay ? [P.cat[k] ? usd2(P.cat[k]) : '—'] : [])), ['Total', usd2(C.tc), ''].concat(P && P.hay ? [usd2(P.tc)] : [])) : vacio(falta.costos), 'cont', 'openContable()');
+  h += seccion('costos', 'Costo de salida (real)', C.tc ? usd2(C.tc) : 'Sin datos', (cats.length ? tabla(['Categoría','>Valor','>%'].concat(P && P.hay ? ['>Viaje '+prev] : []),
+      cats.map(k => [esc(k), usd2(C.cat[k]), C.tc ? n1(C.cat[k]/C.tc*100)+'%' : '—'].concat(P && P.hay ? [P.cat[k] ? usd2(P.cat[k]) : '—'] : [])), ['Total', usd2(C.tc), ''].concat(P && P.hay ? [usd2(P.tc)] : [])) : vacio(falta.costos))+comp, 'cont', 'openContable()');
   h += seccion('rol', 'Rol de pagos', C.roles.length ? usd2(C.tr) : 'Sin datos', C.roles.length ? tabla(['Concepto','>Personas','>Valor'], C.roles.map(x => [esc(x.concepto||'Rol tripulación'), num(x.personas)||'—', usd2(x.valor)]))+'<div class="cm-nota">Solo el total del viaje: el valor de cada tripulante no está en el portal.</div>' : vacio('El rol de este viaje aún no está en el corte de Tucán.'), 'cont', 'openContable()');
   h += seccion('salida', 'Cuadro de salida (estimado)', Q ? usd2(T.sub+T.iva)+' con IVA'+(av && Q.estado !== 'cerrado' ? ' · '+av.pct+'%' : '') : 'Sin cuadro', !Q ? vacio('Este viaje no tiene cuadro de salida en el portal.') : !it.length ? vacio('El cuadro todavía no tiene valores.') :
       Object.keys(BLOQ).map(k => { const l = it.filter(i => i.bloque === k), t = sumaL(l); return !l.length ? '' : '<div class="cm-sub">'+BLOQ[k]+'</div>'+tabla(['Detalle','Proveedor','Estado','>Con IVA'],
-        l.map(i => [esc(i.detalle||'—')+(i.area ? '<small>'+esc(i.area)+'</small>' : ''), esc(nomProv(i.prov)), i.estado === 'aprobado' ? 'Aprobado' : 'Registrado', usd2(num(i.sub)*(1+num(i.iva)/100))]), ['Subtotal','','',usd2(t.sub+t.iva)]); }).join('')+'<div class="cm-nota">Es el presupuesto de la salida. Lo facturado está en Costos del viaje; no se suman entre sí.</div>', ['csal','prov'], 'openCuadro()');
+        l.map(i => [esc(i.detalle||'—')+(i.area ? '<small>'+esc(i.area)+'</small>' : ''), esc(nomProv(i.prov)), i.estado === 'aprobado' ? 'Aprobado' : 'Registrado', usd2(num(i.sub)*(1+num(i.iva)/100))]), ['Subtotal','','',usd2(t.sub+t.iva)]); }).join('')+'<div class="cm-nota">Es el presupuesto de la salida. Lo facturado está en Costo de salida (real); no se suman entre sí.</div>', ['csal','prov'], 'openCuadro()');
   const pp = {}; it.forEach(i => { (pp[i.prov||''] = pp[i.prov||''] || []).push(i); });
   const rt = Object.keys(pp).map(k => ({ k:k, t:sumaL(pp[k]) })).filter(x => x.t.rf + x.t.ri > 0.005).sort((x, y) => (y.t.rf+y.t.ri)-(x.t.rf+x.t.ri));
   h += seccion('ret', 'Retenciones a proveedores', Q ? usd2(T.rf+T.ri) : 'Sin cuadro', rt.length ? tabla(['Proveedor','>Base','>Fuente','>IVA','>Neto a pagar'], rt.map(x => [esc(nomProv(x.k)), usd2(x.t.sub), usd2(x.t.rf), usd2(x.t.ri), usd2(x.t.pagar)]), ['Total','',usd2(T.rf),usd2(T.ri),''])+
