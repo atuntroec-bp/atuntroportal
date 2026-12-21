@@ -828,7 +828,7 @@ function renderInvStatus(dias){
         <span class="sem-dot ${cls}"></span>
         <div>
           <div style="font-weight:600">${eh(it.name)}</div>
-          <div style="font-size:10px;color:#888">${rem.toFixed(1)} ${it.unidad} remanentes (${(pct*100).toFixed(0)}%)</div>
+          <div style="font-size:10px;color:#888">${rem.toFixed(1)} ${eh(it.unidad)} remanentes (${(pct*100).toFixed(0)}%)</div>
         </div>
       </div>
       <div style="text-align:right">

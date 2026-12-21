@@ -130,53 +130,10 @@ function badge(iso, cerrado){
   return '<span class="conc-bdg azul">En ' + d + ' d</span>';
 }
 
-/* ── datos iniciales (Excel CONCILIACION.xlsx) ── */
+/* ── estructura inicial vacía: los datos viven solo en la base (el código es público) ── */
 function semilla(){
-  let o = 1;
-  const R = (concepto, monto, extra) => { const id = nid('r'); return [id, Object.assign({ concepto:concepto, monto:r2(monto), ord:o++ }, extra||{})]; };
-  const sec = list => { const rows = {}; list.forEach(x => { rows[x[0]] = x[1]; }); return { rows:rows }; };
-  const p1 = nid('p'), p2 = nid('p'), c1 = nid('c'), c2 = nid('c');
-  return {
-    actual: {
-      secs: {
-        bancos: sec([
-          R('Efectivo', 0),
-          R('Banco Pichincha', 1112.49, { expr:'28960.49-25000-2848' }),
-          R('Banco del Austro', 0),
-          R('Banco BanEcuador', 0, { nota:'En el Excel figuraba $102,000.00 fuera de la columna de saldos' }),
-          R('Banco Bolivariano', 463731.86)
-        ]),
-        inmediato: sec([
-          R('Pagos para salida Fátima', -15000),
-          R('Pagos para salida Gracia', -70000),
-          R('Pago del seguro', -35381, { fecha:'2026-11-17' }),
-          R('IESS por pagar', -8543.47, { fecha:'2026-11-16' }),
-          R('Pagos para extensión de veda observador', -11000, { fecha:'2026-11-06' })
-        ]),
-        cxc: sec([
-          R('Comercio por cobrar', 122131),
-          R('Comercio por cobrar sucesión indivisa', 11563.2)
-        ]),
-        mensual: sec([
-          R('María de Gracia CIAT', -7251.53, { fecha:'2027-04-18' }),
-          R('María Fátima CIAT', -4753.29),
-          R('Pago de cambio de clases María de Gracia', -14500, { expr:'-15000+500' }),
-          R('María de Gracia aprox', 150000, { nota:'7/' }),
-          R('María de Gracia aprox comercio', 90000)
-        ]),
-        descargas: { periodo:'Octubre', rows:{} }
-      },
-      upd: firma()
-    },
-    prestamos: {
-      [p1]: { entidad:'', desembolso:'2026-06-15', pago:'2026-09-04', monto:205308.33, estado:'pagada', ord:1 },
-      [p2]: { entidad:'', desembolso:'2026-09-02', pago:'2026-12-02', monto:204802.78, estado:'vigente', ord:2 }
-    },
-    combustible: {
-      [c1]: { fecha:'2026-03-03', precio:2.0746, precioIva:'', ord:1 },
-      [c2]: { fecha:'2026-07-13', precio:'', precioIva:3.88, ord:2 }
-    }
-  };
+  const vacia = () => ({ rows:{} });
+  return { actual:{ secs:{ bancos:vacia(), inmediato:vacia(), cxc:vacia(), mensual:vacia(), descargas:{ periodo:'', rows:{} } }, upd:firma() } };
 }
 
 /* ── Firebase ── */

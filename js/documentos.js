@@ -4,7 +4,7 @@
 ════════════════════════════════════════════ */
 var DOCS = (function(){
 
-const BASE = [{"num": "NO.0140463", "nom": "Matricula de Armador", "barco": "Atun Tropical Atuntro SA", "emi": "2025-07-11", "ven": "2026-03-31", "val": null}, {"num": "FALTA", "nom": "Certificado de Analisis", "barco": "Atun Tropical Atuntro SA", "emi": "2023-01-01", "ven": "2024-01-01", "val": null}, {"num": "FALTA", "nom": "Certificado de Analisis", "barco": "Atun Tropical Atuntro SA", "emi": "2023-01-01", "ven": "2024-01-01", "val": null}, {"num": "FALTA", "nom": "Certificado de Analisis", "barco": "Atun Tropical Atuntro SA", "emi": "2023-01-01", "ven": "2024-01-01", "val": null}, {"num": "MPCEIP-SCI-DCDS-HACCP-2022-0266", "nom": "PLAN HACCP", "barco": "Maria de Gracia", "emi": "2025-05-01", "ven": "2026-05-01", "val": null}, {"num": "Dirman-Ptra-75339-2023", "nom": "Permiso de trafico nacional", "barco": "Maria de Gracia", "emi": "2026-03-13", "ven": "2027-01-16", "val": null}, {"num": "NO. 50-2022", "nom": "Certificado programacion EPIRB", "barco": "Maria de Gracia", "emi": null, "ven": null, "val": null}, {"num": "DIRNEA-CILC-15159-2023", "nom": "Certificado internacional de lineas de carga", "barco": "Maria de Gracia", "emi": "2023-03-21", "ven": "2028-03-31", "val": null}, {"num": "CER NO. 00-2022-707", "nom": "Certificado Extintores Portatiles", "barco": "Maria de Gracia", "emi": null, "ven": null, "val": null}, {"num": "NO. GUY-22-1067", "nom": "Certificado Balsas salvavidas", "barco": "Maria de Gracia", "emi": null, "ven": null, "val": null}, {"num": "CER NO. 00-2022-708", "nom": "SISTEMA DE BANCOS DE CO2", "barco": "Maria de Gracia", "emi": null, "ven": null, "val": null}, {"num": "DPI-2026-AT-044", "nom": "permiso pesca", "barco": "Maria de Gracia", "emi": "2026-01-16", "ven": "2027-01-16", "val": null}, {"num": "CAPMAN-MANA-20067-2025", "nom": "Matricula de Nave", "barco": "Maria de Gracia", "emi": "2025-12-26", "ven": "2026-12-31", "val": null}, {"num": "Dirnea-Dota-058-2026", "nom": "Documento de Dotacion minima", "barco": "Maria de Gracia", "emi": "2026-03-03", "ven": "2031-03-03", "val": null}, {"num": "DIRNEA-CSPC-66387-2026", "nom": "Certificado de seguridad y prevencion de la contaminacion", "barco": "Maria de Gracia", "emi": "2026-03-10", "ven": "2027-03-31", "val": null}, {"num": "Dirnea-Csr-4967-2023", "nom": "Certificado de Seguridad Radioelectrica de Buque", "barco": "Maria de Gracia", "emi": "2023-05-15", "ven": "2028-05-15", "val": null}, {"num": "CERT NO. 2023-010018", "nom": "BATERIAS SART", "barco": "Maria de Gracia", "emi": "2023-05-04", "ven": "2028-02-01", "val": null}, {"num": "DIRNEA-CIAR-18476-2022", "nom": "Certificado internacional de arqueo", "barco": "Maria de Gracia", "emi": "2022-05-10", "ven": "2122-05-10", "val": null}, {"num": "MTOP-PTNT-0290-2019", "nom": "Patente de Navegacion", "barco": "Maria de Gracia", "emi": "2019-02-13", "ven": "2150-02-13", "val": null}, {"num": "registro de la propiedad", "nom": "Registro de la propiedad", "barco": "Maria de Gracia", "emi": "2026-01-12", "ven": "2027-01-12", "val": null}, {"num": "Dirman-Ptra-75338-2023", "nom": "Permiso de trafico nacional", "barco": "Maria Fatima", "emi": "2026-03-13", "ven": "2026-12-23", "val": null}, {"num": "NO. 003899B", "nom": "Certificado de Plagas", "barco": "Maria Fatima", "emi": "2022-10-06", "ven": "2023-01-06", "val": null}, {"num": "MPCEIP-SCI-DCDS-HACCP-2023-0028", "nom": "PLAN HACCP", "barco": "Maria Fatima", "emi": "2025-12-22", "ven": "2026-12-22", "val": null}, {"num": "DPI-2025-AT-0482", "nom": "permiso pesca", "barco": "Maria Fatima", "emi": "2025-12-23", "ven": "2026-12-23", "val": null}, {"num": "CAPUIL-MANA-20738-2025", "nom": "Matricula de Nave", "barco": "Maria Fatima", "emi": "2025-12-17", "ven": "2026-12-31", "val": null}, {"num": "Dirnea-Dota-27861-2023", "nom": "Documento de Dotacion minima", "barco": "Maria Fatima", "emi": "2023-03-31", "ven": "2028-03-31", "val": null}, {"num": "DIRNEA-CILC-19439-2025", "nom": "Certificado internacional de lineas de carga", "barco": "Maria Fatima", "emi": "2025-02-16", "ven": "2030-03-31", "val": null}, {"num": "Dirnea-Csr-4969-2023", "nom": "Certificado de Seguridad Radioelectrica de Buque", "barco": "Maria Fatima", "emi": "2023-05-15", "ven": "2028-05-15", "val": null}, {"num": "DIRNEA-ITNC-23894-2024", "nom": "Certificado internacional de arqueo", "barco": "Maria Fatima", "emi": "2024-09-05", "ven": "2124-02-13", "val": null}, {"num": "DIRNEA-PTNT-0044-20211", "nom": "Patente de Navegacion", "barco": "Maria Fatima", "emi": "2011-09-05", "ven": "2111-03-31", "val": null}, {"num": "LEST-2018-027", "nom": "Libreto de Estabilidad Aprobado por DIGMER", "barco": "Maria Fatima", "emi": "2018-03-28", "ven": "2099-12-31", "val": null}, {"num": "DIGMER-APDS-0053-2007", "nom": "Aprobacion de plano de seguridad", "barco": "Maria Fatima", "emi": "2007-10-26", "ven": "2099-12-31", "val": null}, {"num": "DIRNEA-LERN-4969-2023", "nom": "Licencia de estacion de Radio de la Nave", "barco": "Maria Fatima", "emi": "2023-05-15", "ven": "2028-03-31", "val": null}, {"num": "DIRNEA-CSPC-66388-2026", "nom": "Seguridad y Prevencion de la Contaminacion", "barco": "Maria Fatima", "emi": "2026-03-10", "ven": "2027-03-31", "val": null}, {"num": "CAPUIL-PROP-63014-2025", "nom": "Certificado de Registro de la propiedad", "barco": "Maria Fatima", "emi": "2025-12-15", "ven": "2026-12-15", "val": null}, {"num": "", "nom": "Certificado programacion EPIRB", "barco": "Maria Fatima", "emi": null, "ven": null, "val": null}, {"num": "", "nom": "BATERIAS SART", "barco": "Maria Fatima", "emi": null, "ven": null, "val": null}, {"num": "", "nom": "SISTEMA DE BANCOS DE CO2", "barco": "Maria Fatima", "emi": null, "ven": null, "val": null}, {"num": "", "nom": "Certificado Extintores Portatiles", "barco": "Maria Fatima", "emi": null, "ven": null, "val": null}, {"num": "", "nom": "Certificado Balsas salvavidas", "barco": "Maria Fatima", "emi": null, "ven": null, "val": null}, {"num": "MTOP-ACDZ-3922-2017", "nom": "Aprobacion cuadro de zafarrancho", "barco": "Maria de Gracia", "emi": "2017-04-21", "ven": "2100-03-31", "val": null}, {"num": "MTOP-APDS-4407-2017", "nom": "Aprobacion Plano de Seguridad", "barco": "Maria de Gracia", "emi": "2017-04-21", "ven": "2100-03-31", "val": null}, {"num": "LEST-056-2017-3", "nom": "Libreto de Estabilidad Aprobado por DIGMER", "barco": "Maria de Gracia", "emi": "2019-09-18", "ven": "2029-09-15", "val": null}, {"num": "DIRNEA-LERN-4967-2023", "nom": "Licencia de estacion de radio de la nave", "barco": "Maria de Gracia", "emi": "2026-03-15", "ven": "2028-03-31", "val": null}, {"num": "CAPMAN-PROP-63505-2026", "nom": "Certificado de Registro de la Propiedad", "barco": "Maria de Gracia", "emi": "2026-01-12", "ven": "2027-01-12", "val": null}];
+// La lista de documentos vive solo en la base (el código es público).
 const STORE = 'atuntro_docs_v2';
 const BARCOS_FIJOS = ['Maria Fatima','Maria de Gracia','Atun Tropical Atuntro SA'];
 
@@ -188,9 +188,7 @@ function _getDb(){
   }catch(e){ return null; }
 }
 function _markTyping(){ _isTyping=true; clearTimeout(_typingTO); _typingTO=setTimeout(()=>{_isTyping=false;},700); }
-function _seed(){
-  return BASE.map(d=>({id:uid(), nom:d.nom, barco:d.barco, num:d.num||'', emi:d.emi||'', ven:d.ven||'', val:d.val||''}));
-}
+function _seed(){ return []; }
 function cargar(){
   // fallback local mientras Firebase responde
   try{
@@ -442,15 +440,6 @@ document.addEventListener('keydown',e=>{
 });
 
 /* Datos */
-function restaurarBase(){
-  if(!confirm('¿Restaurar la lista original del Excel?\n\nSe perderán los documentos agregados, las ediciones hechas aquí y TODOS los PDF adjuntos.')) return;
-  if(!confirm('Esta acción no se puede deshacer. ¿Confirmar?')) return;
-  const db=_getDb(); if(db) db.ref(PDF_PATH).remove().catch(()=>{});
-  nuevosIds.clear();
-  rows=_seed();
-  guardar(); render();
-}
-
 function respaldar(){
   const blob=new Blob([JSON.stringify(rows,null,1)],{type:'application/json'});
   const a=document.createElement('a');
@@ -505,6 +494,6 @@ function render(){
 
 function init(){ _pdfCSS(); cargar(); render(); }
 
-return { subirPdf, verPdf, descargarPdf, quitarPdf, descargarTodosPdf, abrirModal, cerrarModal, guardarNuevo, exportCSV, respaldar, cargarRespaldo, restaurarBase, render, toggleEstado, limpiarEstado, setSort, setCampo, setFecha, soltarFecha, eliminar, init };
+return { subirPdf, verPdf, descargarPdf, quitarPdf, descargarTodosPdf, abrirModal, cerrarModal, guardarNuevo, exportCSV, respaldar, cargarRespaldo, render, toggleEstado, limpiarEstado, setSort, setCampo, setFecha, soltarFecha, eliminar, init };
 })();
 

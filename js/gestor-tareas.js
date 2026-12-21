@@ -58,30 +58,6 @@ const GT = (() => {
     'Katherine Crespín','Stefanny Ormeño','Ricardo Mendoza'
   ];
 
-  /* ── Tareas iniciales (desde Excel TAREAS) ──────────── */
-  const SEED_TASKS = [
-    {id:6,  fecha:'2026-06-09', tarea:'Formulario de don Jimmy para seguro El Cóndor (purga de mora)',          dept:'Administrativo', resp:'Rubén Vera',        estado:'INCOMPLETO', obs:'Entregar documentos al seguro'},
-    {id:7,  fecha:'2026-06-09', tarea:'Respaldo patrimonial (copia de matrícula, predios de casa)',             dept:'Administrativo', resp:'Rubén Vera',        estado:'COMPLETO',   obs:''},
-    {id:8,  fecha:'2026-06-09', tarea:'Planilla de servicios básicos',                                          dept:'Administrativo', resp:'Rubén Vera',        estado:'COMPLETO',   obs:''},
-    {id:9,  fecha:'2026-06-09', tarea:'Convenio IESS — meses de febrero y marzo',                               dept:'Contabilidad',   resp:'Katherine Crespín',estado:'COMPLETO',   obs:''},
-    {id:10, fecha:'2026-06-09', tarea:'Solucionar lo del SRI 2022 (Ricardo M. ya le envió al auditor — Rubén en espera de respuesta)', dept:'Contabilidad', resp:'Katherine Crespín', estado:'COMPLETO', obs:''},
-    {id:11, fecha:'2026-06-09', tarea:'Hipotecas de los barcos de Atún Tropical en el Banco del Austro',        dept:'Administrativo', resp:'Rubén Vera',        estado:'PENDIENTE',  obs:''},
-    {id:12, fecha:'2026-06-09', tarea:'Actualizar cuadro de pago del saldo de tripulación del Fátima',          dept:'Contabilidad',   resp:'Katherine Crespín',estado:'COMPLETO',   obs:''},
-    {id:13, fecha:'2026-06-09', tarea:'Creación de usuarios personal operaciones para liquidar cajas',          dept:'Contabilidad',   resp:'Ricardo Mendoza',  estado:'COMPLETO',   obs:''},
-    {id:14, fecha:'2026-06-09', tarea:'Charla con personal para no usar documentos físicos',                    dept:'Contabilidad',   resp:'Ricardo Mendoza',  estado:'COMPLETO',   obs:''},
-    {id:16, fecha:'2026-06-09', tarea:'Pago CIAT',                                                              dept:'Administrativo', resp:'Ricardo Baida T',  estado:'PENDIENTE',  obs:'Se esperará para hacer el pago en última instancia'},
-    {id:17, fecha:'2026-06-09', tarea:'Estado crédito Banco Bolivariano',                                       dept:'Administrativo', resp:'Rubén Vera',        estado:'COMPLETO',   obs:''},
-    {id:18, fecha:'2026-06-09', tarea:'Acercarse a BanEcuador para averiguar proceso',                          dept:'Administrativo', resp:'Rubén Vera',        estado:'COMPLETO',   obs:''},
-    {id:19, fecha:'2026-06-09', tarea:'Dar de baja a tripulantes que ya no están en nómina',                    dept:'Contabilidad',   resp:'Katherine Crespín',estado:'COMPLETO',   obs:''},
-    {id:20, fecha:'2026-06-09', tarea:'Diagrama de red del María Fátima',                                       dept:'Operativo',      resp:'Fernando Farfán',  estado:'PENDIENTE',  obs:''},
-    {id:21, fecha:'2026-06-09', tarea:'Diagrama de red del María de Gracia',                                    dept:'Operativo',      resp:'Fernando Farfán',  estado:'PENDIENTE',  obs:''},
-    {id:22, fecha:'2026-06-09', tarea:'Actualización de correos para ATUNTRO',                                  dept:'Administrativo', resp:'Ricardo Baida T',  estado:'PENDIENTE',  obs:'Compartir correos y claves'},
-    {id:23, fecha:'2026-06-09', tarea:'Agrupar documentos para compensación de combustible',                    dept:'Administrativo', resp:'Rubén Vera',        estado:'PENDIENTE',  obs:''},
-    {id:24, fecha:'2026-06-09', tarea:'Documentos para compensación',                                           dept:'Operativo',      resp:'Romulo Pérez',     estado:'PENDIENTE',  obs:''},
-    {id:25, fecha:'2026-06-09', tarea:'Claves de cuentas Banco del Austro y Banco Pichincha',                   dept:'Administrativo', resp:'Rubén Vera',        estado:'PENDIENTE',  obs:''},
-    {id:26, fecha:'2026-07-09', tarea:'Seguimiento de BanEcuador',                                              dept:'Administrativo', resp:'Rubén Vera',        estado:'COMPLETO',   obs:''},
-  ];
-
   /* ── Rutinas iniciales (plantilla de ejemplo, editable) ─ */
   // offset = días respecto a la fecha de zarpe (negativo = antes del zarpe)
   const SEED_RUTINAS = [
