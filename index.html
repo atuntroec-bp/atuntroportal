@@ -21879,7 +21879,7 @@ const CAP = { fatima:180, gracia:215 };   // TM de bodega, para el rendimiento
 
 let user = null, db = null, subs = [], vivo = false;
 let D = { csal:{}, prov:{}, ck:{}, eq:null, docs:[], tareas:[], cont:null, mant:{}, cortes:{} };
-let PV = { on:false, b:'fatima', n:'', ab:{}, pega:false, txt:'', ed:null };   // vista Por viaje: barco, número y secciones abiertas
+let PV = { on:false, b:'fatima', n:'', ab:{}, pega:false, txt:'', ed:null, todos:false };   // vista Por viaje: barco, número y secciones abiertas
 let carg = {}, err = {};
 let fZarpo = {};              // fecha escrita al confirmar el zarpe, por barco (sobrevive al redibujado)
 let confirmar = '';          // id del botón que espera la segunda pulsación (anular / aprobar todas)
@@ -22283,9 +22283,9 @@ function vMareas(b, n, S, C){
     '<div class="cm-acts cm-edb"><button class="cm-btn ok" data-cm="edg">Guardar</button><button class="cm-btn cm-todo" data-cm="edm">+ Otra salida</button><button class="cm-btn cm-todo" data-cm="edc">Cancelar</button></div>';
   const fila = x => [esc(x.n)+(x.p ? ' '+esc(x.p) : ''), fFecha(x.z)+(x.zr ? '' : '<small>previsto</small>'), x.a ? fFecha(x.a)+(x.ar ? '' : '<small>previsto</small>') : '—', x.dias == null ? '—' : x.dias, x.puerto == null ? '—' : x.puerto, x.tm ? n3(x.tm) : '—', x.r == null ? '—' : pct(x.r)];
   const H = ['Viaje','Zarpe','Arribo','>Días de marea','>Días en puerto','>Toneladas','>Rendimiento'], con = L.filter(x => x.tm), T = con.reduce((t, x) => t + x.tm, 0), nv = Object.keys(con.reduce((o, x) => (o[x.n] = 1, o), {})).length;
-  return (S.length ? tabla(H, S.map(fila)) : vacio('Este viaje no tiene zarpe, arribo ni toneladas. Las fechas salen de 🚢 Viaje nuevo.'))+
-    '<div class="cm-acts cm-edb"><button class="cm-btn cm-todo" data-cm="ede">✏️ '+(S.length ? 'Editar' : 'Escribir')+' este viaje</button>'+(L.filter(x => x.tm).length > 2 ? '' : '<button class="cm-btn cm-todo" data-cm="pegar">📋 Pegar cuadro de Excel (carga inicial)</button>')+'</div>'+
-    (L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(['>Costo por TM']), L.slice().reverse().map(x => fila(x).concat([costo(x.n)])), T ? ['Total','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),'',n3(T),pct(T/(CAP[b]*nv)*100),''] : null)+
+  return (S.length ? tabla(H.concat(['>Costo por TM']), S.map(x => fila(x).concat([costo(x.n)]))) : vacio('Este viaje no tiene zarpe, arribo ni toneladas. Las fechas salen de 🚢 Viaje nuevo.'))+
+    '<div class="cm-acts cm-edb"><button class="cm-btn cm-todo" data-cm="ede">✏️ '+(S.length ? 'Editar' : 'Escribir')+' este viaje</button>'+(L.filter(x => x.tm).length > 2 ? '' : '<button class="cm-btn cm-todo" data-cm="pegar">📋 Pegar cuadro de Excel (carga inicial)</button>')+(L.length > S.length ? '<button class="cm-btn cm-todo" data-cm="todos">'+(PV.todos ? 'Ocultar los demás viajes' : 'Ver todos los viajes')+'</button>' : '')+'</div>'+
+    (PV.todos && L.length > S.length ? '<div class="cm-sub">Todos los viajes de '+BARCOS[b]+'</div>'+tabla(H.concat(['>Costo por TM']), L.slice().reverse().map(x => fila(x).concat([costo(x.n)])), T ? ['Total','','',L.reduce((t, x) => t + (x.tm && x.dias || 0), 0),'',n3(T),pct(T/(CAP[b]*nv)*100),''] : null)+
       '<div class="cm-nota">Rendimiento = toneladas entre '+CAP[b]+' TM de bodega. El total divide para el número de viajes, contando A y B como uno. Zarpe y arribo salen de los viajes creados en el portal; las toneladas se escriben aquí. Costo por TM: costos de Tucán sin el rol.</div>' : '');
 }
 function vViaje(){
@@ -22391,6 +22391,7 @@ function clic(e){
   if (acc === 'barco') { if (PV.b !== b.dataset.b) { PV.b = b.dataset.b; PV.n = ''; PV.ed = null; } render(true); return; }
   if (acc === 'pegar') { PV.pega = !PV.pega; PV.txt = ''; render(true); if (PV.pega) window.scrollTo(0,0); return; }
   if (acc === 'gpega') { const R = leeCuadro(PV.txt); if (R.l.length) guardarFichas(R.l); return; }
+  if (acc === 'todos') { PV.todos = !PV.todos; render(true); return; }
   if (acc === 'ede') { const F = salidas(PV.b).filter(x => mismo(x.n, PV.n)); PV.ed = F.length ? F.map(x => ({ p:x.p, z:x.z, a:x.a, tm:x.tm||'' })) : [{ p:'', z:'', a:'', tm:'' }]; render(true); return; }
   if (acc === 'edm') { PV.ed.push({ p:'', z:'', a:'', tm:'' }); render(true); return; }
   if (acc === 'edq') { PV.ed.splice(Number(b.dataset.i), 1); render(true); return; }
