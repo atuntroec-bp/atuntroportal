@@ -6,7 +6,7 @@
      · Alertas cruzadas      (Control de Equipos, Cuadro, Checklist, Control Documental, Gestor, Contable)
      · Aprobaciones          (líneas del Cuadro de Salida en Registrado, con valor) → escribe igual que el Cuadro
      · Resumen contable      (atuntro_contable, mismos cálculos del Dashboard Contable)
-   No crea nodos nuevos en Firebase: solo lee, y aprueba/anula líneas en cuadro_salida_v1/viajes.
+   Escribe solo: líneas aprobadas/anuladas en cuadro_salida_v1/viajes y el zarpe real en viajes_v1/<barco>/zarpo.
 ════════════════════════════════════════════ */
 var CM = (function () {
 
@@ -18,6 +18,7 @@ const DIAS_DOCS = 30;
 let user = null, db = null, subs = [], vivo = false;
 let D = { csal:{}, prov:{}, ck:{}, eq:null, docs:[], tareas:[], cont:null };
 let carg = {}, err = {};
+let fZarpo = {};              // fecha escrita al confirmar el zarpe, por barco (sobrevive al redibujado)
 let confirmar = '';          // id del botón que espera la segunda pulsación (anular / aprobar todas)
 
 const $ = id => document.getElementById(id);
@@ -59,7 +60,7 @@ function iniciar(){
     escuchar('atuntro_documentos/data', v => { D.docs = v && v.rows ? arr(v.rows) : []; }, 'docs');
     escuchar('atuntro_gestor/data/tasks', v => { D.tareas = arr(v); }, 'tareas');
     escuchar('atuntro_contable', v => { D.cont = v || null; }, 'cont');
-    if (window.VIAJES) VIAJES.alCambiar(() => { if (vivo) render(); });
+    if (window.VIAJES && !iniciar._vj) { iniciar._vj = true; VIAJES.alCambiar(() => { if (vivo) render(); }); }
   } catch(e){ toast('Sin conexión con la base', true); }
 }
 function apagar(){ subs.forEach(s => { try { s.ref.off('value', s.h); } catch(e){} }); subs = []; vivo = false; }
@@ -67,11 +68,18 @@ function apagar(){ subs.forEach(s => { try { s.ref.off('value', s.h); } catch(e)
 /* ── Barcos: viaje, situación, cuadro y checklist ── */
 function viajeActual(b){ return (window.VIAJES && VIAJES.actual(b)) || ''; }
 function fechas(b){ return (window.VIAJES && VIAJES.fechas(b)) || {}; }
+// Zarpe real confirmado por el Master: viajes_v1/<b>/zarpo = {n, f, u, k, ts}. Va con el número de viaje:
+// al crear un viaje nuevo deja de contar solo. La fecha "zarpe" del portal es la prevista.
+function zarpo(b){
+  const d = (window.VIAJES && VIAJES.datos && VIAJES.datos()[b]) || {}, x = d.zarpo;
+  return x && x.f && clave(x.n) === clave(viajeActual(b)) ? x.f : '';
+}
 function situacion(b){
-  const f = fechas(b), h = hoy();
+  const f = fechas(b), h = hoy(), real = zarpo(b);
   if (!viajeActual(b)) return { cls:'mute', txt:'Sin viaje definido', sub:'Defínelo con 🚢 Viaje nuevo' };
-  if (f.zarpe && h >= f.zarpe) return { cls:'mar', txt:'En faena · día '+(difDias(f.zarpe, h)+1), sub:'Zarpó el '+fFecha(f.zarpe), faena:true };
+  if (real) return { cls:'mar', txt:'En faena · día '+(difDias(real, h)+1), sub:'Zarpó el '+fFecha(real)+(f.zarpe && real > f.zarpe ? ' · '+difDias(f.zarpe, real)+' día(s) después de lo previsto' : ''), faena:true };
   if (f.arribo && h < f.arribo) return { cls:'mar', txt:'Navegando a puerto', sub:'Arribo en '+difDias(h, f.arribo)+' día(s) · '+fFecha(f.arribo) };
+  if (f.zarpe && h >= f.zarpe) return { cls:'puerto', txt:'Zarpe sin confirmar', sub:'Previsto para el '+fFecha(f.zarpe)+(h > f.zarpe ? ' · hace '+difDias(f.zarpe, h)+' día(s)' : ' · hoy'), dz:difDias(h, f.zarpe), porConfirmar:true };
   if (f.zarpe) return { cls:'puerto', txt:'En puerto', sub:'Zarpe en '+difDias(h, f.zarpe)+' día(s) · '+fFecha(f.zarpe), dz:difDias(h, f.zarpe) };
   return { cls:'puerto', txt:'En puerto', sub:'Zarpe sin fecha' };
 }
@@ -103,6 +111,8 @@ function vBarco(b){
   const f = fechas(b);
   let cu;
   if (!v) cu = '';
+  else if (!carg.csal) cu = '<div class="cm-row"><span>Cuadro de salida</span><b>Cargando…</b></div>';
+  else if (err.csal) cu = '<div class="cm-row"><span>Cuadro de salida</span><b class="cm-bad">No se pudo leer</b></div>';
   else if (!q) cu = '<div class="cm-row"><span>Cuadro de salida</span><b class="cm-warn">Sin crear</b></div>';
   else {
     const env = q.c.envio, cer = q.c.estado === 'cerrado', p = cer ? 100 : av ? av.pct : 0;
@@ -114,7 +124,11 @@ function vBarco(b){
     '<div class="cm-boat-t"><div><h3>'+BARCOS[b]+'</h3><p>'+(v ? 'Viaje '+esc(v) : 'Sin viaje')+'</p></div><span class="cm-pill '+s.cls+'">'+esc(s.txt)+'</span></div>'+
     '<div class="cm-boat-s">'+esc(s.sub)+'</div>'+
     (v ? '<div class="cm-fechas"><div><span>Arribo</span><b>'+fFecha(f.arribo)+'</b></div><div><span>Descarga</span><b>'+fFecha(f.descarga)+'</b></div><div><span>Zarpe</span><b>'+fFecha(f.zarpe)+'</b></div></div>' : '')+
-    cu + ckh + '</div>';
+    cu + ckh +
+    (s.porConfirmar ? '<div class="cm-zarpo"><label>¿Ya zarpó? Fecha real <input type="date" data-zf="'+b+'" max="'+hoy()+'" value="'+esc(fZarpo[b] || f.zarpe)+'"></label>'+
+      '<button class="cm-btn ok" data-cm="zarpo" data-b="'+b+'">Sí, zarpó</button></div><div class="cm-boat-s">Si aún no sale, cambia la fecha en el Panel de Indicadores → ✏️ Editar viaje.</div>' : '')+
+    (s.faena ? '<button class="cm-link" data-cm="nozarpo" data-b="'+b+'" id="nz-'+b+'">'+(confirmar==='nz-'+b?'¿Seguro? Toca otra vez para quitar el zarpe':'Corregir zarpe')+'</button>' : '')+
+    '</div>';
 }
 
 /* ── Equipos: mismo criterio de estado que Control de Equipos ── */
@@ -139,7 +153,8 @@ function alertas(){
   ['fatima','gracia'].forEach(b => {
     const sit = situacion(b), v = viajeActual(b);
     // Cuadro de salida incompleto antes del zarpe
-    if (v && !sit.faena) {
+    if (sit.porConfirmar) add(3, '¿Zarpó '+BARCOS[b]+'? Falta confirmar el zarpe del viaje '+v, sit.sub, '');
+    if (v && !sit.faena && !err.csal) {
       const q = cuadroDe(b), av = q ? avance(q.c) : null;
       if (!q) add(sit.dz != null && sit.dz <= 3 ? 3 : 2, 'Sin cuadro de salida · '+BARCOS[b]+' viaje '+v, sit.sub, 'openCuadro()');
       else if (!q.c.envio && q.c.estado !== 'cerrado' && av && av.pct < 100) add(sit.dz != null && sit.dz <= 3 ? 3 : 2, 'Cuadro de salida al '+av.pct+'% · '+BARCOS[b]+' viaje '+v, sit.sub+' · se envía solo al 100%', 'openCuadro()');
@@ -194,6 +209,7 @@ function pendientes(){
   ['MF','MG'].forEach(cod => {
     const vs = D.csal[cod] || {};
     Object.keys(vs).forEach(vk => {
+      if (clave(vk) === '999') return;            // viaje de prueba
       const c = vs[vk]; if (!c || c.estado === 'cerrado' || !c.items) return;
       const L = Object.keys(c.items).map(k => c.items[k]).filter(i => i && i.estado === 'registrado' && num(i.sub) > 0 && !i.na);
       if (L.length) out.push({ cod:cod, vk:vk, c:c, L:L.sort((a,b)=>(a.ts||0)-(b.ts||0)) });
@@ -219,7 +235,7 @@ function vAprob(){
   if (err.csal) return h+'<div class="cm-empty cm-bad">No se pudo leer el Cuadro de Salida (sin permiso o sin conexión)</div>';
   if (!n) return h+'<div class="cm-empty">✓ No hay líneas esperando aprobación.</div>';
   return h + P.map(g => {
-    const tot = g.L.reduce((s,i)=>s+totalLinea(i),0), bid = 'all-'+g.cod+'-'+g.vk;
+    const tot = g.L.reduce((s,i)=>s+totalLinea(i),0), bid = 'all-'+g.cod+'-'+g.vk+'-'+g.L.length+'-'+Math.round(tot*100);  // si cambia el grupo, pide confirmar de nuevo
     return '<div class="cm-grp"><div class="cm-grp-h"><b>'+(g.cod==='MF'?'María Fátima':'María de Gracia')+' · viaje '+esc(g.vk)+'</b><span>'+g.L.length+' línea'+(g.L.length>1?'s':'')+' · '+usd2(tot)+'</span>'+
       '<button class="cm-btn ok" data-cm="todas" data-cod="'+g.cod+'" data-vk="'+esc(g.vk)+'" id="'+bid+'">'+(confirmar===bid?'¿Aprobar las '+g.L.length+'?':'Aprobar todas')+'</button></div>'+
       g.L.map(i => {
@@ -256,16 +272,17 @@ const COL = { 3:'#C0392B', 2:'#BA7517', 1:'#2E75B6' };
 function render(){
   const root = $('cm-root'); if (!root || !user || !$('screen-centro').classList.contains('active')) return;
   const base = ['csal','ck','eq','docs','tareas','cont'];
-  const fallos = base.filter(k => err[k]);
-  const al = (carg.csal && carg.ck && carg.eq) ? alertas() : null;
+  const NOM = { csal:'Cuadro de Salida', ck:'Checklist', eq:'Control de Equipos', docs:'Documentos', tareas:'Gestor de Tareas', cont:'Dashboard Contable' };
+  const fallos = base.filter(k => err[k]).map(k => NOM[k]);
+  const al = base.every(k => carg[k]) ? alertas() : null;
   root.innerHTML =
     '<div class="cm-sec">Flota hoy</div>'+
     '<div class="cm-boats">'+vBarco('fatima')+vBarco('gracia')+'</div>'+
     '<div class="cm-cols">'+
       '<div class="cm-card"><div class="cm-card-h">Alertas <small>'+(al ? al.length+' · de todos los módulos' : 'cargando…')+'</small></div>'+
-        (!al ? '<div class="cm-empty">Cargando…</div>' : !al.length ? '<div class="cm-empty">✓ Sin alertas. Todo al día.</div>' :
+        (!al ? '<div class="cm-empty">Cargando…</div>' : !al.length ? (fallos.length ? '' : '<div class="cm-empty">✓ Sin alertas. Todo al día.</div>') :
           al.map(a => '<div class="cm-al" onclick="'+a.go+'"><span class="cm-dot" style="background:'+COL[a.n]+'"></span><div><b>'+esc(a.t)+'</b><span>'+esc(a.s)+'</span></div><i>›</i></div>').join(''))+
-        (fallos.length ? '<div class="cm-empty cm-bad">Sin acceso a: '+fallos.join(', ')+'</div>' : '')+
+        (fallos.length ? '<div class="cm-empty cm-bad">No se pudo leer: '+fallos.join(', ')+'. Puede haber alertas que no se ven.</div>' : '')+
       '</div>'+
       '<div class="cm-card">'+vAprob()+'</div>'+
     '</div>'+
@@ -273,9 +290,17 @@ function render(){
 }
 
 /* ── eventos (delegados, sin confirm()) ── */
+function guardarZarpo(b, v, ok){
+  delete fZarpo[b];
+  db.ref('viajes_v1/'+b+'/zarpo').set(v).then(() => { toast(ok); render(); }).catch(() => toast('No se pudo guardar (sin permiso o sin conexión)', true));
+}
 function clic(e){
   const b = e.target.closest('[data-cm]'); if (!b) return;
   const acc = b.dataset.cm, cod = b.dataset.cod, vk = b.dataset.vk;
+  if (acc === 'zarpo') { const q = b.dataset.b, f = fZarpo[q] || fechas(q).zarpe;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f||'') || f > hoy()) { toast('Pon una fecha de zarpe válida, de hoy o anterior', true); return; }
+    guardarZarpo(q, { n:viajeActual(q), f:f, u:user.name, k:user.key, ts:firebase.database.ServerValue.TIMESTAMP }, 'Zarpe confirmado: '+fFecha(f)); return; }
+  if (acc === 'nozarpo') { if (confirmar !== b.id) { confirmar = b.id; render(); return; } confirmar = ''; guardarZarpo(b.dataset.b, null, 'Zarpe quitado'); return; }
   const c = (D.csal[cod] || {})[vk]; if (!c || !c.items) return;
   if (acc === 'todas') {
     if (confirmar !== b.id) { confirmar = b.id; render(); return; }
@@ -294,8 +319,8 @@ return {
     user = { name:u.name, key:u.key, role:u.role };
     if (user.role !== 'master') return;
     const r = $('cm-root');
-    if (r && !r._cm) { r._cm = true; r.addEventListener('click', clic); }
-    iniciar(); render();
+    if (r && !r._cm) { r._cm = true; r.addEventListener('click', clic); r.addEventListener('change', e => { const q = e.target.dataset && e.target.dataset.zf; if (q) fZarpo[q] = e.target.value; }); }
+    apagar(); iniciar(); render();   // reconecta siempre: tras cerrar sesión Firebase corta las lecturas
   },
   salir: function(){ confirmar = ''; apagar(); }
 };
