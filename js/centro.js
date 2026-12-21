@@ -17,7 +17,7 @@ var CM = (function () {
 
 const BARCOS = { fatima:'María Fátima', gracia:'María de Gracia' };
 const COD = { fatima:'MF', gracia:'MG' };
-const REAL_CON_IVA = false;   // ¿los costos de Tucán incluyen el IVA? El estimado se compara en la misma base
+const REAL_CON_IVA = false;   // Tucán carga el costo sin IVA (comprobado en facturas de viajes, dic 2026): el estimado se compara sin IVA
 const BLOQ = { trab:'Trabajos', rep:'Repuestos', mat:'Materiales y servicios' };
 const DIAS_DOCS = 30;
 const CAP = { fatima:180, gracia:215 };   // TM de bodega, para el rendimiento
