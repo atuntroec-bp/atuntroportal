@@ -918,10 +918,12 @@ var AYUDA_GUIAS = [
 "master"
 ],
 "p": [
-"Llena primero la <b>Proyección pre-zarpe</b>: captura esperada, tallas, precios, costos y avituallamiento.",
-"Al volver el barco, llena el <b>Cierre real</b> con los datos del viaje. Puedes copiar la proyección como punto de partida.",
-"El <b>Comparativo</b> muestra proyectado contra real línea por línea, marcado como favorable o desfavorable.",
-"Para ver el inventario restante, ingresa el inventario de salida con costos unitarios y los días del escenario."
+"<b>Equilibrio:</b> elige el barco y pon el precio actual, el costo de salida y la tripulación. Dice cuántas toneladas necesita el barco para no ganar ni perder, y cuánto cuesta cada tonelada según la captura.",
+"<b>Proyección:</b> escribe las toneladas y el precio de yellow fin, skipjack y comercio. Verás cuánto ganaría el viaje y el costo por tonelada.",
+"<b>Escenarios:</b> compara el punto de equilibrio, un caso conservador con las toneladas y el precio que tú pongas, y lo esperado, que es el barco lleno.",
+"<b>Caja:</b> dice si alcanza el dinero para salir y si conviene regresar ya o seguir pescando.",
+"<b>vs. Real:</b> guarda la simulación con el número del viaje. Al cerrar el viaje en Tucán, la comparación sale sola.",
+"Los datos se guardan solos, por barco. <b>Empezar de cero</b> borra los datos de la pantalla, no las simulaciones guardadas."
 ],
 "o": true
 },

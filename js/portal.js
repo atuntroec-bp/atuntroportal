@@ -167,7 +167,7 @@
       {
         id: 'simulador',
         title: 'Simulador de Viaje',
-        desc: 'Proyección de rentabilidad pre-zarpe, cierre real post-viaje, comparativo proyectado vs real y auditoría de viaje.',
+        desc: 'Cuánto ganaría el viaje, cuántas toneladas necesita y qué pasa si va mal o bien. Compara lo simulado con lo real.',
         icon: '📈',
         iconColor: 'green',
         color: 'color-green',

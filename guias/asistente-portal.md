@@ -399,10 +399,12 @@ Estos tres módulos solo los ven Administración y Master. El asistente explica 
 
 **Simulador de Viaje** — Roles: Administración, Master
 
-1. Llena primero la **Proyección pre-zarpe**: captura esperada, tallas, precios, costos y avituallamiento.
-2. Al volver el barco, llena el **Cierre real** con los datos del viaje. Puedes copiar la proyección como punto de partida.
-3. El **Comparativo** muestra proyectado contra real línea por línea, marcado como favorable o desfavorable.
-4. Para ver el inventario restante, ingresa el inventario de salida con costos unitarios y los días del escenario.
+1. **Equilibrio:** elige el barco y pon el precio actual, el costo de salida y la tripulación. Dice cuántas toneladas necesita el barco para no ganar ni perder, y cuánto cuesta cada tonelada según la captura.
+2. **Proyección:** escribe las toneladas y el precio de yellow fin, skipjack y comercio. Verás cuánto ganaría el viaje y el costo por tonelada.
+3. **Escenarios:** compara el punto de equilibrio, un caso conservador con las toneladas y el precio que tú pongas, y lo esperado, que es el barco lleno.
+4. **Caja:** dice si alcanza el dinero para salir y si conviene regresar ya o seguir pescando.
+5. **vs. Real:** guarda la simulación con el número del viaje. Al cerrar el viaje en Tucán, la comparación sale sola.
+6. Los datos se guardan solos, por barco. **Empezar de cero** borra los datos de la pantalla, no las simulaciones guardadas.
 
 **Dashboard Contable** — Roles: Administración, Master
 
