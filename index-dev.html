@@ -2774,200 +2774,46 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
 /* ════════════════════════════════════════════
    SIMULADOR DE VIAJE — estilos con scope propio
 ════════════════════════════════════════════ */
-.simulador-wrap{min-width:0;width:100%}
-.simulador-wrap .app{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
 
-.simulador-wrap .header{background:#1F4E79;border-radius:12px;padding:16px 22px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.simulador-wrap .header h1{font-size:16px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}
-.simulador-wrap .header p{font-size:11px;color:#a8c4e0;margin-top:2px}
-.simulador-wrap .vessel-tag{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:#fff}
-.simulador-wrap .vessel-tabs-sim{display:flex;gap:5px}
-.simulador-wrap .vtab-sim{padding:6px 14px;border-radius:18px;border:1.5px solid rgba(255,255,255,0.35);background:transparent;color:rgba(255,255,255,0.8);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap}
-.simulador-wrap .vtab-sim.active{background:#fff;color:#1F4E79;border-color:#fff}
-.simulador-wrap .vtab-sim:hover:not(.active){background:rgba(255,255,255,0.15)}
 
-.simulador-wrap .nav{display:flex;gap:6px;margin-bottom:14px;background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow-x:auto;-webkit-overflow-scrolling:touch}
-.simulador-wrap .ntab{flex:0 0 auto;padding:10px 14px;border-radius:7px;border:none;background:transparent;font-size:13px;font-weight:500;color:#888;cursor:pointer;transition:all .2s;font-family:inherit;text-align:center;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:rgba(46,117,182,0.2);position:relative;z-index:5}
-.simulador-wrap .ntab.active{background:#1F4E79;color:#fff;font-weight:600}
-.simulador-wrap .ntab:hover:not(.active){background:#f0f0ee;color:#1a1a18}
 
-.simulador-wrap .sim-screen{display:none}.simulador-wrap .sim-screen.active{display:block}
 
-.simulador-wrap .card{background:#fff;color:#1a1a18;border-radius:10px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
-.simulador-wrap .card-title{font-size:12px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 
-.simulador-wrap .grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.simulador-wrap .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 
-.simulador-wrap .kpi{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
-.simulador-wrap .kpi-label{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
-.simulador-wrap .kpi-value{font-size:22px;font-weight:700;color:#1F4E79}
-.simulador-wrap .kpi-sub{font-size:11px;color:#aaa;margin-top:3px}
 
-.simulador-wrap .field{margin-bottom:12px}
-.simulador-wrap .field label{display:block;font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
-.simulador-wrap .field input, .simulador-wrap .field select{width:100%;border:1.5px solid #e0ddd8;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;color:#1a1a18;background:#fafaf8;outline:none;transition:.2s}
-.simulador-wrap .field input:focus{border-color:#2E75B6;background:#fff}
-.simulador-wrap .field .hint{font-size:10px;color:#bbb;margin-top:3px}
 
 /* ── BARRA DE CARGA ── */
-.simulador-wrap .carga-wrap{background:#fff;border-radius:10px;padding:16px 20px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
-.simulador-wrap .carga-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.simulador-wrap .carga-title{font-size:12px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.7px}
-.simulador-wrap .carga-nums{font-size:13px;font-weight:700;color:#1a1a18}
-.simulador-wrap .carga-track{height:18px;background:#f0ece6;border-radius:9px;overflow:hidden;display:flex;gap:1px}
-.simulador-wrap .carga-seg{height:100%;transition:width .35s ease;border-radius:0}
-.simulador-wrap .carga-seg:first-child{border-radius:9px 0 0 9px}
-.simulador-wrap .carga-seg:last-child{border-radius:0 9px 9px 0}
-.simulador-wrap .seg-yf{background:#2E75B6}
-.simulador-wrap .seg-skj{background:#1D9E75}
-.simulador-wrap .seg-rec{background:#BA7517}
-.simulador-wrap .seg-ps{background:#534AB7}
-.simulador-wrap .seg-bt{background:#D85A30}
-.simulador-wrap .seg-do{background:#0F6E56}
-.simulador-wrap .seg-extra{background:#888}
-.simulador-wrap .seg-libre{background:#f0ece6}
-.simulador-wrap .carga-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.simulador-wrap .carga-leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}
-.simulador-wrap .carga-leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
-.simulador-wrap .carga-warning{font-size:11px;font-weight:700;color:#D85A30;margin-top:6px;display:none}
 
 /* ── TABLA DE ESPECIES (TM absolutas) ── */
-.simulador-wrap .esp-table{width:100%;border-collapse:collapse}
 @media(max-width:360px){
-  .simulador-wrap .esp-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
-.simulador-wrap .esp-table th{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px 8px;text-align:left}
-.simulador-wrap .esp-table th.right{text-align:right}
-.simulador-wrap .esp-table td{padding:5px 8px;border-bottom:1px solid #f5f2ee;vertical-align:middle}
-.simulador-wrap .esp-table tr:last-child td{border-bottom:none}
-.simulador-wrap .esp-table input[type=number]{width:100%;border:1.5px solid #e0ddd8;border-radius:6px;padding:5px 7px;font-size:12px;font-family:inherit;color:#1a1a18;background:#fafaf8;outline:none;transition:.2s;text-align:right}
-.simulador-wrap .esp-table input[type=number]:focus{border-color:#2E75B6;background:#fff}
-.simulador-wrap .esp-table .esp-name{font-size:12px;font-weight:600;color:#444;white-space:nowrap}
-.simulador-wrap .esp-table .esp-px{font-size:12px;color:#2E75B6;text-align:right;font-weight:600}
-.simulador-wrap .esp-table .esp-tot{font-size:12px;font-weight:700;color:#1D9E75;text-align:right}
-.simulador-wrap .esp-table .esp-pct{font-size:11px;color:#aaa;text-align:right}
 
 /* ── TALLAS (dentro de YF / SKJ) ── */
-.simulador-wrap .talla-subrow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
-.simulador-wrap .talla-subrow .tl-label{font-size:11px;color:#666;width:72px;flex-shrink:0}
-.simulador-wrap .talla-subrow input[type=range]{flex:1;min-width:0}
-.simulador-wrap .tm-input{flex:1;min-width:0;border:1.5px solid #e0ddd8;border-radius:5px;padding:3px 6px;font-size:12px;font-weight:600;font-family:inherit;text-align:right;outline:none;background:#fafaf8;color:#1F4E79;transition:.2s}
-.simulador-wrap .tm-input:focus{border-color:#2E75B6;background:#fff}
-.simulador-wrap .tm-input.tm-over{border-color:#D85A30;background:#fff5f2}
-.simulador-wrap .btn-ajustar{font-size:10px;font-weight:600;color:#2E75B6;background:none;border:1px solid #cfe0f0;border-radius:5px;padding:2px 8px;cursor:pointer;font-family:inherit}
-.simulador-wrap .btn-ajustar:hover{background:#eef5fc}
-.simulador-wrap .talla-hint{font-size:10px;margin-top:6px}
-.simulador-wrap .talla-subrow .tl-val{font-size:11px;font-weight:700;color:#1F4E79;width:38px;text-align:right;flex-shrink:0}
-.simulador-wrap .talla-subrow .tl-diff{font-size:10px;font-weight:600;width:38px;text-align:right;flex-shrink:0}
-.simulador-wrap .talla-subrow .tl-tm{font-size:10px;color:#2E75B6;font-weight:600;width:42px;text-align:right;flex-shrink:0}
 /* Editable differential inputs */
-.simulador-wrap .diff-input{width:58px;flex-shrink:0;border:1.5px solid #e0ddd8;border-radius:5px;padding:3px 5px;font-size:11px;font-weight:700;font-family:inherit;text-align:right;outline:none;background:#fafaf8;color:#1D9E75;transition:.2s}
-.simulador-wrap .diff-input:focus{border-color:#2E75B6;background:#fff}
-.simulador-wrap .diff-input.diff-neg{color:#D85A30}
-.simulador-wrap .diff-input.diff-anchor{color:#888}
-.simulador-wrap .tl-diff.pos{color:#1D9E75}.simulador-wrap .tl-diff.neg{color:#D85A30}.simulador-wrap .tl-diff.neu{color:#aaa}
-.simulador-wrap .talla-block{background:#f8f7f5;border-radius:8px;padding:12px 14px;margin-top:10px}
-.simulador-wrap .talla-block-title{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between}
 
 /* ── PROVEEDORES ── */
-.simulador-wrap .prov-row{display:flex;align-items:center;gap:7px;margin-bottom:9px}
-.simulador-wrap .prov-row .prov-name{font-size:12px;border:none;background:transparent;border-bottom:1.5px solid #e0ddd8;color:#1a1a18;width:100px;flex-shrink:0;outline:none;padding:2px 3px;font-family:inherit;transition:.2s}
-.simulador-wrap .prov-row .prov-name:focus{border-bottom-color:#2E75B6}
-.simulador-wrap .prov-row input[type=range]{flex:1;min-width:0}
-.simulador-wrap .prov-row .prov-manual{width:70px;flex-shrink:0;border:1.5px solid #e0ddd8;border-radius:5px;padding:4px 6px;font-size:12px;font-weight:700;font-family:inherit;text-align:right;outline:none;background:#fafaf8;color:#1F4E79;transition:.2s}
-.simulador-wrap .prov-row .prov-manual:focus{border-color:#2E75B6;background:#fff}
 
 /* ── BREAKEVEN ── */
-.simulador-wrap .brkevn{background:#1F4E79;border-radius:10px;padding:18px 20px;color:#fff;margin-bottom:12px}
-.simulador-wrap .brkevn-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;opacity:.65;margin-bottom:10px}
-.simulador-wrap .brkevn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.simulador-wrap .brkevn-item .bl{font-size:11px;opacity:.6;margin-bottom:3px}
-.simulador-wrap .brkevn-item .bv{font-size:20px;font-weight:700}
-.simulador-wrap .brkevn-item .bs{font-size:10px;opacity:.55;margin-top:2px}
 
 /* ── CASHFLOW ── */
-.simulador-wrap .cashflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.simulador-wrap .cf-phase{border-radius:8px;padding:13px 14px;text-align:center}
-.simulador-wrap .cf-phase.zarpe{background:#FAEEDA;border:1px solid #FAC775}
-.simulador-wrap .cf-phase.mar{background:#E6F1FB;border:1px solid #B5D4F4}
-.simulador-wrap .cf-phase.llegada{background:#E1F5EE;border:1px solid #9FE1CB}
-.simulador-wrap .cf-phase .cf-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
-.simulador-wrap .cf-phase.zarpe .cf-label{color:#412402}
-.simulador-wrap .cf-phase.mar .cf-label{color:#042C53}
-.simulador-wrap .cf-phase.llegada .cf-label{color:#085041}
-.simulador-wrap .cf-phase .cf-val{font-size:17px;font-weight:700}
-.simulador-wrap .cf-phase.zarpe .cf-val{color:#BA7517}
-.simulador-wrap .cf-phase.mar .cf-val{color:#185FA5}
-.simulador-wrap .cf-phase.llegada .cf-val{color:#1D9E75}
-.simulador-wrap .cf-phase .cf-items{font-size:10px;color:#888;margin-top:6px;line-height:1.8;white-space:pre-line;text-align:left}
 
 /* ── TABLAS ── */
-.simulador-wrap .data-table{width:100%;border-collapse:collapse;font-size:13px}
-.simulador-wrap .data-table th{padding:8px 12px;text-align:left;background:#f5f5f3;font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px}
-.simulador-wrap .data-table td{padding:9px 12px;border-bottom:1px solid #f0ece6}
-.simulador-wrap .data-table tr:last-child td{border-bottom:none}
-.simulador-wrap .data-table .r{text-align:right}
-.simulador-wrap .data-table .total-row{background:#f8f6f2;font-weight:700}
-.simulador-wrap .diff-pos{color:#1D9E75;font-weight:700}
-.simulador-wrap .diff-neg{color:#D85A30;font-weight:700}
 
 /* Margin bar */
-.simulador-wrap .margin-bar-wrap{height:12px;background:#f0ece6;border-radius:6px;overflow:hidden;margin-top:6px}
-.simulador-wrap .margin-bar-fill{height:100%;border-radius:6px;transition:width .5s ease}
 
 /* Badges */
-.simulador-wrap .badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700}
-.simulador-wrap .badge.green{background:#E1F5EE;color:#085041}
-.simulador-wrap .badge.red{background:#FAECE7;color:#4A1B0C}
-.simulador-wrap .badge.amber{background:#FAEEDA;color:#412402}
 
-.simulador-wrap .sec-div{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
-.simulador-wrap .sec-div span{font-size:11px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
-.simulador-wrap .sec-div::before, .simulador-wrap .sec-div::after{content:'';flex:1;height:1px;background:#e8e4de}
 
-.simulador-wrap .chart-wrap{position:relative;width:100%;height:220px;margin-top:10px}
 
-.simulador-wrap .save-dot{width:7px;height:7px;border-radius:50%;background:#4AE3A8;display:inline-block;opacity:0;transition:opacity .3s}
-.simulador-wrap .save-dot.show{opacity:1}
 
-.simulador-wrap .pill{display:inline-block;background:#f0f7ff;border:1px solid #B5D4F4;border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700;color:#185FA5;margin-left:6px}
 
 /* Inventory rows — full width table layout */
-.simulador-wrap .inv-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.simulador-wrap .inv-header-row, .simulador-wrap .inv-row{display:grid;grid-template-columns:200px 70px 110px 100px 80px 140px 150px 26px;gap:6px;align-items:center;margin-bottom:6px;padding:0 2px}
-.simulador-wrap .inv-header-row{margin-bottom:8px;padding-bottom:8px;border-bottom:1.5px solid #f0ece6}
-.simulador-wrap .inv-header-row span{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.4px}
-.simulador-wrap .inv-row input[type=text]{border:1.5px solid #e0ddd8;border-radius:5px;padding:5px 7px;font-size:12px;font-family:inherit;outline:none;background:#fafaf8;transition:.2s;width:100%}
-.simulador-wrap .inv-row input[type=text]:focus{border-color:#2E75B6;background:#fff}
-.simulador-wrap .inv-row input[type=number]{border:1.5px solid #e0ddd8;border-radius:5px;padding:5px 7px;font-size:12px;font-family:inherit;outline:none;background:#fafaf8;transition:.2s;width:100%;text-align:right}
-.simulador-wrap .inv-row input[type=number]:focus{border-color:#2E75B6;background:#fff}
-.simulador-wrap .inv-rem{font-size:12px;font-weight:700;text-align:right}
-.simulador-wrap .inv-rem.ok{color:#1D9E75}.simulador-wrap .inv-rem.warn{color:#BA7517}.simulador-wrap .inv-rem.crit{color:#D85A30}
-.simulador-wrap .inv-cons{font-size:12px;font-weight:600;color:#D85A30;text-align:right}
 /* Semáforo */
-.simulador-wrap .sem-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:7px;margin-bottom:6px;font-size:12px}
-.simulador-wrap .sem-item.ok{background:#E1F5EE}
-.simulador-wrap .sem-item.warn{background:#FAEEDA}
-.simulador-wrap .sem-item.crit{background:#FAECE7}
-.simulador-wrap .sem-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.simulador-wrap .sem-dot.ok{background:#1D9E75}
-.simulador-wrap .sem-dot.warn{background:#BA7517}
-.simulador-wrap .sem-dot.crit{background:#D85A30}
 
 @media(max-width:620px){
 /* tablas anchas: se deslizan dentro de su tarjeta en vez de ensanchar la pantalla */
-.simulador-wrap .card:has(> table.data-table){overflow-x:auto;-webkit-overflow-scrolling:touch}
-.simulador-wrap .data-table th, .simulador-wrap .data-table td{padding-left:8px;padding-right:8px}
-.simulador-wrap .grid-2, .simulador-wrap .grid-4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.simulador-wrap .brkevn-grid, .simulador-wrap .cashflow{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:480px){
-.simulador-wrap .grid-2{grid-template-columns:minmax(0,1fr)}
-.simulador-wrap .grid-4{grid-template-columns:minmax(0,1fr)}
-.simulador-wrap .talla-subrow .tl-label{width:56px;font-size:10px}
-.simulador-wrap .talla-subrow .tl-tm{width:34px}
-.simulador-wrap .diff-input{width:48px}
 }
 
 /* ════════════════════════════════════════════════
@@ -4257,915 +4103,16 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f3;color:#1a1a18;mi
      SIMULADOR DE VIAJE (inline screen)
 ════════════════════════════════════════════ -->
 <div id="screen-simulador" class="screen">
-<div class="simulador-wrap"><div class="app">
-
-<div class="header">
-  <div>
-    <h1>Simulador de Rentabilidad <span class="save-dot" id="saveDot"></span></h1>
-    <p>Proyección pre-zarpe · Cierre real · Comparativo · Simulación · Auditoría</p>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-    <div class="vessel-tabs-sim">
-      <button type="button" class="vtab-sim active" id="sim_tab_fatima" onclick="SIMULADOR.switchVessel('fatima')">María Fátima</button>
-      <button type="button" class="vtab-sim" id="sim_tab_gracia" onclick="SIMULADOR.switchVessel('gracia')">María de Gracia</button>
+<div class="siv-wrap">
+  <div class="header">
+    <div><h1>Simulador de Rentabilidad <span class="siv-sync" id="siv-sync"></span></h1><p>Equilibrio · Proyección · Escenarios · Caja · Comparación con lo real</p></div>
+    <div class="siv-hb">
+      <button type="button" class="vtab-sim" data-siv="barco" data-b="fatima">María Fátima</button><button type="button" class="vtab-sim" data-siv="barco" data-b="gracia">María de Gracia</button>
+      <span class="vessel-tag" id="siv-tag"></span><button type="button" class="siv-vol" onclick="goBackFromSimulador()">← Portal</button>
     </div>
-    <span class="vessel-tag" id="sim_vesselTag">María Fátima · 180 TM</span>
-    <button type="button" class="ghost-btn-sim" onclick="goBackFromSimulador()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:16px;padding:6px 13px;font-size:11px;cursor:pointer;font-family:inherit">← Portal</button>
   </div>
+  <div id="siv-root"></div>
 </div>
-
-<div class="nav">
-  <button type="button" class="ntab active" onclick="SIMULADOR.showScreen('proy',this)">Proyección</button>
-  <button type="button" class="ntab" onclick="SIMULADOR.showScreen('cierre',this)">Cierre real</button>
-  <button type="button" class="ntab" onclick="SIMULADOR.showScreen('comp',this)">vs. Real</button>
-  <button type="button" class="ntab" onclick="SIMULADOR.showScreen('sim',this)">Simulación</button>
-  <button type="button" class="ntab" onclick="SIMULADOR.showScreen('auditoria',this)">Auditoría</button>
-</div>
-
-<!-- ══════════════════════════════════════════
-     PANTALLA 1 — PROYECCIÓN
-══════════════════════════════════════════ -->
-<div id="screen-proy" class="sim-screen active">
-
-  <div class="grid-2">
-    <!-- Col izquierda: parámetros + captura -->
-    <div>
-
-      <div class="card">
-        <div class="card-title">Parámetros del viaje</div>
-        <div class="field">
-          <label>N° Entrada / Viaje</label>
-          <input type="text" id="p_entrada" placeholder="Ej. 75" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>Días estimados en el mar</label>
-            <input type="number" id="p_dias" value="0" min="0" max="120" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="field">
-            <label>Capacidad de carga (TM)</label>
-            <input type="number" id="p_cap" value="180" min="1" max="300" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-        </div>
-        <div class="field">
-          <label>Precio ancla base ($/TM) — aplica a YF 4–7.5 kg y SKJ 4–7.5 kg</label>
-          <input type="number" id="p_ancla" value="0" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-        </div>
-      </div>
-
-      <!-- BARRA DE CARGA -->
-      <div class="carga-wrap">
-        <div class="carga-header">
-          <span class="carga-title">Distribución de la carga</span>
-          <span class="carga-nums"><span id="carga_usada" style="color:#1F4E79">0</span> / <span id="carga_cap">180</span> TM</span>
-        </div>
-        <div class="carga-track" id="carga_track">
-          <div class="carga-seg seg-libre" style="width:100%" id="seg_libre"></div>
-        </div>
-        <div class="carga-legend" id="carga_legend"></div>
-        <div class="carga-warning" id="carga_warning">⚠ La carga supera la capacidad del buque</div>
-      </div>
-
-      <!-- TABLA DE CAPTURA: YF + SKJ + Comercio en TM absolutas -->
-      <div class="card">
-        <div class="card-title">Captura estimada por especie <span class="pill" id="tm_total_pill">0 TM</span></div>
-
-        <table class="esp-table">
-          <thead>
-            <tr>
-              <th style="width:30%">Especie</th>
-              <th class="right" style="width:18%">TM</th>
-              <th class="right" style="width:18%">Precio $/TM</th>
-              <th class="right" style="width:16%">% carga</th>
-              <th class="right" style="width:18%">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="esp-name" style="color:#2E75B6">● Yellow Fin</span></td>
-              <td><input type="number" id="tm_yf" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-px" id="px_yf_disp">—</td>
-              <td class="esp-pct" id="pct_yf">—</td>
-              <td class="esp-tot" id="tot_yf">—</td>
-            </tr>
-            <tr>
-              <td><span class="esp-name" style="color:#1D9E75">● Skipjack</span></td>
-              <td><input type="number" id="tm_skj" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-px" id="px_skj_disp">—</td>
-              <td class="esp-pct" id="pct_skj">—</td>
-              <td class="esp-tot" id="tot_skj">—</td>
-            </tr>
-            <tr>
-              <td><span class="esp-name" style="color:#BA7517">● Rechazo</span></td>
-              <td><input type="number" id="tm_rec" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td><input type="number" id="px_rec" value="1100" min="0" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-pct" id="pct_rec">—</td>
-              <td class="esp-tot" id="tot_rec">—</td>
-            </tr>
-            <tr>
-              <td><span class="esp-name" style="color:#534AB7">● Pata seca</span></td>
-              <td><input type="number" id="tm_ps" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td><input type="number" id="px_ps" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-pct" id="pct_ps">—</td>
-              <td class="esp-tot" id="tot_ps">—</td>
-            </tr>
-            <tr>
-              <td><span class="esp-name" style="color:#D85A30">● Botella</span></td>
-              <td><input type="number" id="tm_bt" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td><input type="number" id="px_bt" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-pct" id="pct_bt">—</td>
-              <td class="esp-tot" id="tot_bt">—</td>
-            </tr>
-            <tr>
-              <td><span class="esp-name" style="color:#0F6E56">● Dorado</span></td>
-              <td><input type="number" id="tm_do" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td><input type="number" id="px_do" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-pct" id="pct_do">—</td>
-              <td class="esp-tot" id="tot_do">—</td>
-            </tr>
-            <tr id="row_extra" style="display:none">
-              <td><input type="text" id="nom_extra" placeholder="Otra especie" style="font-size:12px;border:1.5px solid #e0ddd8;border-radius:5px;padding:4px 6px;width:100%;font-family:inherit;outline:none" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td><input type="number" id="tm_extra" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td><input type="number" id="px_extra" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cp()"></td>
-              <td class="esp-pct" id="pct_extra">—</td>
-              <td class="esp-tot" id="tot_extra">—</td>
-            </tr>
-          </tbody>
-        </table>
-        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
-          <button onclick="document.getElementById('row_extra').style.display='table-row';SIMULADOR.sv()" style="font-size:11px;color:#2E75B6;background:none;border:none;cursor:pointer;padding:0">+ Agregar otra especie</button>
-          <span style="font-size:12px;color:#666">Total ingreso: <strong id="ing_total_disp" style="color:#1D9E75">—</strong></span>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Col derecha: tallas + costos -->
-    <div>
-
-      <!-- TALLAS YF -->
-      <div class="card">
-        <div class="card-title">Tallas Yellow Fin <span style="font-size:10px;font-weight:400;color:#aaa">— diferencial editable sobre precio ancla</span></div>
-        <div class="talla-block">
-          <div class="talla-block-title">
-            <span>Distribución por talla (TM de YF)</span>
-            <span style="display:flex;align-items:center;gap:8px"><span id="yf_talla_sum" style="color:#1a1a18">0 / 0 TM</span><button type="button" class="btn-ajustar" onclick="SIMULADOR.ajustarTallas('yf')">Ajustar a TM</button></span>
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&gt; 20 kg</span>
-            <input type="number" class="tm-input" id="tmt_yf_g" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('yf');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_yf_g" value="0">
-            <span class="tl-val" id="tv_yf_g">0%</span>
-                        <input type="number" class="diff-input" id="d_yf_g" value="200" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">7.5–20 kg</span>
-            <input type="number" class="tm-input" id="tmt_yf_m" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('yf');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_yf_m" value="0">
-            <span class="tl-val" id="tv_yf_m">0%</span>
-                        <input type="number" class="diff-input" id="d_yf_m" value="150" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">4–7.5 kg</span>
-            <input type="number" class="tm-input" id="tmt_yf_b" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('yf');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_yf_b" value="0">
-            <span class="tl-val" id="tv_yf_b">0%</span>
-                        <input type="number" class="diff-input diff-anchor" id="d_yf_b" value="0" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">3–4 kg</span>
-            <input type="number" class="tm-input" id="tmt_yf_ch" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('yf');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_yf_ch" value="0">
-            <span class="tl-val" id="tv_yf_ch">0%</span>
-                        <input type="number" class="diff-input diff-neg" id="d_yf_ch" value="-200" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&lt; 3 kg</span>
-            <input type="number" class="tm-input" id="tmt_yf_xs" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('yf');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_yf_xs" value="0">
-            <span class="tl-val" id="tv_yf_xs">0%</span>
-                        <input type="number" class="diff-input diff-neg" id="d_yf_xs" value="-400" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-hint" id="yf_talla_hint"></div>
-          <div style="font-size:11px;color:#666;margin-top:6px">Precio efectivo YF ponderado: <strong id="px_yf_ef" style="color:#2E75B6">—</strong></div>
-        </div>
-      </div>
-
-      <!-- TALLAS SKJ -->
-      <div class="card">
-        <div class="card-title">Tallas Skipjack <span style="font-size:10px;font-weight:400;color:#aaa">— diferencial editable sobre precio ancla base</span></div>
-        <div style="font-size:11px;color:#aaa;margin-bottom:10px">SKJ 4–7.5 kg = precio ancla + $0. Mismo ancla que YF.</div>
-        <div class="talla-block">
-          <div class="talla-block-title">
-            <span>Distribución por talla (TM de SKJ)</span>
-            <span style="display:flex;align-items:center;gap:8px"><span id="skj_talla_sum" style="color:#1a1a18">0 / 0 TM</span><button type="button" class="btn-ajustar" onclick="SIMULADOR.ajustarTallas('skj')">Ajustar a TM</button></span>
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&gt; 7.5 kg</span>
-            <input type="number" class="tm-input" id="tmt_skj_g" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('skj');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_skj_g" value="0">
-            <span class="tl-val" id="tv_skj_g">0%</span>
-                        <input type="number" class="diff-input" id="d_skj_g" value="50" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">4–7.5 kg</span>
-            <input type="number" class="tm-input" id="tmt_skj_b" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('skj');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_skj_b" value="0">
-            <span class="tl-val" id="tv_skj_b">0%</span>
-                        <input type="number" class="diff-input diff-anchor" id="d_skj_b" value="0" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">3–4 kg</span>
-            <input type="number" class="tm-input" id="tmt_skj_ch" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('skj');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_skj_ch" value="0">
-            <span class="tl-val" id="tv_skj_ch">0%</span>
-                        <input type="number" class="diff-input diff-neg" id="d_skj_ch" value="-200" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&lt; 3 kg</span>
-            <input type="number" class="tm-input" id="tmt_skj_xs" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTalla('skj');SIMULADOR.sv();SIMULADOR.cp()">
-            <input type="hidden" id="tl_skj_xs" value="0">
-            <span class="tl-val" id="tv_skj_xs">0%</span>
-                        <input type="number" class="diff-input diff-neg" id="d_skj_xs" value="-400" step="50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-          </div>
-          <div class="talla-hint" id="skj_talla_hint"></div>
-          <div style="font-size:11px;color:#666;margin-top:6px">Precio efectivo SKJ ponderado: <strong id="px_skj_ef" style="color:#1D9E75">—</strong></div>
-        </div>
-      </div>
-
-      <!-- COSTOS -->
-      <div class="card">
-        <div class="card-title">Rol y otros costos</div>
-        <div class="field">
-          <label>Rol tripulación ($/TM capturada)</label>
-          <input type="number" id="p_rol_tm" value="0" step="0.50" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-        </div>
-        <div class="field">
-          <label>Castigos salinidad estimados ($)</label>
-          <input type="number" id="p_sal" value="0" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-        </div>
-        <div class="field">
-          <label>Anticipos zarpe + saldo anterior ($)</label>
-          <input type="number" id="p_anticipo" value="0" oninput="SIMULADOR.sv();SIMULADOR.cp()">
-        </div>
-      </div>
-
-      <!-- AVITUALLAMIENTO -->
-      <div class="card">
-        <div class="card-title">Avituallamiento y trabajos de salida <span class="pill" id="prov_pill">$0</span></div>
-        <div style="font-size:11px;color:#aaa;margin-bottom:10px">Incluye combustible. Nombre editable por categoría.</div>
-        <div id="prov_container"></div>
-        <div style="margin-top:6px;text-align:right">
-          <button onclick="SIMULADOR.addProv()" style="font-size:11px;color:#2E75B6;background:none;border:none;cursor:pointer">+ Agregar categoría</button>
-        </div>
-      </div>
-
-    </div>
-  </div><!-- /grid-2 -->
-
-  <!-- BREAKEVEN -->
-  <div class="brkevn">
-    <div class="brkevn-title">Punto de equilibrio y resultado proyectado</div>
-    <div class="brkevn-grid">
-      <div class="brkevn-item">
-        <div class="bl">Costo total estimado</div>
-        <div class="bv" id="p_costo_total">—</div>
-        <div class="bs">Combustible + Proveedores + Rol + Sal</div>
-      </div>
-      <div class="brkevn-item">
-        <div class="bl">TM mínimas para equilibrio</div>
-        <div class="bv" id="p_tm_be">—</div>
-        <div class="bs" id="p_tm_be_sub">de TM estimadas</div>
-      </div>
-      <div class="brkevn-item">
-        <div class="bl">Margen proyectado</div>
-        <div class="bv" id="p_margen">—</div>
-        <div class="bs" id="p_margen_pct">% sobre ingresos</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- KPIs -->
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px">
-    <div class="kpi"><div class="kpi-label">Ingreso proyectado</div><div class="kpi-value" id="p_ing_kpi">—</div><div class="kpi-sub" id="p_ing_tm_kpi"></div></div>
-    <div class="kpi"><div class="kpi-label">Precio promedio carga</div><div class="kpi-value" id="p_pxprom_kpi">—</div><div class="kpi-sub">Ingreso total ÷ TM totales</div></div>
-    <div class="kpi"><div class="kpi-label">Costo / TM</div><div class="kpi-value" id="p_ctm_kpi">—</div><div class="kpi-sub">Costo total ÷ TM estimadas</div></div>
-    <div class="kpi"><div class="kpi-label">Costo / día de viaje</div><div class="kpi-value" style="color:#BA7517" id="p_cdia_kpi">—</div><div class="kpi-sub" id="p_cdia_sub">Costo total ÷ días</div></div>
-    <div class="kpi"><div class="kpi-label">Caja requerida zarpe</div><div class="kpi-value" style="color:#BA7517" id="p_caja_kpi">—</div><div class="kpi-sub">Avituallamiento + anticipo</div></div>
-    <div class="kpi"><div class="kpi-label">Punto de equilibrio</div><div class="kpi-value" id="p_be_tm_kpi">—</div><div class="kpi-sub" id="p_be_tm_sub">TM mínimas</div></div>
-  </div>
-
-  <!-- CASHFLOW + CAJA DIVIDIDA -->
-  <div class="card" style="margin-top:12px">
-    <div class="card-title">Flujo de caja por fase</div>
-    <div class="cashflow">
-      <div class="cf-phase zarpe">
-        <div class="cf-label">Zarpe (salida)</div>
-        <div class="cf-val" id="cf_zarpe">—</div>
-        <div class="cf-items" id="cf_zarpe_det"></div>
-      </div>
-      <div class="cf-phase mar">
-        <div class="cf-label">En el mar</div>
-        <div class="cf-val" style="color:#185FA5">$0</div>
-        <div class="cf-items">Sin movimiento de caja<br>Costo operativo en curso</div>
-      </div>
-      <div class="cf-phase llegada">
-        <div class="cf-label">Llegada (cobro estimado)</div>
-        <div class="cf-val" id="cf_llegada">—</div>
-        <div class="cf-items" id="cf_llegada_det"></div>
-      </div>
-    </div>
-
-    <!-- Desglose caja propia vs crédito -->
-    <div style="margin-top:16px;padding-top:14px;border-top:1px dashed rgba(0,0,0,.1)">
-      <div style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Desglose de la caja de zarpe</div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px">
-        <div class="field" style="margin:0">
-          <label>Crédito de proveedores ($)</label>
-          <input type="number" id="p_credito_prov" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cp()" style="border:1.5px solid #e0ddd8;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;color:#1a1a18;background:#fafaf8;outline:none;transition:.2s;width:100%">
-          <div style="font-size:10px;color:#bbb;margin-top:3px">Monto que pagas después (facturas a crédito)</div>
-        </div>
-        <div class="field" style="margin:0">
-          <label>Anticipo tripulación ($)</label>
-          <input type="number" id="p_anticipo_caja" value="0" oninput="document.getElementById('p_anticipo').value=this.value;SIMULADOR.sv();SIMULADOR.cp()" style="border:1.5px solid #e0ddd8;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;color:#1a1a18;background:#fafaf8;outline:none;transition:.2s;width:100%">
-          <div style="font-size:10px;color:#bbb;margin-top:3px">Anticipo zarpe + saldo viaje anterior</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
-        <div style="background:#FAEEDA;border-radius:8px;padding:12px 14px">
-          <div style="font-size:10px;font-weight:700;color:#412402;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Caja total requerida</div>
-          <div style="font-size:18px;font-weight:700;color:#BA7517" id="caja_total_disp">—</div>
-          <div style="font-size:10px;color:#888;margin-top:3px">Avituallamiento + anticipo</div>
-        </div>
-        <div style="background:#FAECE7;border-radius:8px;padding:12px 14px">
-          <div style="font-size:10px;font-weight:700;color:#4A1B0C;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Flujo propio necesario</div>
-          <div style="font-size:18px;font-weight:700;color:#D85A30" id="caja_propia_disp">—</div>
-          <div style="font-size:10px;color:#888;margin-top:3px" id="caja_propia_sub">Total − crédito proveedores</div>
-        </div>
-        <div style="background:#E6F1FB;border-radius:8px;padding:12px 14px">
-          <div style="font-size:10px;font-weight:700;color:#042C53;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Crédito proveedores</div>
-          <div style="font-size:18px;font-weight:700;color:#185FA5" id="caja_credito_disp">—</div>
-          <div style="font-size:10px;color:#888;margin-top:3px">Pago diferido post-viaje</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SENSIBILIDAD -->
-  <div class="card">
-    <div class="card-title">Sensibilidad del margen — TM capturadas</div>
-    <div class="chart-wrap">
-      <canvas id="chartSens" role="img" aria-label="Margen según TM capturadas">Sensibilidad de margen.</canvas>
-    </div>
-  </div>
-
-</div><!-- /screen-proy -->
-
-
-<!-- ══════════════════════════════════════════
-     PANTALLA 2 — CIERRE REAL
-══════════════════════════════════════════ -->
-<div id="screen-cierre" class="sim-screen">
-
-  <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-    <div style="font-size:12px;color:#666">Cierre real del viaje — misma estructura que la proyección, para comparar línea por línea.</div>
-    <button type="button" class="btn-ajustar" style="padding:6px 12px;font-size:11px" onclick="SIMULADOR.precargarDesdeProyeccion()">Precargar desde proyección</button>
-  </div>
-
-  <div class="grid-2">
-    <div>
-
-      <div class="card">
-        <div class="card-title">Datos reales del viaje</div>
-        <div class="field">
-          <label>N° Entrada / Viaje</label>
-          <input type="text" id="r_entrada" placeholder="Ej. 75" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>Días reales en el mar</label>
-            <input type="number" id="r_dias" value="0" min="0" max="120" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="field">
-            <label>Capacidad del buque (TM)</label>
-            <input type="number" id="r_cap" value="180" min="1" max="300" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-        </div>
-        <div class="field">
-          <label>Precio ancla real ASISERVY ($/TM)</label>
-          <input type="number" id="r_ancla" value="0" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="carga-head">
-          <span class="carga-title">Carga real del buque</span>
-          <span class="carga-nums"><span id="r_carga_usada" style="color:#1F4E79">0</span> / <span id="r_carga_cap">180</span> TM</span>
-        </div>
-        <div class="carga-track" id="r_carga_track">
-          <div class="carga-seg seg-libre" style="width:100%" id="r_seg_libre"></div>
-        </div>
-        <div class="carga-legend" id="r_carga_legend"></div>
-        <div class="carga-warning" id="r_carga_warning">⚠ La carga supera la capacidad del buque</div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Descarga real por especie <span class="pill" id="r_tm_total_pill">0 TM</span></div>
-        <table class="esp-table">
-          <thead><tr><th style="width:24%">Especie</th><th class="right">TM real</th><th class="right">$/TM</th><th class="right">% carga</th><th class="right">Total</th></tr></thead>
-          <tbody>
-            <tr><td><span class="esp-name" style="color:#2E75B6">YF</span></td>
-              <td><input type="number" id="rr_yf_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-px" id="rpx_yf_disp">—</td>
-              <td class="esp-pct" id="rpct_yf">—</td>
-              <td class="esp-tot" id="rr_yf_tot">—</td></tr>
-            <tr><td><span class="esp-name" style="color:#1D9E75">SKJ</span></td>
-              <td><input type="number" id="rr_skj_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-px" id="rpx_skj_disp">—</td>
-              <td class="esp-pct" id="rpct_skj">—</td>
-              <td class="esp-tot" id="rr_skj_tot">—</td></tr>
-            <tr><td><span class="esp-name" style="color:#BA7517">Rechazo</span></td>
-              <td><input type="number" id="rr_rec_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td><input type="number" id="rr_rec_px" value="1100" min="0" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-pct" id="rpct_rec">—</td>
-              <td class="esp-tot" id="rr_rec_tot">—</td></tr>
-            <tr><td><span class="esp-name" style="color:#534AB7">Pata seca</span></td>
-              <td><input type="number" id="rr_ps_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td><input type="number" id="rr_ps_px" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-pct" id="rpct_ps">—</td>
-              <td class="esp-tot" id="rr_ps_tot">—</td></tr>
-            <tr><td><span class="esp-name" style="color:#D85A30">Botella</span></td>
-              <td><input type="number" id="rr_bt_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td><input type="number" id="rr_bt_px" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-pct" id="rpct_bt">—</td>
-              <td class="esp-tot" id="rr_bt_tot">—</td></tr>
-            <tr><td><span class="esp-name" style="color:#0F6E56">Dorado</span></td>
-              <td><input type="number" id="rr_do_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td><input type="number" id="rr_do_px" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-pct" id="rpct_do">—</td>
-              <td class="esp-tot" id="rr_do_tot">—</td></tr>
-            <tr id="rr_extra_row" style="display:none">
-              <td><input type="text" id="rr_nom_extra" placeholder="Otra especie" style="font-size:12px;border:1.5px solid #e0ddd8;border-radius:5px;padding:4px 6px;width:100%;font-family:inherit;outline:none" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td><input type="number" id="rr_extra_tm" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td><input type="number" id="rr_extra_px" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cr()"></td>
-              <td class="esp-pct" id="rpct_extra">—</td>
-              <td class="esp-tot" id="rr_extra_tot">—</td></tr>
-          </tbody>
-        </table>
-        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
-          <button onclick="document.getElementById('rr_extra_row').style.display='table-row'" style="font-size:11px;color:#2E75B6;background:none;border:none;cursor:pointer">+ Agregar especie</button>
-          <span style="font-size:12px;color:#666">Total ingreso: <strong id="rr_ing_disp" style="color:#1D9E75">—</strong></span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Resultado real</div>
-        <div class="grid-2" style="gap:8px;margin-bottom:12px">
-          <div class="kpi"><div class="kpi-label">Ingreso neto</div><div class="kpi-value" id="r_ing" style="font-size:18px">—</div></div>
-          <div class="kpi"><div class="kpi-label">Costo total</div><div class="kpi-value" id="r_costo" style="font-size:18px">—</div></div>
-          <div class="kpi"><div class="kpi-label">Margen $</div><div class="kpi-value" id="r_margen" style="font-size:18px">—</div></div>
-          <div class="kpi"><div class="kpi-label">Margen %</div><div class="kpi-value" id="r_mpct" style="font-size:18px">—</div></div>
-        </div>
-        <div class="margin-bar-wrap"><div class="margin-bar-fill" id="r_bar" style="width:0%"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-top:4px"><span>0%</span><span>Margen</span><span>100%</span></div>
-      </div>
-
-    </div>
-
-    <div>
-
-      <div class="card">
-        <div class="card-title">Tallas Yellow Fin reales <span style="font-size:10px;font-weight:400;color:#aaa">— diferencial real de liquidación</span></div>
-        <div class="talla-block">
-          <div class="talla-block-title">
-            <span>Distribución real por talla (TM)</span>
-            <span style="display:flex;align-items:center;gap:8px"><span id="ryf_talla_sum" style="color:#1a1a18">0 / 0 TM</span><button type="button" class="btn-ajustar" onclick="SIMULADOR.ajustarTallasReal('yf')">Ajustar a TM</button></span>
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&gt; 20 kg</span>
-            <input type="number" class="tm-input" id="rtmt_yf_g" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('yf');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_yf_g" value="0">
-            <span class="tl-val" id="rtv_yf_g">0%</span>
-            <input type="number" class="diff-input" id="rd_yf_g" value="200" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">7.5–20 kg</span>
-            <input type="number" class="tm-input" id="rtmt_yf_m" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('yf');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_yf_m" value="0">
-            <span class="tl-val" id="rtv_yf_m">0%</span>
-            <input type="number" class="diff-input" id="rd_yf_m" value="150" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">4–7.5 kg</span>
-            <input type="number" class="tm-input" id="rtmt_yf_b" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('yf');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_yf_b" value="0">
-            <span class="tl-val" id="rtv_yf_b">0%</span>
-            <input type="number" class="diff-input diff-anchor" id="rd_yf_b" value="0" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">3–4 kg</span>
-            <input type="number" class="tm-input" id="rtmt_yf_ch" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('yf');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_yf_ch" value="0">
-            <span class="tl-val" id="rtv_yf_ch">0%</span>
-            <input type="number" class="diff-input diff-neg" id="rd_yf_ch" value="-200" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&lt; 3 kg</span>
-            <input type="number" class="tm-input" id="rtmt_yf_xs" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('yf');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_yf_xs" value="0">
-            <span class="tl-val" id="rtv_yf_xs">0%</span>
-            <input type="number" class="diff-input diff-neg" id="rd_yf_xs" value="-400" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-hint" id="ryf_talla_hint"></div>
-          <div style="font-size:11px;color:#666;margin-top:6px">Precio efectivo YF real: <strong id="rpx_yf_ef" style="color:#2E75B6">—</strong></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Tallas Skipjack reales <span style="font-size:10px;font-weight:400;color:#aaa">— diferencial real de liquidación</span></div>
-        <div style="font-size:11px;color:#aaa;margin-bottom:10px">SKJ 4–7.5 kg = precio ancla + $0. Mismo ancla que YF.</div><div class="talla-block">
-          <div class="talla-block-title">
-            <span>Distribución real por talla (TM)</span>
-            <span style="display:flex;align-items:center;gap:8px"><span id="rskj_talla_sum" style="color:#1a1a18">0 / 0 TM</span><button type="button" class="btn-ajustar" onclick="SIMULADOR.ajustarTallasReal('skj')">Ajustar a TM</button></span>
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&gt; 7.5 kg</span>
-            <input type="number" class="tm-input" id="rtmt_skj_g" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('skj');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_skj_g" value="0">
-            <span class="tl-val" id="rtv_skj_g">0%</span>
-            <input type="number" class="diff-input" id="rd_skj_g" value="50" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">4–7.5 kg</span>
-            <input type="number" class="tm-input" id="rtmt_skj_b" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('skj');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_skj_b" value="0">
-            <span class="tl-val" id="rtv_skj_b">0%</span>
-            <input type="number" class="diff-input diff-anchor" id="rd_skj_b" value="0" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">3–4 kg</span>
-            <input type="number" class="tm-input" id="rtmt_skj_ch" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('skj');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_skj_ch" value="0">
-            <span class="tl-val" id="rtv_skj_ch">0%</span>
-            <input type="number" class="diff-input diff-neg" id="rd_skj_ch" value="-200" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-subrow">
-            <span class="tl-label">&lt; 3 kg</span>
-            <input type="number" class="tm-input" id="rtmt_skj_xs" value="0" min="0" step="0.1" placeholder="TM" oninput="SIMULADOR.syncTallaReal('skj');SIMULADOR.sv();SIMULADOR.cr()">
-            <input type="hidden" id="rtl_skj_xs" value="0">
-            <span class="tl-val" id="rtv_skj_xs">0%</span>
-            <input type="number" class="diff-input diff-neg" id="rd_skj_xs" value="-400" step="50" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-          </div>
-          <div class="talla-hint" id="rskj_talla_hint"></div>
-          <div style="font-size:11px;color:#666;margin-top:6px">Precio efectivo SKJ real: <strong id="rpx_skj_ef" style="color:#1D9E75">—</strong></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Rol y castigos reales</div>
-        <div class="field">
-          <label>Rol tripulación total ($)</label>
-          <input type="number" id="r_rol" value="0" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-        </div>
-        <div class="field">
-          <label>Castigos salinidad reales ($)</label>
-          <input type="number" id="r_sal" value="0" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-        </div>
-        <div class="field">
-          <label>Anticipos zarpe + saldo anterior ($)</label>
-          <input type="number" id="r_anticipo" value="0" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-        </div>
-        <div class="field">
-          <label>Crédito de proveedores ($)</label>
-          <input type="number" id="r_credito_prov" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.cr()">
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Avituallamiento real <span class="pill" id="r_prov_pill">$0</span></div>
-        <div style="font-size:11px;color:#aaa;margin-bottom:10px">Incluye combustible. Facturas reales por categoría.</div>
-        <div id="r_prov_container"></div>
-        <div style="margin-top:6px;text-align:right">
-          <button onclick="SIMULADOR.addRProv()" style="font-size:11px;color:#2E75B6;background:none;border:none;cursor:pointer">+ Agregar categoría</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Caja real del viaje</div>
-        <div class="grid-2" style="gap:8px">
-          <div class="kpi"><div class="kpi-label">Salida de caja</div><div class="kpi-value" id="r_cf_zarpe" style="font-size:16px;color:#D85A30">—</div><div class="kpi-sub">Avituallamiento + anticipos</div></div>
-          <div class="kpi"><div class="kpi-label">Entrada por descarga</div><div class="kpi-value" id="r_cf_llegada" style="font-size:16px;color:#1D9E75">—</div><div class="kpi-sub">Ingreso neto de castigos</div></div>
-          <div class="kpi"><div class="kpi-label">Caja desembolsada</div><div class="kpi-value" id="r_caja_total_disp" style="font-size:16px;color:#BA7517">—</div><div class="kpi-sub" id="r_caja_propia_sub"></div></div>
-          <div class="kpi"><div class="kpi-label">Financiado a crédito</div><div class="kpi-value" id="r_caja_credito_disp" style="font-size:16px;color:#185FA5">—</div><div class="kpi-sub">No salió de caja</div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Desglose del cierre</div>
-        <table class="data-table">
-          <thead><tr><th>Concepto</th><th class="r">Monto</th><th class="r">$/TM</th><th class="r">%</th></tr></thead>
-          <tbody id="r_tbody"><tr><td colspan="4" style="text-align:center;color:#bbb;padding:16px">Ingresa los datos del viaje</td></tr></tbody>
-        </table>
-      </div>
-
-      <div class="grid-4">
-        <div class="kpi"><div class="kpi-label">Costo / día</div><div class="kpi-value" id="r_cdia" style="font-size:16px">—</div></div>
-        <div class="kpi"><div class="kpi-label">Ingreso / TM</div><div class="kpi-value" id="r_itm" style="font-size:16px">—</div></div>
-        <div class="kpi"><div class="kpi-label">Costo / TM</div><div class="kpi-value" id="r_ctm" style="font-size:16px">—</div></div>
-        <div class="kpi"><div class="kpi-label">Resultado</div><div class="kpi-value" id="r_badge" style="font-size:14px">—</div><div class="kpi-sub" id="r_badge_sub"></div></div>
-      </div>
-
-    </div>
-  </div>
-</div><!-- /cierre -->
-
-
-<!-- ══════════════════════════════════════════
-     PANTALLA 3 — COMPARACIÓN
-══════════════════════════════════════════ -->
-<div id="screen-comp" class="sim-screen">
-  <div id="comp_alert" style="display:none" class="card" style="background:#FAEEDA">
-    <p style="font-size:13px;color:#412402">Completa <strong>Proyección</strong> y <strong>Cierre real</strong> para ver el comparativo.</p>
-  </div>
-  <div id="comp_content">
-    <div class="grid-4" style="margin-bottom:12px">
-      <div class="kpi"><div class="kpi-label">TM proy. vs real</div><div class="kpi-value" id="c_tm">—</div><div class="kpi-sub" id="c_tm_s"></div></div>
-      <div class="kpi"><div class="kpi-label">Ingreso proy. vs real</div><div class="kpi-value" id="c_ing">—</div><div class="kpi-sub" id="c_ing_s"></div></div>
-      <div class="kpi"><div class="kpi-label">Costo proy. vs real</div><div class="kpi-value" id="c_costo">—</div><div class="kpi-sub" id="c_costo_s"></div></div>
-      <div class="kpi"><div class="kpi-label">Margen proy. vs real</div><div class="kpi-value" id="c_margen">—</div><div class="kpi-sub" id="c_margen_s"></div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Tabla comparativa</div>
-      <table class="data-table">
-        <thead><tr><th style="width:38%">Indicador</th><th style="text-align:right;color:#2E75B6;width:20%">Proyectado</th><th style="text-align:right;width:20%">Real</th><th style="text-align:right;width:22%">Variación</th></tr></thead>
-        <tbody id="comp_tbody"><tr><td colspan="4" style="text-align:center;color:#bbb;padding:16px">Sin datos</td></tr></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <div class="card-title">Comparación visual</div>
-      <div class="chart-wrap" style="height:260px">
-        <canvas id="chartComp" role="img" aria-label="Proyectado vs real">Comparación proyectado vs real.</canvas>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Análisis de varianzas</div>
-      <div id="var_txt" style="font-size:13px;line-height:1.9;color:#444"><p style="color:#bbb">Completa ambas pantallas para ver el análisis.</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════
-     PANTALLA — SIMULACIÓN DE VIAJE
-══════════════════════════════════════════ -->
-<div id="screen-sim" class="sim-screen">
-
-  <!-- Fila superior: escenario + resultado -->
-  <div class="grid-2" style="margin-bottom:0">
-    <div>
-      <div class="card">
-        <div class="card-title">Escenario de regreso</div>
-        <div style="font-size:11px;color:#aaa;margin-bottom:12px">¿Qué pasa si el barco regresa en menos días y con distintas TM? Ajusta los parámetros y compara vs. la proyección original.</div>
-        <div class="field">
-          <label>Días reales en el mar (escenario)</label>
-          <input type="number" id="sim_dias" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.calcSim()">
-        </div>
-
-        <!-- Precios ancla tomados de proyección -->
-        <div style="background:#f8f7f5;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-          <div style="font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Precios efectivos — tomados de Proyección</div>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-            <div>
-              <div style="font-size:10px;color:#888;margin-bottom:2px">Yellow Fin (ponderado tallas)</div>
-              <div style="font-size:15px;font-weight:700;color:#2E75B6" id="sim_px_yf_disp">—</div>
-            </div>
-            <div>
-              <div style="font-size:10px;color:#888;margin-bottom:2px">Skipjack (ponderado tallas)</div>
-              <div style="font-size:15px;font-weight:700;color:#1D9E75" id="sim_px_skj_disp">—</div>
-            </div>
-            <div>
-              <div style="font-size:10px;color:#888;margin-bottom:2px">Precio ancla base</div>
-              <div style="font-size:13px;font-weight:600;color:#666" id="sim_ancla_disp">—</div>
-            </div>
-            <div>
-              <div style="font-size:10px;color:#888;margin-bottom:2px">Precio promedio YF+SKJ</div>
-              <div style="font-size:13px;font-weight:600;color:#1F4E79" id="sim_px_prom_disp">—</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field"><label>TM YF capturadas</label><input type="number" id="sim_tm_yf" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.calcSim()"></div>
-          <div class="field"><label>TM SKJ capturadas</label><input type="number" id="sim_tm_skj" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.calcSim()"></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label>TM Rechazo</label><input type="number" id="sim_tm_rec" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.calcSim()"></div>
-          <div class="field"><label>TM Comercio (total)</label><input type="number" id="sim_tm_com" value="0" min="0" step="0.5" oninput="SIMULADOR.sv();SIMULADOR.calcSim()"></div>
-        </div>
-
-        <!-- Total TM -->
-        <div style="display:flex;align-items:center;justify-content:space-between;background:#f8f7f5;border-radius:7px;padding:8px 14px;margin-bottom:10px">
-          <span style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px">Total toneladas cargadas</span>
-          <span style="font-size:20px;font-weight:700;color:#1F4E79" id="sim_tm_total_disp">0 TM</span>
-        </div>
-
-        <div class="field">
-          <label>Precio promedio comercio ($/TM)</label>
-          <input type="number" id="sim_px_com" value="0" min="0" oninput="SIMULADOR.sv();SIMULADOR.calcSim()">
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <!-- Resultado del escenario — 4 KPIs grandes -->
-      <div class="card" style="margin-bottom:12px">
-        <div class="card-title">Resultado del escenario</div>
-
-        <!-- Fila 1: Ingreso neto + Costo de viaje -->
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px">
-          <div style="background:#E1F5EE;border-radius:8px;padding:14px 16px">
-            <div style="font-size:10px;font-weight:700;color:#085041;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Ingreso neto</div>
-            <div style="font-size:22px;font-weight:700;color:#1D9E75" id="sim_ing">—</div>
-            <div style="font-size:10px;color:#0F6E56;margin-top:4px" id="sim_ing_sub"></div>
-          </div>
-          <div style="background:#FAECE7;border-radius:8px;padding:14px 16px">
-            <div style="font-size:10px;font-weight:700;color:#4A1B0C;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Costo del viaje</div>
-            <div style="font-size:22px;font-weight:700;color:#D85A30" id="sim_costo">—</div>
-            <div style="font-size:10px;color:#888;margin-top:4px">Avituallamiento + Rol tripulación</div>
-          </div>
-        </div>
-
-        <!-- Fila 2: Remanente inventario + Margen con inventario -->
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px">
-          <div style="background:#E6F1FB;border-radius:8px;padding:14px 16px">
-            <div style="font-size:10px;font-weight:700;color:#042C53;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Remanente inventario</div>
-            <div style="font-size:22px;font-weight:700;color:#185FA5" id="sim_inv_rem_kpi">—</div>
-            <div style="font-size:10px;color:#888;margin-top:4px">Capital que regresa con el barco</div>
-          </div>
-          <div style="background:#f8f6f2;border-radius:8px;padding:14px 16px;border:1.5px solid #e0ddd8">
-            <div style="font-size:10px;font-weight:700;color:#1a1a18;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Margen con inventario</div>
-            <div style="font-size:22px;font-weight:700" id="sim_margen">—</div>
-            <div style="font-size:10px;color:#888;margin-top:4px" id="sim_margen_sub">Ingreso − costo efectivo del viaje</div>
-          </div>
-        </div>
-
-        <!-- Campo de reposición para próxima salida -->
-        <div style="border-top:1px dashed #e0ddd8;padding-top:12px">
-          <div style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Próxima salida</div>
-          <div style="font-size:11px;color:#888;margin-bottom:10px">¿Cuánto necesitas reponer del inventario que se consumió?</div>
-          <div id="repo_container"></div>
-          <button onclick="SIMULADOR.addRepoItem()" style="font-size:11px;color:#2E75B6;background:none;border:none;cursor:pointer;padding:0;margin-top:4px">+ Agregar ítem a reponer</button>
-
-          <!-- Resumen próxima salida -->
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">
-            <div style="background:#E1F5EE;border-radius:7px;padding:10px 12px;text-align:center">
-              <div style="font-size:10px;font-weight:700;color:#085041;text-transform:uppercase;margin-bottom:4px">Remanente inventario</div>
-              <div style="font-size:16px;font-weight:700" id="sim_repo_avit">—</div>
-              <div style="font-size:10px;color:#888;margin-top:2px">ya está pagado — no se desembolsa</div>
-            </div>
-            <div style="background:#FAECE7;border-radius:7px;padding:10px 12px;text-align:center">
-              <div style="font-size:10px;font-weight:700;color:#4A1B0C;text-transform:uppercase;margin-bottom:4px">Reposición a comprar</div>
-              <div style="font-size:16px;font-weight:700;color:#D85A30" id="sim_repo_total">—</div>
-              <div style="font-size:10px;color:#888;margin-top:2px">inventario nuevo que debes adquirir</div>
-            </div>
-            <div style="background:#E1F5EE;border-radius:7px;padding:10px 12px;text-align:center">
-              <div style="font-size:10px;font-weight:700;color:#085041;text-transform:uppercase;margin-bottom:4px">Ahorro vs salida anterior</div>
-              <div style="font-size:16px;font-weight:700" id="sim_repo_ahorro">—</div>
-              <div style="font-size:10px;color:#888;margin-top:2px">costo ant. − remanente − reposición</div>
-            </div>
-          </div>
-          <div style="background:#f0f7ff;border-radius:7px;padding:10px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-            <div>
-              <span style="font-size:12px;font-weight:700;color:#042C53">Costo estimado próxima salida</span>
-              <div style="font-size:10px;color:#888;margin-top:2px" id="sim_repo_ref"></div>
-            </div>
-            <span style="font-size:20px;font-weight:700;color:#1F4E79" id="sim_repo_costo_prox">—</span>
-          </div>
-        </div>
-
-        <div id="sim_inv_detalle"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Escenario vs. Proyección original</div>
-        <table class="data-table">
-          <thead><tr><th>Indicador</th><th style="text-align:right;color:#2E75B6">Proyectado</th><th style="text-align:right">Escenario</th><th style="text-align:right">Diferencia</th></tr></thead>
-          <tbody id="sim_comp_tbody"><tr><td colspan="4" style="text-align:center;color:#bbb;padding:12px">Ingresa los días y TM del escenario</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- INVENTARIO — ancho completo -->
-  <div class="card" style="margin-top:12px">
-    <div class="card-title">Inventario de salida y consumo durante el viaje <span class="pill" id="inv_pill">0 ítems</span></div>
-    <div style="font-size:11px;color:#aaa;margin-bottom:6px">Ingresa lo que sale con el barco, el consumo diario y el costo unitario. El simulador calcula cuánto se consumió (costo real del viaje) y cuánto queda para la próxima salida (capital que regresa).</div>
-    <div style="font-size:11px;background:#E6F1FB;border-radius:6px;padding:8px 12px;margin-bottom:12px;color:#042C53;line-height:1.6">
-      <strong>Ejemplo:</strong> Combustible: 20,000 gal inventario de salida · 1,000 gal/día · $2.10/gal → 10 días = 10,000 gal consumidos (<strong>$21,000 costo del viaje</strong>) · 10,000 gal remanentes (<strong>$21,000 para próxima salida</strong>)
-    </div>
-    <!-- Headers -->
-    <div class="inv-scroll">
-    <div class="inv-header-row">
-      <span>Ítem</span>
-      <span style="text-align:center">Unidad</span>
-      <span style="text-align:right;line-height:1.3">Inventario<br>de salida</span>
-      <span style="text-align:right;line-height:1.3">Consumo<br>x día</span>
-      <span style="text-align:right;line-height:1.3">$ /<br>unidad</span>
-      <span style="color:#D85A30;text-align:right;line-height:1.3">Consumido<br>en viaje</span>
-      <span style="color:#1D9E75;text-align:right;line-height:1.3">Remanente<br>próxima salida</span>
-      <span></span>
-    </div>
-    <div id="inv_container"></div>
-    </div>
-    <button onclick="SIMULADOR.addInvItem()" style="margin-top:8px;font-size:11px;color:#2E75B6;background:none;border:none;cursor:pointer;padding:0">+ Agregar ítem</button>
-  </div>
-
-  <!-- Resumen + semáforo en 2 cols -->
-  <div class="grid-2" style="margin-top:0">
-    <div class="card">
-      <div class="card-title">Resumen de consumo del viaje</div>
-      <div id="inv_resumen_container"><p style="color:#bbb;font-size:12px">Ingresa el inventario con costos y los días del escenario</p></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Estado del inventario al llegar</div>
-      <div id="inv_status_container"><p style="color:#bbb;font-size:12px">Ingresa el inventario y los días del escenario para ver el estado</p></div>
-    </div>
-  </div>
-
-</div><!-- /sim -->
-
-<!-- ══════════════════════════════════════════
-     PANTALLA — AUDITORÍA DE CÁLCULO
-══════════════════════════════════════════ -->
-<div id="screen-auditoria" class="sim-screen">
-
-  <!-- ① DESGLOSE TALLAS / PRECIOS / CANTIDADES -->
-  <div class="card">
-    <div class="card-title">① Desglose de captura por talla — precios y cantidades</div>
-    <div style="font-size:11px;color:#aaa;margin-bottom:12px">Precio ancla base: <strong id="aud_ancla">—</strong> · Cada fila muestra TM estimadas × precio efectivo de esa talla</div>
-
-    <div style="font-size:11px;font-weight:700;color:#2E75B6;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Yellow Fin</div>
-    <table class="data-table" style="margin-bottom:16px">
-      <thead><tr><th>Talla</th><th class="r">Diferencial</th><th class="r">Precio efectivo</th><th class="r">% de TM YF</th><th class="r">TM estimadas</th><th class="r">Ingreso</th></tr></thead>
-      <tbody id="aud_yf_tbody"></tbody>
-    </table>
-
-    <div style="font-size:11px;font-weight:700;color:#1D9E75;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Skipjack</div>
-    <table class="data-table" style="margin-bottom:16px">
-      <thead><tr><th>Talla</th><th class="r">Diferencial</th><th class="r">Precio efectivo</th><th class="r">% de TM SKJ</th><th class="r">TM estimadas</th><th class="r">Ingreso</th></tr></thead>
-      <tbody id="aud_skj_tbody"></tbody>
-    </table>
-
-    <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Pesca de comercio y otros</div>
-    <table class="data-table">
-      <thead><tr><th>Especie</th><th class="r">TM</th><th class="r">Precio ($/TM)</th><th class="r">Ingreso</th></tr></thead>
-      <tbody id="aud_com_tbody"></tbody>
-    </table>
-
-    <div style="background:#E1F5EE;border-radius:8px;padding:12px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:12px;font-weight:700;color:#085041">TOTAL INGRESO ESTIMADO</span>
-      <span style="font-size:18px;font-weight:700;color:#1D9E75" id="aud_ing_total">—</span>
-    </div>
-  </div>
-
-  <!-- ② DESGLOSE COSTOS -->
-  <div class="card">
-    <div class="card-title">② Desglose completo de costos</div>
-    <table class="data-table">
-      <thead><tr><th>Concepto</th><th class="r">Detalle del cálculo</th><th class="r">Monto</th><th class="r">$/TM</th></tr></thead>
-      <tbody id="aud_costo_tbody"></tbody>
-    </table>
-    <div style="background:#FAECE7;border-radius:8px;padding:12px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:12px;font-weight:700;color:#4A1B0C">TOTAL COSTOS ESTIMADOS</span>
-      <span style="font-size:18px;font-weight:700;color:#D85A30" id="aud_costo_total">—</span>
-    </div>
-  </div>
-
-  <!-- ③ ROL DE TRIPULACIÓN -->
-  <div class="card">
-    <div class="card-title">③ Rol de tripulación</div>
-    <table class="data-table">
-      <thead><tr><th>Concepto</th><th class="r">Valor</th></tr></thead>
-      <tbody id="aud_rol_tbody"></tbody>
-    </table>
-    <div style="background:#E6F1FB;border-radius:8px;padding:12px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:12px;font-weight:700;color:#042C53">TOTAL ROL DE TRIPULACIÓN</span>
-      <span style="font-size:18px;font-weight:700;color:#185FA5" id="aud_rol_total">—</span>
-    </div>
-  </div>
-
-  <!-- ④ RESUMEN VERIFICACIÓN -->
-  <div class="card">
-    <div class="card-title">④ Verificación — cuadre de ingresos y costos</div>
-    <table class="data-table">
-      <thead><tr><th>Línea</th><th class="r">Monto</th></tr></thead>
-      <tbody id="aud_verify_tbody"></tbody>
-    </table>
-  </div>
-
-</div><!-- /auditoria -->
-
-<div style="text-align:center;font-size:11px;color:#ccc;margin-top:24px">ATUNTRO S.A. · María Fátima · Simulador v4.1</div>
-</div></div>
 </div>
 
 <!-- ══ PANTALLA: CONTROL DOCUMENTAL ══ -->
@@ -6706,6 +5653,53 @@ table.conc-t{width:100%;border-collapse:collapse;font-size:12px}
 @media(max-width:1150px){.cm-kpis.cm-k5{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){.cm-kpis,.cm-kpis.cm-k5{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-kpis.cm-k5>:last-child{grid-column:1/-1}}
 @media(max-width:700px){.cm-boats,.cm-cols{grid-template-columns:1fr}.cm-wrap{padding:8px}.cm-ap{grid-template-columns:1fr}.cm-ap-r{text-align:left}.cm-acts{justify-content:flex-start}}
+/* ── Simulador de Viaje (siv-): mismo formato del simulador anterior ── */
+.siv-wrap{width:100%;max-width:1100px;margin:0 auto;padding:20px 16px 90px;text-align:left;color:#1a1a18}
+.siv-wrap button,.siv-wrap input{font-family:inherit}
+.siv-wrap .header{background:#1F4E79;border-radius:12px;padding:16px 22px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.siv-wrap .header h1{font-size:16px;font-weight:600;color:#fff;margin:0;display:flex;align-items:center;gap:10px}.siv-wrap .header p{font-size:11px;color:#a8c4e0;margin:2px 0 0}
+.siv-hb{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.siv-wrap .vtab-sim{padding:7px 14px;border-radius:18px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:rgba(255,255,255,.85);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.siv-wrap .vtab-sim.active{background:#fff;color:#1F4E79;border-color:#fff}
+.siv-wrap .vessel-tag,.siv-vol{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 13px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap}.siv-vol{cursor:pointer}
+.siv-sync{font-size:11px;font-weight:500;color:#5DE0B0}.siv-sync.mal{color:#FAC775}
+.siv-wrap .nav{display:flex;gap:6px;margin-bottom:14px;background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow-x:auto}
+.siv-wrap .ntab{flex:0 0 auto;padding:10px 14px;border-radius:7px;border:0;background:transparent;font-size:13px;font-weight:500;color:#777;cursor:pointer;white-space:nowrap}.siv-wrap .ntab.active{background:#1F4E79;color:#fff;font-weight:600}
+.siv-sec{display:none}.siv-sec.on{display:block}
+.siv-wrap .grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}
+.siv-wrap .card{background:#fff;border-radius:10px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.siv-wrap .card-title,.siv-wrap .carga-title{font-size:12px;font-weight:700;color:#8f8f8a;text-transform:uppercase;letter-spacing:.7px}.siv-wrap .card-title{margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.siv-wrap .pill{background:#E6F1FB;border:1px solid #B5D4F4;color:#1F4E79;border-radius:6px;padding:2px 9px;font-size:11px;text-transform:none;letter-spacing:0}
+.siv-wrap input{width:100%;border:1.5px solid #e0ddd8;border-radius:7px;padding:9px 10px;font-size:14px;color:#1a1a18;background:#fafaf8;outline:none;font-variant-numeric:tabular-nums}.siv-wrap input:focus{border-color:#2E75B6;background:#fff;box-shadow:0 0 0 2px rgba(46,117,182,.15)}
+.siv-wrap .field{margin-bottom:12px}.siv-wrap .field label{display:block;font-size:11px;font-weight:700;color:#8f8f8a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}.siv-wrap .hint{font-size:11.5px;color:#85857f;margin-top:4px;line-height:1.4}
+.siv-wrap .esp-table{width:100%;border-collapse:collapse}.siv-wrap .esp-table th{font-size:10px;font-weight:700;color:#8f8f8a;text-transform:uppercase;letter-spacing:.5px;padding:4px 6px 8px;text-align:left}.siv-wrap .esp-table .right{text-align:right}
+.siv-wrap .esp-table td{padding:5px 6px;border-bottom:1px solid #f0ece6}.siv-wrap .esp-table input{text-align:right;padding:8px;min-width:62px}.siv-wrap .esp-name{font-size:13px;font-weight:600;white-space:nowrap}.siv-wrap .esp-name i,.siv-wrap .carga-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.siv-wrap .carga-legend i{border-radius:3px}
+.siv-wrap .esp-tot{font-size:13px;font-weight:700;color:#1D9E75;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.siv-tot{font-size:12px;color:#555;text-align:right;margin-top:10px;min-height:16px;line-height:1.5}
+.siv-wrap .az{color:#2E75B6}.siv-wrap .ve,.siv-wrap .ve b{color:#168060}.siv-wrap .ro,.siv-wrap .ro b{color:#C24A22}
+.siv-wrap .carga-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.siv-wrap .carga-nums{font-size:13px;font-weight:700}.siv-wrap .carga-nums span{color:#1F4E79}
+.siv-wrap .carga-track{height:18px;background:#f0ece6;border-radius:9px;overflow:hidden;display:flex;gap:1px}.siv-wrap .carga-legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;font-size:11.5px;color:#555}.siv-wrap .carga-warning{font-size:12px;font-weight:700;color:#C24A22;margin-top:6px}
+.siv-k{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.siv-wrap .kpi{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}.siv-wrap .kpi-label{font-size:10px;font-weight:700;color:#8f8f8a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}.siv-wrap .kpi-value{font-size:22px;font-weight:700;color:#1F4E79;font-variant-numeric:tabular-nums}.siv-wrap .kpi-sub{font-size:11.5px;color:#85857f;margin-top:3px}
+.siv-wrap .kpi-value.ve{color:#168060}.siv-wrap .kpi-value.ro{color:#C24A22}
+.siv-wrap .brkevn{background:#1F4E79;border-radius:10px;padding:18px 20px;color:#fff;margin-bottom:12px}.siv-wrap .brkevn-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;opacity:.75;margin-bottom:10px}.siv-wrap .brkevn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.siv-wrap .bl{font-size:11px;opacity:.8;margin-bottom:3px}.siv-wrap .bv{font-size:19px;font-weight:700}.siv-wrap .bs{font-size:11px;opacity:.75;margin-top:2px;line-height:1.35}
+.siv-l{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #f0ece6;font-size:13.5px}.siv-l b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.siv-l small{display:block;font-size:11.5px;color:#85857f}.siv-l.tot{font-weight:700;border-bottom:1.5px solid #ddd8d0}.siv-l.tot:last-child{border-bottom:0}.siv-l.tot small{font-weight:400}
+.siv-big{border-radius:8px;padding:13px 15px;margin:12px 0 8px}.siv-big span{display:block;font-size:12.5px;font-weight:600}.siv-big b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.siv-big.ok{background:#E1F5EE;border:1px solid #9FE1CB;color:#0F6E56}.siv-big.mal{background:#FAECE7;border:1px solid #F0B9A5;color:#A83C18}
+.siv-av{background:#FAEEDA;border:1px solid #FAC775;color:#7a4b00;border-radius:8px;padding:9px 12px;font-size:12.5px;margin:0 0 10px;line-height:1.4}.siv-tx{font-size:13.5px;line-height:1.5;margin:0 0 12px;color:#444}.siv-vacio{color:#85857f;font-size:13px;line-height:1.5;margin:0}
+.siv-lim{background:none;border:0;color:#777;text-decoration:underline;font-size:12px;padding:6px 0;cursor:pointer}
+.siv-tw{overflow-x:auto;margin-bottom:10px}.siv-tw table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.siv-tw th,.siv-tw td{padding:9px 8px;border-bottom:1px solid #f0ece6;text-align:right;white-space:nowrap}.siv-tw th:first-child{text-align:left;font-weight:600}.siv-tw thead th{font-size:11px;font-weight:700;color:#8f8f8a;text-transform:uppercase;letter-spacing:.5px}.siv-tw .ok{color:#168060}.siv-tw .mal{color:#C24A22}
+#siv-comp tr:last-child>*{font-weight:700}
+.siv-et{table-layout:fixed}.siv-et input{text-align:right;font-weight:600}.siv-et input.sug{color:#5b93c7;font-weight:500}.siv-et tbody td:nth-child(4),.siv-et th:nth-child(4){background:#f8f7f5}.siv-et .tot>*{font-weight:700;font-size:15px;border-top:1.5px solid #ddd8d0}.siv-et .fin>*{color:#666;border-bottom:0}
+.siv-g{position:relative}.siv-g svg{display:block;touch-action:pan-y}.siv-g text{font-size:11.5px;fill:#777;font-family:inherit}.siv-g .eti{fill:#1a1a18;font-weight:700;font-size:12.5px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.siv-wrap .reja{stroke:#f0ece6}.siv-wrap .cero{stroke:#8f8f8a}.siv-wrap .lin{stroke:#2E75B6;stroke-width:2;fill:none}.siv-wrap .pun{fill:#2E75B6;stroke:#fff;stroke-width:2}.siv-wrap .cur{stroke:#8f8f8a}
+.siv-wrap .mer{stroke:#D85A30;stroke-width:2}.siv-tip{position:absolute;width:130px;text-align:center;background:#1F4E79;color:#fff;border-radius:7px;padding:6px;font-size:12px;pointer-events:none}.siv-tip b{display:block;font-size:14px}
+.siv-sup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.siv-sup input{width:84px}.siv-btn{background:#1F4E79;color:#fff;border:0;border-radius:7px;padding:10px 15px;font-size:13px;font-weight:600;cursor:pointer}
+.siv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.siv-chips button{border:1px solid #B5D4F4;background:#fff;border-radius:18px;padding:7px 13px;font-size:12px;font-weight:600;color:#1F4E79;cursor:pointer}.siv-chips .on{background:#1F4E79;border-color:#1F4E79;color:#fff}
+.siv-wrap button:focus-visible{outline:3px solid #41A8E8;outline-offset:2px}
+.siv-m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 22px;margin-bottom:14px}.siv-m3 label,.siv-te label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}.siv-te{margin-bottom:10px}.siv-mi{display:flex;align-items:center;gap:8px}.siv-mi em{font-style:normal;font-size:12px;opacity:.85}.siv-wrap .siv-m3 .siv-mi input{font-size:19px;font-weight:700;color:#1F4E79;background:#fff;border-color:#fff;padding:8px 12px}
+.siv-wrap input[type=range]{padding:0;border:0;background:none;box-shadow:none;width:100%;height:30px;margin-top:4px;accent-color:#5DE0B0;cursor:pointer}
+.siv-hero{border-top:1px solid rgba(255,255,255,.25);padding-top:14px;text-align:center}.siv-hero span{display:block;font-size:14px;font-weight:600}.siv-hero b{display:block;font-size:40px;line-height:1.15;margin:3px 0;color:#5DE0B0;font-variant-numeric:tabular-nums}.siv-hero small{font-size:12.5px;opacity:.9;line-height:1.4;display:block}
+.siv-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.siv-dos .siv-big{margin:0}.siv-et small{color:#85857f;font-size:11.5px}.siv-et .fin>*{color:#1a1a18}.siv-et .fin .ve{color:#168060}.siv-et .fin .ro{color:#C24A22}.siv-et thead th{white-space:normal;vertical-align:bottom}
+.siv-ley{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:#555;margin-bottom:6px}.siv-ley i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.siv-eqtb .act>*{background:#E6F1FB}.siv-eqtb small{color:#85857f;font-weight:400}
+@media(max-width:760px){.siv-et thead th{font-size:9px!important;letter-spacing:0!important}.siv-m3{grid-template-columns:minmax(0,1fr);gap:6px}.siv-m3>div{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;column-gap:10px}.siv-m3 label{margin:0}.siv-m3 input[type=range]{grid-column:1/-1}.siv-eqtb th{white-space:normal!important}.siv-wrap{padding:8px 0 90px}.siv-wrap .nav{gap:2px;padding:5px}.siv-wrap .ntab{flex:1 1 auto;padding:10px 6px;font-size:12px}.siv-wrap .grid-2{grid-template-columns:minmax(0,1fr)}.siv-wrap .card{padding:16px 14px}.siv-wrap .header{padding:14px 16px}.siv-wrap .vessel-tag{display:none}.siv-wrap input{font-size:16px}.siv-wrap .bv{font-size:16px}.siv-wrap .brkevn-grid{gap:10px}.siv-tw th,.siv-tw td{padding:8px 4px;font-size:12.5px}.siv-tw small{display:block}.siv-et th:first-child{width:27%;white-space:normal}.siv-et input{padding:8px 6px;font-size:16px}.siv-et .tot>*{font-size:13px}}
 </style>
 <div class="cm-wrap">
   <div class="cm-header">
